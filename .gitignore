@@ -1,0 +1,17 @@
+# Scratch work (image tiles, temp files)
+.work/
+
+# Dependencies and builds
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Env / secrets
+.env
+.env.*
+.claude/settings.local.json
