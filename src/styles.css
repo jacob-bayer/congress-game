@@ -701,8 +701,7 @@ a {
   line-height: 1.45;
   color: var(--muted);
 }
-.kind-note,
-.source {
+.kind-note {
   display: block;
   margin-top: 4px;
   font-size: 12px;

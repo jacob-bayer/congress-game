@@ -1,0 +1,504 @@
+{
+  "facts": {
+    "sources": {
+      "sources": [
+        {
+          "id": "placeholder-source",
+          "title": "Placeholder source",
+          "publisher": "Example",
+          "date": "2026",
+          "url": "https://example.com/",
+          "archiveUrl": null,
+          "sha256": null,
+          "retrieved": null,
+          "filename": null
+        },
+        {
+          "id": "placeholder-baseline",
+          "title": "Placeholder baseline",
+          "publisher": "Example",
+          "date": "2026-02",
+          "url": null,
+          "archiveUrl": null,
+          "sha256": null,
+          "retrieved": null,
+          "filename": null
+        }
+      ]
+    },
+    "baseline": {
+      "unit": "billions of dollars (placeholder)",
+      "deficit": {
+        "values": {
+          "2031": 1950,
+          "2046": 4900
+        },
+        "source": {
+          "sourceId": "placeholder-baseline",
+          "locator": "Table 1"
+        }
+      },
+      "gdp": {
+        "values": {
+          "2031": 32500,
+          "2046": 45000
+        },
+        "source": {
+          "sourceId": "placeholder-baseline",
+          "locator": "Table 2"
+        }
+      },
+      "adjustments": [
+        {
+          "id": "placeholder-adjustment",
+          "description": "Dummy adjustment, to exercise adjustments in the gap.",
+          "values": {
+            "2031": 50,
+            "2046": 100
+          },
+          "source": {
+            "sourceId": "placeholder-baseline"
+          },
+          "method": "Dummy."
+        }
+      ]
+    },
+    "options": {
+      "options": {
+        "p1": {
+          "kind": "spending",
+          "values": {
+            "2031": 120,
+            "2046": 300
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "cbo-10yr-estimated-years",
+          "method": "Dummy values for testing."
+        },
+        "p2": {
+          "kind": "spending",
+          "values": {
+            "2031": 40,
+            "2046": 600
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p3": {
+          "kind": "spending",
+          "values": {
+            "2031": 60,
+            "2046": 1100
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p4": {
+          "kind": "spending",
+          "values": {
+            "2031": 80,
+            "2046": 400
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "taxShare": 0.4,
+          "method": "Dummy values for testing."
+        },
+        "p5": {
+          "kind": "spending",
+          "values": {
+            "2031": 2.5,
+            "2046": 7.5
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p6": {
+          "kind": "spending",
+          "values": {
+            "2031": 200,
+            "2046": 500
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p7": {
+          "kind": "spending",
+          "values": {
+            "2031": 380,
+            "2046": 1300
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p8": {
+          "kind": "spending",
+          "values": {
+            "2031": 250,
+            "2046": 700
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p9": {
+          "kind": "tax",
+          "values": {
+            "2031": 80,
+            "2046": 260
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p10": {
+          "kind": "tax",
+          "values": {
+            "2031": 220,
+            "2046": 420
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p11": {
+          "kind": "tax",
+          "values": {
+            "2031": 60,
+            "2046": 200
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p12": {
+          "kind": "tax",
+          "values": {
+            "2031": 110,
+            "2046": 380
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p13": {
+          "kind": "tax",
+          "values": {
+            "2031": 160,
+            "2046": 600
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p14": {
+          "kind": "tax",
+          "values": {
+            "2031": 130,
+            "2046": 700
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p15": {
+          "kind": "tax",
+          "values": {
+            "2031": 200,
+            "2046": 1400
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "rough",
+          "method": "Dummy values for testing."
+        },
+        "p16": {
+          "kind": "spending",
+          "values": {
+            "2031": -38,
+            "2046": -45
+          },
+          "total10": null,
+          "source": {
+            "sourceId": "placeholder-source",
+            "locator": "Dummy"
+          },
+          "confidence": "secondary",
+          "method": "Dummy values for testing."
+        }
+      }
+    },
+    "context": {
+      "claims": [
+        {
+          "id": "placeholder-claim",
+          "claim": "A dummy dated claim the intro relies on.",
+          "value": true,
+          "asOf": "2026-12-01",
+          "source": {
+            "sourceId": "placeholder-source"
+          }
+        }
+      ]
+    }
+  },
+  "content": {
+    "id": "2026",
+    "placeholder": true,
+    "title": "PLACEHOLDER: Fix the Budget (dummy data)",
+    "intro": "PLACEHOLDER. Every option, figure and gap on this page is dummy data for building and testing the app; none of it is a real estimate. The real 2026 content will replace this file. Pick options until both gaps are closed.",
+    "notes": [
+      "PLACEHOLDER: these are dummy figures for exercising the app: a $5 billion box scale, an exclusive group, a non-exclusive group, an option that overlaps with others (excludes), a hybrid option with a tax share, a fractional amount, and an option that adds to the deficit. They are not estimates of anything."
+    ],
+    "credits": "Placeholder credits",
+    "sources": [
+      {
+        "sourceId": "placeholder-source",
+        "text": "Placeholder source (example.com)"
+      }
+    ],
+    "claims": [
+      "placeholder-claim"
+    ],
+    "targets": {
+      "years": [
+        "2031",
+        "2046"
+      ],
+      "deficitPctOfGdp": 4,
+      "roundTo": 10
+    },
+    "boxScale": {
+      "choices": [
+        1,
+        5,
+        10,
+        25
+      ],
+      "maxBoxes": 1500
+    },
+    "sections": [
+      {
+        "id": "x-spending",
+        "title": "Placeholder Spending Cuts",
+        "intro": "Placeholder section intro, e.g. a note that a trust fund runs short in the early 2030s."
+      },
+      {
+        "id": "x-taxes",
+        "title": "Placeholder Tax Increases"
+      },
+      {
+        "id": "x-addons",
+        "title": "Placeholder Choices That Add to the Deficit",
+        "intro": "Placeholder: options in this section widen the gap instead of closing it."
+      }
+    ],
+    "groups": [
+      {
+        "id": "x-ladder",
+        "label": "Placeholder ladder",
+        "exclusive": true
+      },
+      {
+        "id": "x-pair",
+        "label": "Placeholder pair",
+        "exclusive": false
+      },
+      {
+        "id": "x-reform",
+        "label": "Placeholder reform",
+        "exclusive": true
+      }
+    ],
+    "options": [
+      {
+        "id": "p1",
+        "factId": "p1",
+        "section": "x-spending",
+        "title": "Placeholder spending cut A",
+        "description": "Dummy option. Supporters say one thing; opponents say another. Not real data.",
+        "sourceLabel": "Placeholder source"
+      },
+      {
+        "id": "p2",
+        "factId": "p2",
+        "section": "x-spending",
+        "group": "x-ladder",
+        "title": "Placeholder ladder, milder step",
+        "description": "Dummy option. The milder of two alternatives; picking the other replaces it."
+      },
+      {
+        "id": "p3",
+        "factId": "p3",
+        "section": "x-spending",
+        "group": "x-ladder",
+        "title": "Placeholder ladder, stronger step",
+        "description": "Dummy option. Saves $500 billion more in 2046 than the milder step."
+      },
+      {
+        "id": "p4",
+        "factId": "p4",
+        "section": "x-spending",
+        "title": "Placeholder hybrid (60% spending, 40% tax)",
+        "description": "Dummy hybrid option with taxShare 0.4, like a change to inflation indexing that touches both benefits and tax brackets."
+      },
+      {
+        "id": "p5",
+        "factId": "p5",
+        "section": "x-spending",
+        "title": "Placeholder small cut",
+        "description": "Dummy option with fractional amounts."
+      },
+      {
+        "id": "p6",
+        "factId": "p6",
+        "section": "x-spending",
+        "title": "Placeholder spending cut B",
+        "description": "Dummy option."
+      },
+      {
+        "id": "p7",
+        "factId": "p7",
+        "section": "x-spending",
+        "title": "Placeholder topline cut (includes cuts A and B)",
+        "description": "Dummy option that already contains cuts A and B, so picking it deselects them (and picking either of them deselects this one).",
+        "excludes": [
+          "p1",
+          "p6"
+        ]
+      },
+      {
+        "id": "p8",
+        "factId": "p8",
+        "section": "x-spending",
+        "title": "Placeholder spending cut C",
+        "description": "Dummy option."
+      },
+      {
+        "id": "p9",
+        "factId": "p9",
+        "section": "x-taxes",
+        "group": "x-pair",
+        "title": "Placeholder tax, upper half",
+        "description": "Dummy option in a non-exclusive group: both halves can be picked."
+      },
+      {
+        "id": "p10",
+        "factId": "p10",
+        "section": "x-taxes",
+        "group": "x-pair",
+        "title": "Placeholder tax, lower half",
+        "description": "Dummy option in a non-exclusive group."
+      },
+      {
+        "id": "p11",
+        "factId": "p11",
+        "section": "x-taxes",
+        "group": "x-reform",
+        "title": "Placeholder reform, mild",
+        "description": "Dummy option, first of three alternatives."
+      },
+      {
+        "id": "p12",
+        "factId": "p12",
+        "section": "x-taxes",
+        "group": "x-reform",
+        "title": "Placeholder reform, medium",
+        "description": "Dummy option, second of three alternatives."
+      },
+      {
+        "id": "p13",
+        "factId": "p13",
+        "section": "x-taxes",
+        "group": "x-reform",
+        "title": "Placeholder reform, strong",
+        "description": "Dummy option, third of three alternatives."
+      },
+      {
+        "id": "p14",
+        "factId": "p14",
+        "section": "x-taxes",
+        "title": "Placeholder new tax",
+        "description": "Dummy option."
+      },
+      {
+        "id": "p15",
+        "factId": "p15",
+        "section": "x-taxes",
+        "title": "Placeholder broad tax",
+        "description": "Dummy option."
+      },
+      {
+        "id": "p16",
+        "factId": "p16",
+        "section": "x-addons",
+        "title": "Placeholder add-on that increases the deficit",
+        "description": "Dummy option with negative values, like restoring an expired subsidy."
+      }
+    ]
+  }
+}

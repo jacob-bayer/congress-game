@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeTotals } from './engine';
 import { closingPlan, maxSavings, paretoPlans } from './feasibility';
-import { index2010, index2026, indexPlaceholder, pick } from './fixtures';
+import { index2010, indexPlaceholder, pick } from './fixtures';
 import type { DatasetIndex } from './dataset';
 import type { Option } from './types';
 
@@ -34,13 +34,12 @@ describe('feasibility', () => {
 });
 
 /**
- * docs/03 (Content, feasibility rule): after overlap exclusions, a spending-only plan and a tax-only
- * plan must each be able to close both years. Runs on the shipped 2026 content, so a content change
- * that breaks the rule fails here, and on the fixtures, so the check itself stays exercised.
+ * docs/03 (Content, feasibility rule): a spending-only plan and a tax-only plan must each be able
+ * to close both years. Checked here on the fixtures; src/data/content.test.ts runs it on the
+ * shipped content.
  */
 describe.each([
   ['2010 fixture', index2010],
-  ['shipped 2026', index2026],
   ['placeholder fixture', indexPlaceholder],
 ])('feasibility rule: %s', (_name, index: DatasetIndex) => {
   it.each([

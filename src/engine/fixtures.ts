@@ -3,18 +3,12 @@
  * production bundle (vite.config.ts fails the build if a fixture does).
  */
 import raw2010 from '../data/budget-2010.json';
-import raw2026 from '../data/budget-2026.json';
 import rawPlaceholder from './placeholder.fixture.json';
 import { indexDataset, parseDataset } from './dataset';
 import { emptySelection, select, type Selection } from './engine';
 
 /** The 2010 NYT puzzle (dev/test fixture). */
 export const index2010 = indexDataset(parseDataset(raw2010));
-/**
- * The shipped 2026 content, owned by the content editor. Tests on it check content rules only
- * (it parses, follows the box-scale and feasibility rules, isn't a placeholder), never its values.
- */
-export const index2026 = indexDataset(parseDataset(raw2026));
 /**
  * The dummy dataset the app was built against, frozen as a test fixture: $5B boxes, an exclusive
  * and a non-exclusive group, an overlap (p7 excludes p1 and p6), a hybrid (p4), a fractional amount

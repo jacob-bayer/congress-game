@@ -1,0 +1,20 @@
+{
+  "$comment": "Option ids that shipped (or were reserved) and were removed. Ids appear in share links, so a retired id is never reused for a different policy. If one of these policies comes back, it gets its old id. Seeded from docs/04 §8.",
+  "retired": [
+    { "id": "d6", "was": "Smaller military pay raises" },
+    { "id": "h3", "was": "Cap federal Medicaid spending per person at CPI + 1" },
+    { "id": "s6", "was": "Gradual bend-point change to the Social Security benefit formula" },
+    { "id": "s9", "was": "Let Social Security benefits fall to what the trust fund can pay" },
+    { "id": "o6", "was": "Federal civilian pay raises 0.5 point smaller" },
+    { "id": "o8", "was": "Higher FERS retirement contributions from federal workers" },
+    { "id": "o9", "was": "States pay a share of SNAP benefits" },
+    { "id": "o10", "was": "Raise legal immigration" },
+    { "id": "r3", "was": "Surtax on high incomes with a low threshold" },
+    { "id": "r6", "was": "Raise capital gains tax rates" },
+    { "id": "r8", "was": "Apply the net investment income tax to business income" },
+    { "id": "r12", "was": "Tax U.S. companies' foreign income more uniformly" },
+    { "id": "r20", "was": "Raise alcohol and tobacco taxes" },
+    { "id": "r22", "was": "Minimum tax on the wealthiest households" },
+    { "id": "x7", "was": "$2,000 \"tariff dividend\" checks" }
+  ]
+}

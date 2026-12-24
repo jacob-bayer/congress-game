@@ -1,0 +1,124 @@
+{
+  "$comment": "Dated factual claims the copy (intro, section intros, notes) relies on. When the copy changes, these must still hold; when news changes them, update the claim and then the copy.",
+  "claims": [
+    {
+      "id": "funding-deadline",
+      "claim": "A stopgap (H.R. 1520), signed Dec. 12, 2026, funds 10 of the 12 appropriations bills through March 19, 2027.",
+      "value": "2027-03-19",
+      "asOf": "2026-12-12",
+      "source": {
+        "sourceId": "spacepolicyonline-cr-2026-12"
+      }
+    },
+    {
+      "id": "stopgap-cost-estimate",
+      "claim": "CBO's cost estimate for H.R. 1520 (Dec. 10, 2026) describes division A as extending appropriations for 10 of the 12 bills through March 19, 2027.",
+      "value": "2027-03-19",
+      "asOf": "2026-12-10",
+      "source": {
+        "sourceId": "cbo-hr1520-2026-12"
+      }
+    },
+    {
+      "id": "congress-control",
+      "claim": "Democrats hold majorities in both the House and the Senate from Jan. 3, 2027; President Trump keeps the veto.",
+      "value": "Democratic House and Senate",
+      "asOf": "2026-11-04",
+      "source": {
+        "sourceId": "opb-midterms-2026-11"
+      }
+    },
+    {
+      "id": "debt-limit-2027",
+      "claim": "The debt limit is likely to be reached in February 2027, with the X-date (when the Treasury can no longer pay every bill on time) likely by the beginning of December 2027.",
+      "value": "late 2027",
+      "asOf": "2026-11-12",
+      "source": {
+        "sourceId": "ntu-debt-limit-2026"
+      }
+    },
+    {
+      "id": "deficit-above-6pct",
+      "claim": "The fiscal 2026 deficit was $2.0 trillion, an estimated 6.1 percent of GDP.",
+      "value": 6.1,
+      "asOf": "2026-10-18",
+      "source": {
+        "sourceId": "aaf-fy2026-deficit"
+      }
+    },
+    {
+      "id": "rolling-deficit",
+      "claim": "The 12-month rolling deficit through November 2026 was $2.1 trillion, about 6.5 percent of GDP.",
+      "value": 6.5,
+      "asOf": "2026-12-08",
+      "source": {
+        "sourceId": "crfb-rolling-deficit-2026-11"
+      }
+    },
+    {
+      "id": "debt-stabilizing-deficit",
+      "claim": "A deficit of about 4 percent of GDP keeps the debt from growing faster than the economy. This is the researcher's calculation from CBO's projections (debt of about 105 to 110 percent of GDP, nominal GDP growth of about 3.9 percent a year; docs/02 §2.4), not a CBO figure.",
+      "value": 4,
+      "asOf": "2026-02-11",
+      "source": {
+        "sourceId": "cbo-outlook-2026-02"
+      }
+    },
+    {
+      "id": "obbba-medicaid-cut",
+      "claim": "The 2025 reconciliation law cuts federal Medicaid spending by nearly $1 trillion over 10 years, according to CBO's estimates.",
+      "value": -1000,
+      "asOf": "2025-08-14",
+      "source": {
+        "sourceId": "ccf-coverage-2025-08"
+      }
+    },
+    {
+      "id": "ss-depletion-trustees",
+      "claim": "The Social Security trustees project the retirement trust fund (OASI) runs out in late 2032, followed by an automatic benefit cut of about 22 percent.",
+      "value": "late 2032; ~22%",
+      "asOf": "2026",
+      "source": {
+        "sourceId": "ssa-trustees-2026"
+      }
+    },
+    {
+      "id": "ss-depletion-cbo",
+      "claim": "CBO projects OASI exhaustion in fiscal 2032, followed by an automatic benefit cut of about 26 percent.",
+      "value": "FY2032; ~26%",
+      "asOf": "2026-12",
+      "source": {
+        "sourceId": "cbo-social-security-2026-12"
+      }
+    },
+    {
+      "id": "tariff-challenge-pending",
+      "claim": "A Court of International Trade ruling on the Section 301 \"forced labor\" replacement tariffs (In re Section 301 Forced Labor Cases) is pending; oral argument was set for Sept. 30, 2026. No decision was found through Dec. 24, 2026 (docs/04 §1).",
+      "value": "pending",
+      "asOf": "2026-12-24",
+      "source": {
+        "sourceId": "clearinghouse-section-301-cit",
+        "locator": "docket entry 13 (procedural order of Aug. 13, 2026, setting oral argument for 9/30/2026)"
+      }
+    },
+    {
+      "id": "tariff-challenge-cost",
+      "claim": "CRFB estimates the Section 301 and 338 replacement tariffs raise roughly $950 billion through fiscal 2036, so losing them would widen deficits by roughly $100 billion a year. The split by year (about $92 billion in fiscal 2030 and $115 billion in fiscal 2036) is the researcher's estimate (the x6 fact).",
+      "value": "~$100B a year",
+      "asOf": "2026-07-23",
+      "source": {
+        "sourceId": "crfb-tariffs-301-338",
+        "locator": "table 'Conventional Estimates of Net Tariff Revenue Impact Through FY 2036'"
+      }
+    },
+    {
+      "id": "tariff-dividend",
+      "claim": "President Trump has proposed one-time $2,000 \"tariff dividend\" checks; they have not been enacted.",
+      "value": "proposed, not enacted",
+      "asOf": "2026-12",
+      "source": {
+        "sourceId": "kiplinger-tariff-dividend"
+      }
+    }
+  ]
+}

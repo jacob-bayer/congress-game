@@ -31,7 +31,7 @@ Facts are what we'd defend in a footnote. They contain no wording meant for play
   - `kind` (`spending` | `tax`) and optional `taxShare`
   - `values`: the deficit effect **for every fiscal year available**, normally FY2027–2036, not just the two target years. Positive means the deficit goes down.
   - `total10`
-  - `source`: `{ sourceId, locator }`, where `locator` is the CBO option number or the sheet and row
+  - `source`: `{ sourceId, locator, url? }`. `locator` starts with the CBO option number (the primary reference) or gives the sheet and row. `url` is the option's own CBO page, stored only when confirmed.
   - `confidence`: `cbo-year` | `cbo-10yr-estimated-years` | `secondary` | `scaled` | `rough`
   - `method` (required unless `cbo-year`), `verifiedOn`, `notes`
 - **`context.json`:** dated factual claims the copy relies on, such as the March 19 funding deadline, which party controls Congress, and deficits as a % of GDP. Each claim has `asOf`, a value and a source. When copy changes, its claims here must still hold.
@@ -39,17 +39,18 @@ Facts are what we'd defend in a footnote. They contain no wording meant for play
 ### 3. Content: `data/content/`
 Content is the game design and the words players read.
 - **`game-2026.json`:**
-  - the title, intro, notes and credits
+  - the title, intro, notes and credits, and the footer "Sources:" list (it must name every source an option uses)
   - the **target rule**: target years, and the goal as a deficit % of GDP. Gaps are *computed* from the baseline facts, not typed in.
-  - the box scale rule
+  - the box scale rule, and `optionRounding` (the page shows whole billions; facts keep CBO's precision)
   - sections (order, title, intro)
   - options: a content `id`, the `factId` it uses, title, description, section, group, `excludes`
   - exclusive groups
-- **`retired-ids.json`:** every option id that has ever shipped and been removed. Ids appear in share links, so an id is never reused for a different policy.
+- **`shipped-ids.json`:** an append-only registry of every option id that has ever shipped. Ids appear in share links, so an id is never deleted from it or reused for a different policy.
+- **`retired-ids.json`:** every shipped id that has been removed from the game, with what it used to mean.
 
 ### 4. Compile: `compileDataset(facts, content)` in `src/engine/`
 A pure function that joins facts and content into the `Dataset` the engine already uses. It:
-- picks the target-year values from each fact's series
+- picks the target-year values from each fact's series and rounds them per `optionRounding`
 - computes the gaps from the baseline and the target rule
 - checks referential integrity and throws precise errors
 
@@ -63,10 +64,10 @@ Changing the target years or the goal (e.g. to 3% of GDP) becomes a one-line con
 ## Tests that guard the boundaries
 | Test | Catches |
 |---|---|
-| Sources: every `sourceId` in facts and content exists in the manifest | uncited numbers |
+| Sources: every `sourceId` in facts and content exists in the manifest; the footer lists every source an option uses | uncited numbers |
 | Facts: schema; the series covers the target years; `total10` ≈ sum of the years for `cbo-year`; `method` present when estimated; sign sanity | bad or untraceable numbers |
 | Content: schema; every `factId` and `excludes` id exists; no active id is in `retired-ids.json`; ids are link-safe | broken references, reused share-link ids |
-| Id stability: the set of shipped ids is a snapshot; removing one without retiring it fails | silently broken share links |
+| Id stability: every active id is in `shipped-ids.json`; every registry id is active or retired; no id is both. No snapshot, so nothing can be accepted silently | silently broken share links |
 | Compile: the gaps computed from the baseline match the published targets; the feasibility rule holds | design-rule regressions |
 | Engine: fixtures only | logic regressions |
 | UI import boundary: `src/ui/**` imports only `src/engine/index.ts` | UI coupling to data or internals |
@@ -74,10 +75,10 @@ Changing the target years or the goal (e.g. to 3% of GDP) becomes a one-line con
 
 ## Workflows
 - **Correct a number:** edit `data/facts/options.json` (values, source locator, confidence, `verifiedOn`), then run `pnpm test`. No content or UI change is needed.
-- **Re-extract from CBO:** `scripts/extract-cbo.py <xlsx>` (run with `uv run --with openpyxl python -I`) regenerates the CBO-sourced fact series. Review the diff.
+- **Re-extract from CBO:** `uv run --with openpyxl python -I scripts/extract-cbo.py <62259 xlsx> --pb-xlsx <62385 xlsx> --diff data/facts/options.json` regenerates the CBO-sourced fact series and prints every change. Review it, then apply the changes to `options.json` by hand. `--out <file>` writes the extracted series to a separate file; it can't overwrite `options.json`, which also holds the non-CBO facts and the confirmed URLs.
 - **Reword an option or reorganize sections:** edit `data/content/game-2026.json` only.
-- **Add an option:** add a fact (with its source) and then a content entry. Never reuse a retired id.
-- **Remove an option:** delete its content entry and add its id to `retired-ids.json`. The fact can stay.
+- **Add an option:** add a fact (with its source), then a content entry, then add its id to `shipped-ids.json`. Never reuse an id that is already in the registry.
+- **Remove an option:** delete its content entry and add its id to `retired-ids.json`. Leave it in `shipped-ids.json` (append-only). The fact can stay.
 - **Redesign the UI:** work in `src/ui/` against the engine API. Data and engine tests are unaffected. Run `pnpm smoke` before committing.
 - **Refresh the news framing:** update `data/facts/context.json` (with `asOf`), then the intro copy.
 

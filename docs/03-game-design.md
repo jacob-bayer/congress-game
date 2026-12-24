@@ -31,7 +31,7 @@ Phase 1 is a faithful replication of the 2010 NYT puzzle's mechanics and look, w
 
 ## Content (2026)
 
-Source of truth for the numbers: `02-fiscal-context-late-2026.md`. Decisions:
+Source of truth for the numbers: `data/facts/` (see `05`). `02-fiscal-context-late-2026.md` is the research narrative behind them. Decisions:
 
 - **Baseline:** current law. That is CBO's February 2026 baseline plus CBO's July 2026 tariff-ruling adjustment, about $2,280B (FY2030) and $3,235B (FY2036). It is *not* the NYT's "current policy" baseline: whether to extend expiring policies is left to the player (see the open question on cost-increasing options).
 - **Targets:** a deficit of about 4% of GDP in each year. The gaps are $790B and $1,370B. Use **nominal dollars** and say so in the notes. Interest savings are **not** credited, as in the NYT original. Say so in the notes.

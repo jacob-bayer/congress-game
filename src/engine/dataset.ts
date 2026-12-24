@@ -1,7 +1,7 @@
 import type { Category, Dataset, Group, Option } from './types';
+import { ID_PATTERN, isFiniteNumber, isNonEmptyString, isObject } from './validation';
 
-/** Lowercase letters, digits and hyphens; must start with a letter or digit. Keeps share links clean. */
-export const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+export { ID_PATTERN };
 
 /** Allowed waffle scales, in billions per box (docs/03 #4). */
 export const BOX_SCALES = [1, 5, 10, 25] as const;
@@ -10,13 +10,18 @@ export const MAX_LONG_TERM_BOXES = 1500;
 
 /**
  * docs/03 #4: the smallest of $1B / $5B / $10B / $25B per box that keeps the long-term grid at
- * ≤ ~1,500 boxes. Falls back to the largest scale if even that is too fine.
+ * ≤ ~1,500 boxes. Falls back to the largest scale if even that is too fine. Content can supply its
+ * own choices and limit (the box-scale rule in data/content).
  */
-export function chooseBoxScale(longTermTarget: number): number {
-  for (const scale of BOX_SCALES) {
-    if (Math.ceil(longTermTarget / scale) <= MAX_LONG_TERM_BOXES) return scale;
+export function chooseBoxScale(
+  longTermTarget: number,
+  choices: readonly number[] = BOX_SCALES,
+  maxBoxes: number = MAX_LONG_TERM_BOXES,
+): number {
+  for (const scale of choices) {
+    if (Math.ceil(longTermTarget / scale) <= maxBoxes) return scale;
   }
-  return BOX_SCALES[BOX_SCALES.length - 1]!;
+  return choices[choices.length - 1]!;
 }
 
 /** Lookup tables derived from a dataset. Build once per dataset and pass to the engine functions. */
@@ -99,10 +104,6 @@ export class DatasetError extends Error {
     this.name = 'DatasetError';
   }
 }
-
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const isNonEmptyString = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
-const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 /**
  * Checks raw JSON against the schema in `types.ts` and returns it typed, or throws a `DatasetError`

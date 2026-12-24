@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptySelection, toggle, type Selection } from './engine';
 import { decodeSelection, encodeSelection, isPlanHash } from './hash';
-import { index2010 as ix, index2026, indexPlaceholder, pick, seededRandom } from './fixtures';
+import { index2010 as ix, indexPlaceholder, pick, seededRandom } from './fixtures';
 
 const ids = (sel: Selection) => ix.options.filter((o) => sel.has(o.id)).map((o) => o.id);
 
@@ -59,7 +59,7 @@ describe('decodeSelection', () => {
   });
 
   it('round-trips random selections, for every dataset', () => {
-    for (const index of [ix, index2026, indexPlaceholder]) {
+    for (const index of [ix, indexPlaceholder]) {
       const rand = seededRandom(7);
       let sel: Selection = emptySelection;
       for (let i = 0; i < 500; i++) {

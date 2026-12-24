@@ -1,7 +1,13 @@
-/** Pure game engine: no DOM access anywhere in this folder. */
+/**
+ * The engine's public API. The UI and the data loader import only from here (a test enforces it
+ * for src/ui). Pure: no DOM access, no JSON imports anywhere in this folder outside tests.
+ */
 export * from './types';
 export * from './dataset';
 export * from './engine';
 export * from './feasibility';
 export * from './hash';
 export * from './format';
+export * from './facts';
+export * from './content';
+export * from './compile';

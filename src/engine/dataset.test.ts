@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import raw2010 from '../data/budget-2010.json';
-import raw2026 from '../data/budget-2026.json';
 import rawPlaceholder from './placeholder.fixture.json';
 import { chooseBoxScale, DatasetError, ID_PATTERN, parseDataset } from './dataset';
-import { index2010, index2026, indexPlaceholder } from './fixtures';
+import { index2010, indexPlaceholder } from './fixtures';
 
 const clone = <T>(x: T): T => structuredClone(x);
 const problemsOf = (raw: unknown): string[] => {
@@ -16,10 +15,9 @@ const problemsOf = (raw: unknown): string[] => {
   }
 };
 
-describe('shipped datasets', () => {
+describe('fixture datasets', () => {
   it.each([
     ['2010 fixture', raw2010],
-    ['shipped 2026', raw2026],
     ['placeholder fixture', rawPlaceholder],
   ])('%s parses cleanly', (_name, raw) => {
     expect(problemsOf(raw)).toEqual([]);
@@ -68,11 +66,6 @@ describe('shipped datasets', () => {
     ]);
   });
 
-  it('the shipped 2026 file is real content, not the placeholder', () => {
-    expect(index2026.dataset.placeholder).not.toBe(true);
-    expect(index2026.dataset.title).not.toMatch(/PLACEHOLDER/i);
-  });
-
   it('the placeholder fixture is clearly marked, and 2010 is not', () => {
     expect(indexPlaceholder.dataset.placeholder).toBe(true);
     expect(indexPlaceholder.dataset.title).toMatch(/PLACEHOLDER/);
@@ -81,14 +74,13 @@ describe('shipped datasets', () => {
 
   it.each([
     ['2010 fixture', index2010],
-    ['shipped 2026', index2026],
     ['placeholder fixture', indexPlaceholder],
   ])('%s box scale follows the docs/03 #4 rule', (_name, ix) => {
     expect(ix.dataset.boxScale).toBe(chooseBoxScale(ix.dataset.targets[ix.longYear]!));
   });
 
   it('every option id is short and link-safe', () => {
-    for (const o of [...index2010.options, ...index2026.options, ...indexPlaceholder.options]) {
+    for (const o of [...index2010.options, ...indexPlaceholder.options]) {
       expect(o.id).toMatch(ID_PATTERN);
       expect(o.id.length, `id "${o.id}" is long for share links`).toBeLessThanOrEqual(12);
     }

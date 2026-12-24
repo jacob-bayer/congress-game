@@ -1,0 +1,66 @@
+{
+  "$comment": "CBO's February 2026 baseline (current law) plus CBO's July 2026 tariff update. Gaps are computed from these by the content's target rule; see docs/02 §2.1 and §2.5.",
+  "unit": "billions of nominal dollars",
+  "deficit": {
+    "values": {
+      "2026": 1853,
+      "2027": 1887,
+      "2028": null,
+      "2029": null,
+      "2030": 2201,
+      "2031": null,
+      "2032": null,
+      "2033": null,
+      "2034": null,
+      "2035": null,
+      "2036": 3115
+    },
+    "source": {
+      "sourceId": "cbo-outlook-2026-02",
+      "locator": "Budget projections table (figures via the CRFB year-by-year appendix)"
+    }
+  },
+  "gdp": {
+    "values": {
+      "2026": 31900,
+      "2027": 33200,
+      "2028": null,
+      "2029": null,
+      "2030": 37300,
+      "2031": null,
+      "2032": null,
+      "2033": null,
+      "2034": null,
+      "2035": null,
+      "2036": 46700
+    },
+    "source": {
+      "sourceId": "cbo-outlook-2026-02",
+      "locator": "Budget projections table"
+    },
+    "method": "Implied from CBO's dollar figures and their shares of GDP, rounded to $0.1 trillion (docs/02 §2.1)."
+  },
+  "adjustments": [
+    {
+      "id": "tariff-ruling-2026-07",
+      "description": "CBO's July 2026 estimate of the Supreme Court's IEEPA tariff ruling, net of the replacement tariffs: +$0.9 trillion over 2027–2036.",
+      "values": {
+        "2026": null,
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 80,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 120
+      },
+      "source": {
+        "sourceId": "cbo-tariffs-2026-07"
+      },
+      "method": "CBO published the 10-year total. The split by year (including interest) is the researcher's estimate (docs/02 §2.5)."
+    }
+  ]
+}

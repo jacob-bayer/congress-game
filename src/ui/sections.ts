@@ -92,15 +92,6 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
         option.description && h('span', { class: 'desc', id: `${base}-desc` }, option.description),
         note && h('span', { class: 'kind-note' }, note),
         overlapNote && h('span', { class: 'overlap-note', id: `${base}-overlap` }, overlapNote),
-        option.source &&
-          h(
-            'span',
-            { class: 'source' },
-            'Source: ',
-            option.source.url
-              ? h('a', { href: option.source.url, target: '_blank', rel: 'noopener noreferrer' }, option.source.text)
-              : option.source.text,
-          ),
         h('span', { class: 'visually-hidden', id: `${base}-sr` }, `${amountsPhrase(option, years)} ${kindPhrase(option)}`.trim()),
       ),
       h(

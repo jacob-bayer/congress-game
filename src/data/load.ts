@@ -1,5 +1,5 @@
 import { parseDataset, type Dataset } from '../engine';
-import raw2026 from './budget-2026.json';
+import { shippedDataset } from './shipped';
 
 export interface LoadedDataset {
   dataset: Dataset;
@@ -8,7 +8,7 @@ export interface LoadedDataset {
 }
 
 /**
- * Production always serves the 2026 dataset. In dev, `?data=2010` loads the 2010 NYT fixture
+ * Production always serves the 2026 dataset, compiled from data/facts and data/content. In dev, `?data=2010` loads the 2010 NYT fixture
  * instead. The branch sits behind `import.meta.env.DEV`, which Vite replaces with `false` in
  * production builds, so the fixture is dropped from the bundle (and vite.config.ts fails the build
  * if it ever isn't).
@@ -22,5 +22,5 @@ export async function loadDataset(search: string = window.location.search): Prom
   if (import.meta.env.DEV && requested && requested !== '2026') {
     console.warn(`Unknown dataset "${requested}"; loading 2026. Use ?data=2010 for the 2010 fixture.`);
   }
-  return { dataset: parseDataset(raw2026) };
+  return { dataset: shippedDataset() };
 }

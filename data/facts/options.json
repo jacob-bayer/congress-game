@@ -1,0 +1,1536 @@
+{
+  "$comment": "One record per policy, keyed by a stable fact id. values: deficit effect per fiscal year in billions of nominal dollars, positive = the deficit goes down; null = not available. CBO series come from scripts/extract-cbo.py. source.url is the option's own CBO page, stored only when confirmed: each one is linked, under the option's title, from the Wayback copy of the CBO volume page (https://web.archive.org/web/20261213194637id_/https://www.cbo.gov/publication/62259).",
+  "options": {
+    "o4": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 2.6,
+        "2029": 3.0,
+        "2030": 13.3,
+        "2031": 12.7,
+        "2032": 13.0,
+        "2033": 13.9,
+        "2034": 13.8,
+        "2035": 13.7,
+        "2036": 13.4
+      },
+      "total10": 99.4,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 1 (Eliminate Title I Agriculture Programs); 62259 data, sheet 'Mandatory Spending', Option 1, row 10",
+        "url": "https://www.cbo.gov/budget-options/62948"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "h1": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.0,
+        "2029": 0.0,
+        "2030": 9.3,
+        "2031": 15.7,
+        "2032": 24.7,
+        "2033": 39.5,
+        "2034": 52.5,
+        "2035": 65.7,
+        "2036": 81.9
+      },
+      "total10": 289.3,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 6 (Establish Caps on Federal Spending for Medicaid); alternative: Caps on overall spending / Apply caps to all eligibility categories, with growth of caps based on the CPI-U; 62259 data, sheet 'Mandatory Spending', Option 6, row 103",
+        "url": "https://www.cbo.gov/budget-options/62953"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2029."
+    },
+    "h2": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.0,
+        "2029": 0.0,
+        "2030": 64.2,
+        "2031": 75.6,
+        "2032": 87.5,
+        "2033": 102.4,
+        "2034": 117.1,
+        "2035": 131.9,
+        "2036": 149.9
+      },
+      "total10": 728.6,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 6 (Establish Caps on Federal Spending for Medicaid); alternative: Caps on spending per enrollee / Apply caps to all eligibility categories, with growth of caps based on the CPI-U; 62259 data, sheet 'Mandatory Spending', Option 6, row 108",
+        "url": "https://www.cbo.gov/budget-options/62953"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2029."
+    },
+    "h4": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 60.9,
+        "2029": 63.2,
+        "2030": 65.8,
+        "2031": 68.9,
+        "2032": 71.9,
+        "2033": 75.1,
+        "2034": 78.3,
+        "2035": 81.5,
+        "2036": 85.0
+      },
+      "total10": 650.5,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 7 (Reduce Federal Matching Rates for Medicaid); alternative: Remove the FMAP floor; 62259 data, sheet 'Mandatory Spending', Option 7, row 130",
+        "url": "https://www.cbo.gov/budget-options/62954"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027."
+    },
+    "h5": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 75.7,
+        "2029": 69.0,
+        "2030": 68.0,
+        "2031": 67.5,
+        "2032": 68.0,
+        "2033": 70.6,
+        "2034": 72.6,
+        "2035": 74.7,
+        "2036": 77.0
+      },
+      "total10": 643.2,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 7 (Reduce Federal Matching Rates for Medicaid); alternative: Reduce the matching rate for enrollees made eligible by the ACA; 62259 data, sheet 'Mandatory Spending', Option 7, row 134",
+        "url": "https://www.cbo.gov/budget-options/62954"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027."
+    },
+    "h13": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 2.0,
+        "2029": 3.9,
+        "2030": 5.9,
+        "2031": 6.4,
+        "2032": 6.5,
+        "2033": 6.9,
+        "2034": 6.6,
+        "2035": 6.3,
+        "2036": 6.8
+      },
+      "total10": 51.2,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 8 (Reduce Medicare’s Coverage of Bad Debt); alternative: Eliminate the coverage of allowable bad debt; 62259 data, sheet 'Mandatory Spending', Option 8, row 154",
+        "url": "https://www.cbo.gov/budget-options/62955"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027."
+    },
+    "h12": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 5.0,
+        "2029": 7.0,
+        "2030": 9.0,
+        "2031": 11.0,
+        "2032": 14.0,
+        "2033": 16.0,
+        "2034": 19.0,
+        "2035": 22.0,
+        "2036": 26.0
+      },
+      "total10": 129.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 9 (Consolidate and Limit Medicare Payments for Graduate Medical Education); alternative: Establish a grant program, with growth of funding based on the CPI-U; 62259 data, sheet 'Mandatory Spending', Option 9, row 167",
+        "url": "https://www.cbo.gov/budget-options/62956"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027."
+    },
+    "h6": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 12.0,
+        "2029": 25.0,
+        "2030": 40.0,
+        "2031": 57.0,
+        "2032": 76.0,
+        "2033": 82.0,
+        "2034": 88.0,
+        "2035": 94.0,
+        "2036": 101.0
+      },
+      "total10": 575.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 10 (Increase the Premiums Paid for Medicare Part B); 62259 data, sheet 'Mandatory Spending', Option 10, row 180",
+        "url": "https://www.cbo.gov/budget-options/62957"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "h18": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 8.4,
+        "2029": 8.5,
+        "2030": 8.9,
+        "2031": 9.3,
+        "2032": 9.8,
+        "2033": 10.3,
+        "2034": 10.8,
+        "2035": 11.3,
+        "2036": 11.9
+      },
+      "total10": 89.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 7 (Reduce Federal Matching Rates for Medicaid); alternative: Use the same matching rate for all categories of administrative services; 62259 data, sheet 'Mandatory Spending', Option 7, row 126",
+        "url": "https://www.cbo.gov/budget-options/62954"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027. Added Dec 24 (lead decision, fix 2). Caps (h1/h2) and the FMAP changes (h4/h5) apply to medical services, so no excludes."
+    },
+    "h17": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 7.0,
+        "2029": 9.0,
+        "2030": 10.0,
+        "2031": 10.0,
+        "2032": 11.0,
+        "2033": 13.0,
+        "2034": 13.0,
+        "2035": 13.0,
+        "2036": 14.0
+      },
+      "total10": 101.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 12 (Change Payments for Drugs Delivered by 340B Hospitals); alternative: Change payment rates for 340B hospitals to a drug’s average sales price minus 22.5 percent and end the current-law redistribution of savings; 62259 data, sheet 'Mandatory Spending', Option 12, row 203",
+        "url": "https://www.cbo.gov/budget-options/62959"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028. Added Dec 24 (lead decision, fix 2)."
+    },
+    "h19": {
+      "kind": "spending",
+      "taxShare": 0.4,
+      "values": {
+        "2027": 0.9,
+        "2028": 2.7,
+        "2029": 3.7,
+        "2030": 4.0,
+        "2031": 4.3,
+        "2032": 4.6,
+        "2033": 4.9,
+        "2034": 5.2,
+        "2035": 5.6,
+        "2036": 5.9
+      },
+      "total10": 42.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 13 (Increase Eligibility Requirements for Disproportionate Share Hospitals in the 340B Drug Pricing Program); alternative: Raise the DSH adjustment percentage required for eligibility from 11.75 percent to 18 percent; 62259 data, sheet 'Mandatory Spending', Option 13, row 222",
+        "url": "https://www.cbo.gov/budget-options/62960"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027. Added Dec 24 (lead decision, fix 2). Revenue is about 39% of the deficit effect in 2030 and 2036 (rows 221/222), so taxShare 0.4."
+    },
+    "h9": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 10.0,
+        "2029": 14.0,
+        "2030": 17.0,
+        "2031": 18.0,
+        "2032": 20.0,
+        "2033": 24.0,
+        "2034": 25.0,
+        "2035": 25.0,
+        "2036": 30.0
+      },
+      "total10": 183.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 14 (Reduce Payments for Hospital Outpatient Departments); 62259 data, sheet 'Mandatory Spending', Option 14, row 235",
+        "url": "https://www.cbo.gov/budget-options/62961"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "h7": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.0,
+        "2029": 18.0,
+        "2030": 51.0,
+        "2031": 63.0,
+        "2032": 67.0,
+        "2033": 84.0,
+        "2034": 79.0,
+        "2035": 72.0,
+        "2036": 89.0
+      },
+      "total10": 524.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 15 (Modify Payments to Medicare Advantage Plans); alternative: Reduce benchmarks in the Medicare Advantage program by 10.0 percent; 62259 data, sheet 'Mandatory Spending', Option 15, row 247",
+        "url": "https://www.cbo.gov/budget-options/62962"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2029."
+    },
+    "h8": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.0,
+        "2029": 9.0,
+        "2030": 14.0,
+        "2031": 15.0,
+        "2032": 17.0,
+        "2033": 20.0,
+        "2034": 20.0,
+        "2035": 18.0,
+        "2036": 22.0
+      },
+      "total10": 136.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 15 (Modify Payments to Medicare Advantage Plans); alternative: Increase the across-the-board reduction in Medicare Advantage payments from 5.9 percent to 8.0 percent; 62259 data, sheet 'Mandatory Spending', Option 15, row 248",
+        "url": "https://www.cbo.gov/budget-options/62962"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2029."
+    },
+    "s7": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.0,
+        "2029": 2.0,
+        "2030": 4.0,
+        "2031": 9.0,
+        "2032": 16.0,
+        "2033": 25.0,
+        "2034": 37.0,
+        "2035": 51.0,
+        "2036": 68.0
+      },
+      "total10": 212.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 17 (Reduce Social Security Benefits for High Earners); alternative: Add a bend point at the 50th percentile of earners and reduce PIA factors over 5 years; 62259 data, sheet 'Mandatory Spending', Option 17, row 273",
+        "url": "https://www.cbo.gov/budget-options/62964"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "s8": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 1.0,
+        "2029": 4.0,
+        "2030": 9.0,
+        "2031": 16.0,
+        "2032": 25.0,
+        "2033": 38.0,
+        "2034": 55.0,
+        "2035": 76.0,
+        "2036": 100.0
+      },
+      "total10": 324.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 18 (Establish a Uniform Social Security Benefit); alternative: Set Social Security benefits to 150 percent of the federal poverty guidelines; 62259 data, sheet 'Mandatory Spending', Option 18, row 287",
+        "url": "https://www.cbo.gov/budget-options/62965"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "s10": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 3.0,
+        "2029": 10.0,
+        "2030": 22.0,
+        "2031": 37.0,
+        "2032": 55.0,
+        "2033": 80.0,
+        "2034": 113.0,
+        "2035": 151.0,
+        "2036": 193.0
+      },
+      "total10": 664.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 18 (Establish a Uniform Social Security Benefit); alternative: Set Social Security benefits to 125 percent of the federal poverty guidelines; 62259 data, sheet 'Mandatory Spending', Option 18, row 288",
+        "url": "https://www.cbo.gov/budget-options/62965"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "s4": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.1,
+        "2029": 0.3,
+        "2030": 1.0,
+        "2031": 2.4,
+        "2032": 4.8,
+        "2033": 12.6,
+        "2034": 21.5,
+        "2035": 34.4,
+        "2036": 50.0
+      },
+      "total10": 127.1,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 19 (Raise the Full Retirement Age for Social Security); 62259 data, sheet 'Mandatory Spending', Option 19, row 300",
+        "url": "https://www.cbo.gov/budget-options/62966"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "s11": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.6,
+        "2029": 2.1,
+        "2030": 3.7,
+        "2031": 5.2,
+        "2032": 6.7,
+        "2033": 8.1,
+        "2034": 9.6,
+        "2035": 11.0,
+        "2036": 12.3
+      },
+      "total10": 59.3,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 20 (Require Social Security Disability Insurance Applicants to Have Worked More in Recent Years); 62259 data, sheet 'Mandatory Spending', Option 20, row 312",
+        "url": "https://www.cbo.gov/budget-options/62967"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "o5": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 40.0,
+        "2029": 47.0,
+        "2030": 54.0,
+        "2031": 56.0,
+        "2032": 58.0,
+        "2033": 65.0,
+        "2034": 63.0,
+        "2035": 60.0,
+        "2036": 68.0
+      },
+      "total10": 511.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 21 (Introduce Means-Testing for Eligibility for VA’s Disability Compensation); 62259 data, sheet 'Mandatory Spending', Option 21, row 324",
+        "url": "https://www.cbo.gov/budget-options/62968"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "s5": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 4.5,
+        "2029": 10.9,
+        "2030": 18.4,
+        "2031": 25.3,
+        "2032": 32.5,
+        "2033": 40.5,
+        "2034": 48.4,
+        "2035": 56.0,
+        "2036": 64.7
+      },
+      "total10": 301.2,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 22 (Use an Alternative Measure of Inflation to Index Social Security and Other Mandatory Programs); 62259 data, sheet 'Mandatory Spending', Option 22, row 343",
+        "url": "https://www.cbo.gov/budget-options/62969"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "d1": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 29.0,
+        "2029": 73.0,
+        "2030": 125.0,
+        "2031": 178.0,
+        "2032": 234.0,
+        "2033": 260.0,
+        "2034": 273.0,
+        "2035": 285.0,
+        "2036": 293.0
+      },
+      "total10": 1751.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 23 (Reduce the Department of Defense’s Annual Budget); 62259 data, sheet 'Discretionary Spending', Option 23, row 12",
+        "url": "https://www.cbo.gov/budget-options/62970"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027."
+    },
+    "d4": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.9,
+        "2029": 4.8,
+        "2030": 6.3,
+        "2031": 9.5,
+        "2032": 10.6,
+        "2033": 8.9,
+        "2034": 9.4,
+        "2035": 7.5,
+        "2036": 8.5
+      },
+      "total10": 66.4,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 26 (Replace the Navy’s Battleship With a New Destroyer); 62259 data, sheet 'Discretionary Spending', Option 26, row 57",
+        "url": "https://www.cbo.gov/budget-options/62973"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027."
+    },
+    "d5": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 3.0,
+        "2029": 4.5,
+        "2030": 5.0,
+        "2031": 5.3,
+        "2032": 5.5,
+        "2033": 5.5,
+        "2034": 5.3,
+        "2035": 5.0,
+        "2036": 4.9
+      },
+      "total10": 44.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 30 (Reduce the Size of the Fighter Force by Retiring the F-22); 62259 data, sheet 'Discretionary Spending', Option 30, row 113",
+        "url": "https://www.cbo.gov/budget-options/62977"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027."
+    },
+    "i1": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 4.0,
+        "2029": 8.0,
+        "2030": 11.0,
+        "2031": 12.0,
+        "2032": 13.0,
+        "2033": 14.0,
+        "2034": 14.0,
+        "2035": 15.0,
+        "2036": 15.0
+      },
+      "total10": 106.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 32 (Reduce Funding for International Affairs Programs); 62259 data, sheet 'Discretionary Spending', Option 32, row 142",
+        "url": "https://www.cbo.gov/budget-options/62979"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027."
+    },
+    "o7": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 1.4,
+        "2029": 3.4,
+        "2030": 5.6,
+        "2031": 7.8,
+        "2032": 10.2,
+        "2033": 12.6,
+        "2034": 15.2,
+        "2035": 17.9,
+        "2036": 20.7
+      },
+      "total10": 94.6,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 35 (Reduce the Annual Across-the-Board Adjustment for Federal Civilian Employees’ Pay); alternative: Reduce pay adjustment by an additional 1.0 percentage point; 62259 data, sheet 'Discretionary Spending', Option 35, rows 188 + 189",
+        "url": "https://www.cbo.gov/budget-options/62982"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028. Net effect: discretionary outlays plus the increase in mandatory outlays from lost intragovernmental receipts (CBO's table note)."
+    },
+    "o3": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 13.0,
+        "2029": 31.0,
+        "2030": 38.0,
+        "2031": 41.0,
+        "2032": 43.0,
+        "2033": 45.0,
+        "2034": 46.0,
+        "2035": 48.0,
+        "2036": 49.0
+      },
+      "total10": 353.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 36 (Reduce Certain Education and Transportation Grants to State and Local Governments); 62259 data, sheet 'Discretionary Spending', Option 36, row 204",
+        "url": "https://www.cbo.gov/budget-options/62983"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in October 2027."
+    },
+    "r1": {
+      "kind": "tax",
+      "values": {
+        "2027": 174.7,
+        "2028": 248.4,
+        "2029": 267.4,
+        "2030": 282.9,
+        "2031": 295.0,
+        "2032": 306.9,
+        "2033": 319.2,
+        "2034": 332.3,
+        "2035": 346.0,
+        "2036": 360.2
+      },
+      "total10": 2933.1,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 37 (Increase Individual Income Tax Rates on Ordinary Income); alternative: Raise tax rates on ordinary income in all tax brackets by 2 percentage points; 62259 data, sheet 'Revenues', Option 37, row 11",
+        "url": "https://www.cbo.gov/budget-options/62984"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r2": {
+      "kind": "tax",
+      "values": {
+        "2027": 24.5,
+        "2028": 29.0,
+        "2029": 32.9,
+        "2030": 34.0,
+        "2031": 35.2,
+        "2032": 36.5,
+        "2033": 37.8,
+        "2034": 39.3,
+        "2035": 41.2,
+        "2036": 42.9
+      },
+      "total10": 353.3,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 37 (Increase Individual Income Tax Rates on Ordinary Income); alternative: Raise tax rates on ordinary income in the two highest tax brackets by 2 percentage points; 62259 data, sheet 'Revenues', Option 37, row 13",
+        "url": "https://www.cbo.gov/budget-options/62984"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r4": {
+      "kind": "tax",
+      "values": {
+        "2027": 66.3,
+        "2028": 102.6,
+        "2029": 107.4,
+        "2030": 114.6,
+        "2031": 119.3,
+        "2032": 124.5,
+        "2033": 129.8,
+        "2034": 135.8,
+        "2035": 142.1,
+        "2036": 148.7
+      },
+      "total10": 1191.2,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 38 (Impose a Surtax on Individuals’ Adjusted Gross Income); alternative: Impose a surtax of 2 percentage points on AGI above $100,000 for single filers and $200,000 for joint filers; 62259 data, sheet 'Revenues', Option 38, row 26",
+        "url": "https://www.cbo.gov/budget-options/62985"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r5": {
+      "kind": "tax",
+      "values": {
+        "2027": 24.9,
+        "2028": 39.5,
+        "2029": 41.2,
+        "2030": 44.4,
+        "2031": 46.1,
+        "2032": 47.8,
+        "2033": 49.6,
+        "2034": 51.7,
+        "2035": 54.0,
+        "2036": 56.3
+      },
+      "total10": 455.4,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 38 (Impose a Surtax on Individuals’ Adjusted Gross Income); alternative: Impose a surtax of 2 percentage points on AGI above $300,000 for single filers and $600,000 for joint filers; 62259 data, sheet 'Revenues', Option 38, row 27",
+        "url": "https://www.cbo.gov/budget-options/62985"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r14": {
+      "kind": "tax",
+      "values": {
+        "2027": 92.6,
+        "2028": 130.1,
+        "2029": 133.9,
+        "2030": 114.5,
+        "2031": 113.8,
+        "2032": 120.8,
+        "2033": 126.1,
+        "2034": 131.1,
+        "2035": 136.7,
+        "2036": 142.6
+      },
+      "total10": 1242.1,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 40 (Eliminate or Limit Itemized Deductions); alternative: Eliminate itemized deductions; 62259 data, sheet 'Revenues', Option 40, row 53",
+        "url": "https://www.cbo.gov/budget-options/62987"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r13": {
+      "kind": "tax",
+      "values": {
+        "2027": 47.3,
+        "2028": 71.9,
+        "2029": 73.8,
+        "2030": 68.1,
+        "2031": 67.8,
+        "2032": 70.7,
+        "2033": 73.5,
+        "2034": 76.4,
+        "2035": 79.3,
+        "2036": 82.4
+      },
+      "total10": 711.2,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 40 (Eliminate or Limit Itemized Deductions); alternative: Limit the tax benefit of itemized deductions to 22 percent of their total value; 62259 data, sheet 'Revenues', Option 40, row 55",
+        "url": "https://www.cbo.gov/budget-options/62987"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "h11": {
+      "kind": "tax",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.0,
+        "2029": 0.0,
+        "2030": 94.3,
+        "2031": 141.1,
+        "2032": 156.4,
+        "2033": 173.6,
+        "2034": 192.7,
+        "2035": 213.0,
+        "2036": 235.3
+      },
+      "total10": 1206.4,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 41 (Limit the Tax Exclusion for Employment-Based Health Benefits); alternative: Limit the income and payroll tax exclusion for employment-based health insurance to the 50th percentile of premiums; 62259 data, sheet 'Revenues', Option 41, row 71",
+        "url": "https://www.cbo.gov/budget-options/62988"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2030."
+    },
+    "h10": {
+      "kind": "tax",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.0,
+        "2029": 0.0,
+        "2030": 49.1,
+        "2031": 74.7,
+        "2032": 84.8,
+        "2033": 96.1,
+        "2034": 109.2,
+        "2035": 123.5,
+        "2036": 139.7
+      },
+      "total10": 677.1,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 41 (Limit the Tax Exclusion for Employment-Based Health Benefits); alternative: Limit the income and payroll tax exclusion for employment-based health insurance to the 75th percentile of premiums; 62259 data, sheet 'Revenues', Option 41, row 75",
+        "url": "https://www.cbo.gov/budget-options/62988"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2030."
+    },
+    "r7": {
+      "kind": "tax",
+      "values": {
+        "2027": 13.4,
+        "2028": 18.1,
+        "2029": 18.5,
+        "2030": 19.1,
+        "2031": 19.6,
+        "2032": 20.2,
+        "2033": 20.8,
+        "2034": 21.5,
+        "2035": 22.2,
+        "2036": 22.9
+      },
+      "total10": 196.5,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 46 (Tax Profit Allocations Such as Carried Interest as Ordinary Compensation); 62259 data, sheet 'Revenues', Option 46, row 138",
+        "url": "https://www.cbo.gov/budget-options/62993"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r9": {
+      "kind": "tax",
+      "values": {
+        "2027": 3.5,
+        "2028": 10.8,
+        "2029": 16.2,
+        "2030": 21.2,
+        "2031": 26.3,
+        "2032": 30.3,
+        "2033": 35.0,
+        "2034": 40.1,
+        "2035": 45.5,
+        "2036": 51.5
+      },
+      "total10": 280.4,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 47 (Change the Taxation of Assets Transferred at Death); alternative: Enact carryover basis for assets held until death; 62259 data, sheet 'Revenues', Option 47, row 150",
+        "url": "https://www.cbo.gov/budget-options/62994"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r18": {
+      "kind": "tax",
+      "values": {
+        "2027": 121.0,
+        "2028": 252.2,
+        "2029": 261.2,
+        "2030": 270.4,
+        "2031": 279.8,
+        "2032": 289.4,
+        "2033": 299.2,
+        "2034": 309.2,
+        "2035": 319.7,
+        "2036": 330.3
+      },
+      "total10": 2732.6,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 48 (Impose a New Payroll Tax); alternative: Impose a payroll tax of 2 percent on all earnings; 62259 data, sheet 'Revenues', Option 48, row 163",
+        "url": "https://www.cbo.gov/budget-options/62995"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "s1": {
+      "kind": "tax",
+      "values": {
+        "2027": 54.4,
+        "2028": 184.3,
+        "2029": 190.1,
+        "2030": 194.9,
+        "2031": 199.2,
+        "2032": 203.7,
+        "2033": 208.4,
+        "2034": 213.4,
+        "2035": 219.4,
+        "2036": 225.6
+      },
+      "total10": 1893.3,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 49 (Subject All Earnings to the Social Security Payroll Tax); alternative: Do not provide additional benefits on earnings above the taxable maximum; 62259 data, sheet 'Revenues', Option 49, row 176",
+        "url": "https://www.cbo.gov/budget-options/62996"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "s2": {
+      "kind": "tax",
+      "values": {
+        "2027": 54.4,
+        "2028": 183.6,
+        "2029": 188.3,
+        "2030": 191.8,
+        "2031": 194.6,
+        "2032": 197.4,
+        "2033": 200.0,
+        "2034": 202.6,
+        "2035": 205.8,
+        "2036": 208.7
+      },
+      "total10": 1827.2,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 49 (Subject All Earnings to the Social Security Payroll Tax); alternative: Provide benefits on all taxed earningsa; 62259 data, sheet 'Revenues', Option 49, row 177",
+        "url": "https://www.cbo.gov/budget-options/62996"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r10": {
+      "kind": "tax",
+      "values": {
+        "2027": 18.1,
+        "2028": 30.6,
+        "2029": 32.6,
+        "2030": 31.9,
+        "2031": 31.9,
+        "2032": 32.8,
+        "2033": 32.9,
+        "2034": 32.9,
+        "2035": 33.0,
+        "2036": 33.0
+      },
+      "total10": 309.8,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 51 (Increase the Corporate Income Tax Rate); 62259 data, sheet 'Revenues', Option 51, row 204",
+        "url": "https://www.cbo.gov/budget-options/62998"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r19": {
+      "kind": "tax",
+      "values": {
+        "2027": 16.9,
+        "2028": 24.6,
+        "2029": 25.8,
+        "2030": 27.1,
+        "2031": 28.3,
+        "2032": 29.6,
+        "2033": 30.9,
+        "2034": 32.2,
+        "2035": 33.5,
+        "2036": 34.8
+      },
+      "total10": 283.7,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 59 (Increase Excise Taxes on Motor Fuels and Adjust Them for Inflation); alternative: Increase the tax rate on gasoline by 15 cents per gallon and on diesel fuel by 20 cents per gallon; 62259 data, sheet 'Revenues', Option 59, row 314",
+        "url": "https://www.cbo.gov/budget-options/63006"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "r16": {
+      "kind": "tax",
+      "values": {
+        "2027": 0.0,
+        "2028": 290.0,
+        "2029": 450.0,
+        "2030": 470.0,
+        "2031": 490.0,
+        "2032": 500.0,
+        "2033": 520.0,
+        "2034": 540.0,
+        "2035": 560.0,
+        "2036": 580.0
+      },
+      "total10": 4400.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 60 (Impose a Value-Added Tax); alternative: Apply a 5 percent VAT to a broad base; 62259 data, sheet 'Revenues', Option 60, row 329",
+        "url": "https://www.cbo.gov/budget-options/63007"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "r15": {
+      "kind": "tax",
+      "values": {
+        "2027": 0.0,
+        "2028": 180.0,
+        "2029": 280.0,
+        "2030": 290.0,
+        "2031": 300.0,
+        "2032": 310.0,
+        "2033": 330.0,
+        "2034": 340.0,
+        "2035": 350.0,
+        "2036": 370.0
+      },
+      "total10": 2750.0,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 60 (Impose a Value-Added Tax); alternative: Apply a 5 percent VAT to a narrow base; 62259 data, sheet 'Revenues', Option 60, row 330",
+        "url": "https://www.cbo.gov/budget-options/63007"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2028."
+    },
+    "r17": {
+      "kind": "tax",
+      "values": {
+        "2027": 32.6,
+        "2028": 52.6,
+        "2029": 56.9,
+        "2030": 61.7,
+        "2031": 66.6,
+        "2032": 70.6,
+        "2033": 75.7,
+        "2034": 82.6,
+        "2035": 90.5,
+        "2036": 99.3
+      },
+      "total10": 689.2,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 61 (Impose a Tax on Emissions of Greenhouse Gases); alternative: Apply a $15 tax per metric ton of emissions and increase that tax annually by 8 percent; 62259 data, sheet 'Revenues', Option 61, row 346",
+        "url": "https://www.cbo.gov/budget-options/63008"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "t1": {
+      "kind": "tax",
+      "values": {
+        "2027": 24.5,
+        "2028": 42.7,
+        "2029": 46.3,
+        "2030": 48.0,
+        "2031": 49.1,
+        "2032": 50.0,
+        "2033": 50.9,
+        "2034": 51.7,
+        "2035": 53.0,
+        "2036": 54.5
+      },
+      "total10": 470.7,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "CBO option 63 (Increase Tariff Rates); 62259 data, sheet 'Revenues', Option 63, row 374",
+        "url": "https://www.cbo.gov/budget-options/63010"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "This option would take effect in January 2027."
+    },
+    "o1": {
+      "kind": "spending",
+      "values": {
+        "2027": -14.706,
+        "2028": 71.094,
+        "2029": 143.529,
+        "2030": 205.377,
+        "2031": 255.645,
+        "2032": 301.425,
+        "2033": 343.592,
+        "2034": 383.796,
+        "2035": 421.799,
+        "2036": 459.428
+      },
+      "total10": 2570.979,
+      "source": {
+        "sourceId": "cbo-presidents-budget-2027",
+        "locator": "62385 data, sheet 'Table 1', row 22"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "Table 1, 'Changes to discretionary spending proposed in the President's budget': Nondefense outlays."
+    },
+    "x5": {
+      "kind": "spending",
+      "values": {
+        "2027": -97.854,
+        "2028": -290.471,
+        "2029": -363.481,
+        "2030": -338.788,
+        "2031": -332.174,
+        "2032": -314.359,
+        "2033": -292.817,
+        "2034": -272.423,
+        "2035": -248.196,
+        "2036": -224.257
+      },
+      "total10": -2774.82,
+      "source": {
+        "sourceId": "cbo-presidents-budget-2027",
+        "locator": "62385 data, sheet 'Table 1', rows 21 + 13"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "Discretionary defense outlays plus the proposed $350B of mandatory DoD funding through reconciliation (both are part of the $1.5T 2027 request)."
+    },
+    "x5-discretionary-only": {
+      "kind": "spending",
+      "values": {
+        "2027": -83.207,
+        "2028": -188.852,
+        "2029": -250.794,
+        "2030": -283.673,
+        "2031": -302.55,
+        "2032": -299.863,
+        "2033": -288.245,
+        "2034": -270.132,
+        "2035": -247.963,
+        "2036": -224.121
+      },
+      "total10": -2439.4,
+      "source": {
+        "sourceId": "cbo-presidents-budget-2027",
+        "locator": "62385 data, sheet 'Table 1', row 21"
+      },
+      "confidence": "cbo-year",
+      "verifiedOn": "2026-12-24",
+      "notes": "Alternative reading of x5 that leaves out the reconciliation funding. Not shipped: an alternative reading kept for reference."
+    },
+    "r11": {
+      "kind": "tax",
+      "values": {
+        "2027": 57.015,
+        "2028": 96.39,
+        "2029": 102.69,
+        "2030": 100.485,
+        "2031": 100.485,
+        "2032": 103.32,
+        "2033": 103.635,
+        "2034": 103.635,
+        "2035": 103.95,
+        "2036": 103.95
+      },
+      "total10": 975.555,
+      "source": {
+        "sourceId": "cbo-options-2026",
+        "locator": "62259 data, sheet 'Revenues', Option 51, row 204",
+        "url": "https://www.cbo.gov/budget-options/62998"
+      },
+      "confidence": "scaled",
+      "method": "CBO's year values for a 2-point corporate rate increase (option 51), halved per point, x7 for 28 percent, minus 10 percent for behavior. Not a CBO estimate (Tax Foundation scores 28 percent at $1.41T).",
+      "verifiedOn": "2026-12-24",
+      "notes": "Derived from r10."
+    },
+    "h15": {
+      "kind": "spending",
+      "values": {
+        "2027": 0.0,
+        "2028": 0.0,
+        "2029": 59.559,
+        "2030": 92.647,
+        "2031": 99.265,
+        "2032": 112.5,
+        "2033": 132.353,
+        "2034": 132.353,
+        "2035": 119.118,
+        "2036": 145.588
+      },
+      "total10": 900.0,
+      "source": {
+        "sourceId": "crfb-offsets-bank",
+        "locator": "62259 data, sheet 'Mandatory Spending', Option 15, row 248"
+      },
+      "confidence": "secondary",
+      "method": "CRFB's $900B 10-year total (a linear extension of CBO's 8 percent alternative to a 20 percent coding adjustment), spread over the years on the year pattern of CBO's 8 percent alternative (option 15, which starts Jan 2029). The total is CRFB's extrapolation, not a CBO estimate.",
+      "verifiedOn": "2026-12-24",
+      "notes": "Derived from h8."
+    },
+    "o2": {
+      "kind": "spending",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 60,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 185
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "cbo-outlook-2026-02"
+      },
+      "confidence": "rough",
+      "method": "Rough (researcher calc. from FY2026 levels). Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "d2": {
+      "kind": "spending",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 65,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 200
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "cbo-outlook-2026-02"
+      },
+      "confidence": "rough",
+      "method": "Rough (researcher calc. from FY2026 levels). Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "d3": {
+      "kind": "spending",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 15,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 20
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "crfb-golden-dome"
+      },
+      "confidence": "rough",
+      "method": "Rough (~$15B/yr of planned funding); savings could be far larger. Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "h14": {
+      "kind": "spending",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 17,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 22
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "cbo-option-60904-2024"
+      },
+      "confidence": "scaled",
+      "method": "Scaled (CBO Dec 2024 option, $180B over 2025–2034, via CRFB; pre-OBBBA); years est. (A). Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "h16": {
+      "kind": "spending",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 0,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 43
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "crfb-offsets-bank"
+      },
+      "confidence": "secondary",
+      "method": "Sec (CRFB $160B over FY2033–2036); FY2036 est. Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "s3": {
+      "kind": "tax",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 80,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 100
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "crfb-offsets-bank"
+      },
+      "confidence": "secondary",
+      "method": "Sec (CRFB $820B); years est. (A). Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "r21": {
+      "kind": "tax",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 30,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 25
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "tpc-business-provisions-2025"
+      },
+      "confidence": "secondary",
+      "method": "Sec (JCT score of the OBBBA provision, $363B over 2025–2034); years est. Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "t2": {
+      "kind": "tax",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 172,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 216
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "crfb-tariffs-301-338"
+      },
+      "confidence": "secondary",
+      "method": "Sec (CRFB $1.77T for a 10-point increase on all countries); years est. (A). Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "t3": {
+      "kind": "tax",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": 37,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": 45
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "crfb-proposed-301"
+      },
+      "confidence": "secondary",
+      "method": "Sec (CRFB ~$375B through FY2036); years est. Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "x1": {
+      "kind": "spending",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": -38,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": -45
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "cbo-aca-subsidies-2025-09"
+      },
+      "confidence": "secondary",
+      "method": "Sec (CBO −$350B for 2026–2035; CRFB ~$0.4T); years est. Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "x2": {
+      "kind": "spending",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": -110,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": -150
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "ccf-coverage-2025-08"
+      },
+      "confidence": "rough",
+      "method": "Rough (from CBO’s 10-year estimates via CCF and CRFB). Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "x3": {
+      "kind": "spending",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": -19,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": -22
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "cbpp-snap-2025"
+      },
+      "confidence": "secondary",
+      "method": "Sec (CBO via CBPP); years est. Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "x4": {
+      "kind": "tax",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": -200,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": -300
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "crfb-testimony-2026-03"
+      },
+      "confidence": "secondary",
+      "method": "Sec (CRFB, FY2036 ≈ $0.3T); FY2030 est. Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    },
+    "x6": {
+      "kind": "tax",
+      "values": {
+        "2027": null,
+        "2028": null,
+        "2029": null,
+        "2030": -92,
+        "2031": null,
+        "2032": null,
+        "2033": null,
+        "2034": null,
+        "2035": null,
+        "2036": -115
+      },
+      "total10": null,
+      "source": {
+        "sourceId": "crfb-tariffs-301-338"
+      },
+      "confidence": "secondary",
+      "method": "Sec (CRFB ~$950B); years est. Only the two target years are estimated; other years are not available.",
+      "verifiedOn": null
+    }
+  }
+}
