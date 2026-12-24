@@ -176,7 +176,11 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
   content.windows.forEach((w, i) => {
     if (!claims.has(w.claim)) problems.push(`content.windows[${i}] (${w.id}): claim "${w.claim}" is not in data/facts/context.json`);
   });
-  content.optionNotes?.forEach((n, i) => n.factIds.forEach((f) => knownFact(`content.optionNotes[${i}] (${n.id})`, f)));
+  content.optionNotes?.forEach((n, i) => {
+    const where = `content.optionNotes[${i}] (${n.id})`;
+    n.factIds.forEach((f) => knownFact(where, f));
+    for (const ids of Object.values(n.claims)) for (const id of ids) if (!claims.has(id)) problems.push(`${where}: claim "${id}" is not in data/facts/context.json`);
+  });
   for (const id of content.staleness.deadlines) if (!claims.has(id)) problems.push(`content.staleness.deadlines: claim "${id}" is not in data/facts/context.json`);
 
   if (problems.length) throw new PoliticsError(problems);
@@ -241,7 +245,7 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
     for (const f of n.factIds)
       for (const o of optionsOfFact.get(f) ?? []) {
         if (!optionNotes.has(o)) optionNotes.set(o, []);
-        optionNotes.get(o)!.push({ id: n.id, text: n.text });
+        optionNotes.get(o)!.push({ id: n.id, text: n.text, claims: n.claims[f]! });
       }
 
   const verified = [...positions.values()].map((p) => p.verifiedOn).sort();

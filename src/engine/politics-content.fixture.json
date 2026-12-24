@@ -266,7 +266,7 @@
   "coverage": {
     "tolerance": 0.15
   },
-  "optionNotes": [{ "id": "fx-note", "factIds": ["p14"], "text": "Fixture note." }],
+  "optionNotes": [{ "id": "fx-note", "factIds": ["p14"], "text": "Fixture note.", "claims": { "p14": ["fx-deadline"] } }],
   "bannedWords": [
     "entitlements",
     "earned benefits",

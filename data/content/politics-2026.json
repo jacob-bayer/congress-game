@@ -405,7 +405,11 @@
     {
       "id": "executive-action",
       "factIds": ["t3", "x6"],
-      "text": "The President can also do this by executive action, without Congress."
+      "text": "The President can also do this by executive action, without Congress.",
+      "claims": {
+        "t3": ["tariff-authority-301-impose"],
+        "x6": ["tariff-authority-301-terminate", "tariff-authority-338"]
+      }
     }
   ],
   "bannedWords": [

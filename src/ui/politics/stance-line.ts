@@ -138,7 +138,13 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
       vehicle.hidden = !display.ineligible;
       setText(vehicle, display.ineligible ?? '');
       info.hidden = display.optionNotes.length === 0;
-      setText(info, display.optionNotes.join(' '));
+      info.replaceChildren(
+        ...display.optionNotes.flatMap((n, i) => [
+          i ? ' ' : '',
+          n.text,
+          n.sources.length > 0 ? h('span', { class: 'reason-sources' }, sourceList(n.sources)) : '',
+        ]),
+      );
       if (toggle.open) renderPanel();
     },
   };

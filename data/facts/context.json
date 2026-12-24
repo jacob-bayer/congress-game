@@ -159,6 +159,36 @@
         "sourceId": "us-constitution-amendments",
         "locator": "Amendment XX, section 1"
       }
+    },
+    {
+      "id": "tariff-authority-301-impose",
+      "claim": "Section 301 of the Trade Act of 1974 lets the Trade Representative, subject to any direction from the President, impose duties on a country's goods after determining that its act, policy or practice is unreasonable or discriminatory and burdens U.S. commerce.",
+      "value": "19 U.S.C. 2411(b), (c)(1)(B)",
+      "asOf": "2026-12-23",
+      "source": {
+        "sourceId": "usc-19-2411",
+        "locator": "subsections (b) and (c)(1)(B)"
+      }
+    },
+    {
+      "id": "tariff-authority-301-terminate",
+      "claim": "Section 307 of the Trade Act of 1974 lets the Trade Representative, subject to any direction from the President, modify or terminate a Section 301 action, for example when the burden on U.S. commerce has changed or a discretionary action is no longer appropriate, after consulting the petitioner and the domestic industry and taking public comment.",
+      "value": "19 U.S.C. 2417(a)",
+      "asOf": "2026-11-19",
+      "source": {
+        "sourceId": "usc-19-2417",
+        "locator": "subsection (a)"
+      }
+    },
+    {
+      "id": "tariff-authority-338",
+      "claim": "Section 338 of the Tariff Act of 1930 lets the President proclaim additional duties of up to 50 percent on a country found to discriminate against U.S. commerce, and to suspend, revoke, supplement or amend any such proclamation whenever he deems the public interest requires.",
+      "value": "19 U.S.C. 1338(a), (c), (d)",
+      "asOf": "2026-11-19",
+      "source": {
+        "sourceId": "usc-19-1338",
+        "locator": "subsections (a), (c) and (d)"
+      }
     }
   ]
 }

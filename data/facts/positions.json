@@ -1,5 +1,5 @@
 {
-  "$comment": "Where each role stands, by area (docs/politics/00-synthesis.md §3–4). Roles are coded for the 120th Congress (from Jan. 3, 2027, Democrats hold both majorities). Draft: reviewed by scout only; fact-checker's mirror-question pass pending. Research notes: docs/politics/scout-2026-12.md and scout-notes-wip.md.",
+  "$comment": "Where each role stands, by area (docs/politics/00-synthesis.md §3–4). Roles are coded for the 120th Congress (from Jan. 3, 2027, Democrats hold both majorities). Reviewed by scout; fact-checker's mirror-question pass done Dec 24, 2026 (records without \"fact-checker\" are held for a decision). Research notes: docs/politics/scout-2026-12.md and scout-notes-wip.md.",
   "areas": {
     "nondefense-discretionary": [
       "o1",
@@ -132,7 +132,8 @@
       "asOf": "2026-04-03",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "The FY2027 budget asks for a 42 percent increase over 2026; these options cut or freeze defense."
     },
@@ -153,7 +154,8 @@
       "asOf": "2026-04-03",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -175,7 +177,8 @@
       "asOf": "2026-04-03",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -197,7 +200,8 @@
       "asOf": "2026-04-03",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -218,29 +222,10 @@
       "asOf": "2026-11-25",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "USTR proposal for comment; comments due Jan. 5, 2027, hearings from Jan. 25, 2027."
-    },
-    {
-      "id": "pres-tariff-repeal",
-      "actor": "president",
-      "appliesTo": {
-        "area": "tariff-repeal"
-      },
-      "stance": "opposes",
-      "evidence": "official",
-      "fit": "directional",
-      "quote": "President Trump will never waver from putting Americans and America First, whether in trade negotiations",
-      "source": {
-        "sourceId": "ap-tariffs-2026-11"
-      },
-      "asOf": "2026-11-16",
-      "verifiedOn": "2026-12-24",
-      "reviewers": [
-        "scout"
-      ],
-      "notes": "A White House spokesman's answer to AP questions about Democrats' plans to repeal tariffs. The administration imposed the forced-labor tariffs this option would repeal in July 2026."
     },
     {
       "id": "pres-income-tax-rates",
@@ -258,7 +243,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Coded per 00-synthesis Q4 (accepted)."
     },
@@ -281,7 +267,8 @@
       "asOf": "2025-05-09",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "His post on a higher rate for incomes above about $2.5 million during the 2025 tax bill. The same report notes he had called a tax on millionaires \"very disruptive\" the month before. Not repeated since, so stale."
     },
@@ -303,7 +290,8 @@
       "asOf": "2025-01-06",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "The press secretary's Jan. 6, 2025 statement, reported by CBS News. The 2025 law did not include it, and we found no 2026 statement, so stale."
     },
@@ -328,7 +316,8 @@
       "asOf": "2025-08-14",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "PolitiFact (Feb. 19, 2026) quotes his 2023 promise, \"I will not lay a finger on Medicare or Social Security,\" and finds no direct benefit cuts so far. Repeated official statements could support rules-out; coded opposes until a formal document states it."
     },
@@ -355,7 +344,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Counter-signal: CMS let states delay complying with some of those changes by six months (Nov. 13, 2026, as described by Sen. Kaine)."
     },
@@ -375,7 +365,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -401,7 +392,8 @@
       "asOf": "2026-12-18",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "First-month item in the House Democratic leader's agenda."
     },
@@ -428,7 +420,8 @@
       "asOf": "2026-12-18",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -452,7 +445,8 @@
       "asOf": "2026-12-18",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "First-100-days item. The incoming Agriculture chair introduced a bill to reverse the SNAP cuts in March 2026 (Daily Caller)."
     },
@@ -477,7 +471,8 @@
       "asOf": "2026-12-18",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -501,7 +496,8 @@
       "asOf": "2026-12-18",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "These options raise tariffs; the stated aim is to repeal the President's tariffs."
     },
@@ -516,36 +512,18 @@
       "stance": "opposes",
       "evidence": "official",
       "fit": "exact",
-      "quote": "Trump's 2027 Budget Puts America Last",
-      "source": {
-        "sourceId": "hbc-dems-fy27-budget-2026-04"
-      },
-      "asOf": "2026-04-03",
-      "verifiedOn": "2026-12-24",
-      "reviewers": [
-        "scout"
-      ],
-      "notes": "House Budget Committee Democrats' fact sheet on the FY2027 request."
-    },
-    {
-      "id": "hmaj-defense-increase",
-      "actor": "house-majority",
-      "appliesTo": {
-        "area": "defense-increase"
-      },
-      "stance": "opposes",
-      "evidence": "official",
-      "fit": "exact",
-      "quote": "Wrong on Priorities",
+      "quote": "just slashing domestic investments",
       "source": {
         "sourceId": "hbc-dems-fy27-budget-2026-04",
-        "locator": "section heading over the $1.5 trillion defense paragraph"
+        "locator": "closing paragraph (\"Wrong on Policies\")"
       },
       "asOf": "2026-04-03",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
-      ]
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "House Budget Committee Democrats' fact sheet on the FY2027 request."
     },
     {
       "id": "hmaj-tax-extension",
@@ -563,7 +541,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "The option also covers provisions such as the deductions for tips and overtime; we found no 2027 Democratic statement on those."
     },
@@ -583,7 +562,8 @@
       "asOf": "2026-12-18",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -602,7 +582,8 @@
       "asOf": "2026-06-24",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "The House Appropriations Committee's FY2027 defense bill, written by its Republican majority, 27.8 percent above FY2026 (AAF)."
     },
@@ -622,7 +603,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -643,7 +625,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -662,7 +645,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "The House passed the farm bill with the two-year cost-share delay 376 to 43 (Dec. 11, 2026)."
     },
@@ -689,7 +673,8 @@
       "asOf": "2026-12-07",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -715,7 +700,8 @@
       "asOf": "2026-11-09",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Sen. Kaine, the incoming Budget chair, says these items \"will be in a reconciliation bill\" in spring 2027."
     },
@@ -764,7 +750,8 @@
       "asOf": "2026-12-07",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Sen. Wyden, the incoming Finance chair, names the Canada tariffs first."
     },
@@ -789,7 +776,8 @@
       "asOf": "2026-12-07",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "These options raise tariffs; the stated aim is to repeal the President's tariff increases."
     },
@@ -809,7 +797,8 @@
       "asOf": "2026-04-03",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Sen. Murray, then Vice Chair and from Jan. 3 chair of Senate Appropriations. Sen. Gallego (Dec. 5, 2026) called a $1.5 trillion deal \"not realistic\" (Breaking Defense)."
     },
@@ -831,7 +820,8 @@
       "asOf": "2026-04-03",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -858,7 +848,8 @@
       "asOf": "2026-11-09",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Sen. Wyden; AP (Dec. 15) reports he has suggested a billionaires' income tax. No specific rate proposal found."
     },
@@ -878,7 +869,8 @@
       "asOf": "2026-12-15",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Sen. Wyden's spokesperson: he will work with every member who wants to address solvency without cutting benefits."
     },
@@ -898,7 +890,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "The option also covers provisions such as the deductions for tips and overtime; we found no 2027 Democratic statement on those."
     },
@@ -918,7 +911,8 @@
       "asOf": "2026-11-09",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -937,7 +931,8 @@
       "asOf": "2026-11-16",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Senate Republican appropriators' FY2027 defense bill (released, not marked up)."
     },
@@ -959,7 +954,8 @@
       "asOf": "2026-11-16",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -983,7 +979,8 @@
       "asOf": "2026-11-18",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Sen. Thune on the $350 billion defense reconciliation request. Senate Republican appropriators moved about $69 billion of it into their regular bill."
     },
@@ -1003,7 +1000,8 @@
       "asOf": "2026-12-18",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ],
       "notes": "Senate Agriculture Committee Republicans on the farm bill's two-year delay of the SNAP state cost-share (Senate 88 to 9)."
     },
@@ -1025,7 +1023,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     },
     {
@@ -1044,7 +1043,8 @@
       "asOf": "2026-03-31",
       "verifiedOn": "2026-12-24",
       "reviewers": [
-        "scout"
+        "scout",
+        "fact-checker"
       ]
     }
   ]

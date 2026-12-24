@@ -105,11 +105,17 @@ describe('rules', () => {
     expect(uncodedOptions(build(f), ix)).toEqual(['p4', 'p5', 'p8']);
   });
   it('option notes come from content, keyed by fact id, and never change a rating', () => {
-    expect(optionNotes(p, 'p14')).toEqual([{ id: 'fx-note', text: 'Fixture note.' }]);
+    const [note] = optionNotes(p, 'p14');
+    expect(note).toMatchObject({ id: 'fx-note', text: 'Fixture note.' });
+    expect(note!.sources.length).toBe(1);
     expect(optionNotes(p, 'p1')).toEqual([]);
     const f = parts();
     f.content.optionNotes![0]!.factIds = ['nope'];
+    expect(validatePoliticsContent(f.content).join('\n')).toMatch(/claims\["nope"\] must list|"p14" is not in factIds/);
+    f.content.optionNotes![0]!.claims = { nope: ['fx-deadline'] };
     expect(() => build(f)).toThrow(/optionNotes\[0\] \(fx-note\): fact "nope"/);
+    f.content.optionNotes![0]!.claims = { nope: ['no-such-claim'] };
+    expect(() => build(f)).toThrow(/claim "no-such-claim" is not in/);
   });
   it('debrief: overlap plan, paired concessions, windows', () => {
     const o = overlapPlan(p, ix);

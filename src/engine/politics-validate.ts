@@ -474,6 +474,14 @@ export function validatePoliticsContent(raw: unknown): string[] {
         else seen.add(n.id);
         if (!Array.isArray(n.factIds) || n.factIds.length === 0 || !n.factIds.every(isNonEmptyString)) problems.add(`${where}.factIds must be a non-empty array of fact ids`);
         if (!isNonEmptyString(n.text)) problems.add(`${where}.text must be a non-empty string`);
+        if (!isObject(n.claims)) problems.add(`${where}.claims must map each fact id to the context.json claim ids that back it`);
+        else if (Array.isArray(n.factIds)) {
+          for (const f of n.factIds) {
+            const c = n.claims[f as string];
+            if (!Array.isArray(c) || c.length === 0 || !c.every(isNonEmptyString)) problems.add(`${where}.claims["${String(f)}"] must list at least one claim id`);
+          }
+          for (const f of Object.keys(n.claims)) if (!n.factIds.includes(f)) problems.add(`${where}.claims: "${f}" is not in factIds`);
+        }
       });
     }
   }

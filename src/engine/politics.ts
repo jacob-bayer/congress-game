@@ -448,9 +448,13 @@ export function describeLeftOut(p: Politics, plan: OverlapPlan): string | null {
   return n === 1 ? copy.overlapLeftOutOne : fill(copy.overlapLeftOut, (name) => (name === 'count' ? n.toLocaleString('en-US') : undefined));
 }
 
-/** Notes content attaches to an option for the politics view (e.g. executive action). Empty when it has none. */
-export function optionNotes(p: Politics, optionId: string): Array<{ id: string; text: string }> {
-  return p.optionNotes.get(optionId) ?? [];
+/** Notes content attaches to an option for the politics view (e.g. executive action), each with the sources of the claims behind it. Empty when it has none. */
+export function optionNotes(p: Politics, optionId: string): Array<{ id: string; text: string } & Pick<Described, 'sources'>> {
+  return (p.optionNotes.get(optionId) ?? []).map((n) => ({
+    id: n.id,
+    text: n.text,
+    sources: n.claims.map((c) => p.claims.get(c)!.source).filter((s): s is FactSource => s !== undefined).map((s) => resolveSource(p, s)),
+  }));
 }
 
 /** The two parties in fixed order: the House majority's caucus first (a fact, not a preference). */

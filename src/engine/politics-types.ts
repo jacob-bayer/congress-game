@@ -306,6 +306,8 @@ export interface OptionNoteContent {
   id: string;
   factIds: string[];
   text: string;
+  /** Fact id → the context.json claims that back the note for that option (each fact in `factIds` needs at least one). */
+  claims: Record<string, string[]>;
 }
 
 export interface PoliticsContent {
@@ -458,7 +460,7 @@ export interface Politics {
   /** The date staleness is judged against (compile option), or null to skip staleness. */
   today: string | null;
   /** Option id → notes for the politics view (content.optionNotes), in content order. Absent when an option has none. */
-  optionNotes: Map<string, Array<{ id: string; text: string }>>;
+  optionNotes: Map<string, Array<{ id: string; text: string; claims: string[] }>>;
   /** Internal lookup: role → option id → candidate cells, most specific first. */
   cellIndex: Map<Role, Map<string, CompiledPosition[]>>;
 }
