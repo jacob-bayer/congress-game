@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import rawContent from './politics-content.fixture.json';
+import rawPositions from './politics-positions.fixture.json';
+import rawProcedure from './politics-procedure.fixture.json';
+import rawSources from './politics-sources.fixture.json';
+import { indexPlaceholder as ix, pick } from './fixtures';
+import { compilePolitics, PoliticsError } from './politics-compile';
+import { assessPlan, describeReason, overlapPlan, whatItWouldTake, windowsFor } from './politics';
+import { bannedWordsIn, contentStrings, validatePoliticsContent, validatePositions, validateProcedure } from './politics-validate';
+import type { PoliticsContent, PoliticsFacts } from './politics-types';
+import { encodeShare, decodeShare, isPlanHash } from './hash';
+
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+const parts = () => ({
+  facts: clone({ sources: rawSources.sources, context: rawSources.context, positions: rawPositions, procedure: rawProcedure }) as unknown as PoliticsFacts,
+  content: clone(rawContent) as unknown as PoliticsContent,
+});
+const build = (f = parts()) => compilePolitics(f.facts, f.content, ix, { today: '2026-12-24' });
+
+describe('validators', () => {
+  it('accept the fixtures', () => {
+    expect(validatePositions(rawPositions)).toEqual([]);
+    expect(validateProcedure(rawProcedure)).toEqual([]);
+    expect(validatePoliticsContent(rawContent)).toEqual([]);
+  });
+  it('enforce the evidence ladder', () => {
+    const f = parts();
+    f.facts.positions.positions[4]!.stance = 'rules-out'; // inferred
+    delete f.facts.positions.positions[3]!.additionalSources; // reported, one outlet
+    const problems = validatePositions(f.facts.positions).join('\n');
+    expect(problems).toMatch(/inferred stance is capped/);
+    expect(problems).toMatch(/second outlet/);
+  });
+  it('check seats against chamber size', () => {
+    const f = parts();
+    f.facts.procedure.house.vacancies = [];
+    expect(validateProcedure(f.facts.procedure).join('\n')).toMatch(/must equal size/);
+  });
+  it('compile reports missing eligibility precisely', () => {
+    const f = parts();
+    f.facts.procedure.eligibility.pop();
+    expect(() => build(f)).toThrow(PoliticsError);
+    expect(() => build(f)).toThrow(/fact "p1" has no tag for sixty-vote-bill/);
+  });
+});
+
+describe('thresholds are computed from seats', () => {
+  const p = build();
+  it('House majority, Senate cloture, override with the vacancy', () => {
+    const v = p.vehiclesById.get('sixty-vote-bill')!;
+    expect(v.house).toMatchObject({ serving: 434, threshold: 218, need: 0 });
+    expect(v.senate).toMatchObject({ threshold: 60, majoritySeats: 56, need: 4 });
+    expect(p.override.house).toMatchObject({ threshold: 290, need: 31 });
+    expect(p.override.senate).toMatchObject({ threshold: 67, need: 11 });
+    expect(p.vehiclesById.get('reconciliation')!.senate).toMatchObject({ threshold: 51, need: 0 });
+  });
+});
+
+describe('rules', () => {
+  const p = build();
+  it('an empty plan has a path', () => expect(assessPlan(p, ix, pick([], ix)).overall).toBe('path'));
+  it('a net tax increase fires the scoped rules-out; the override caps at Long shot', () => {
+    const a = assessPlan(p, ix, pick(['p9'], ix), 'sixty-vote-bill');
+    const pres = a.gates[2]!;
+    expect(pres.steps[0]!.standing.standing).toBe('ruled-out');
+    expect(pres.override!.rating).toBe('long-shot');
+    expect(a.overall).toBe('long-shot');
+  });
+  it('the trade rule: one wanted item offsets one opposed area', () => {
+    const offset = assessPlan(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill');
+    expect(offset.gates[0]!.steps[0]!.standing.standing).toBe('offset');
+    const opposed = assessPlan(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
+    expect(opposed.gates[0]!.steps[0]!.standing.standing).toBe('opposed');
+    expect(opposed.gates[0]!.rating).toBe('long-shot');
+  });
+  it('ineligible gives No path; contested caps at Needs a trade; best available picks the best', () => {
+    expect(assessPlan(p, ix, pick(['p9'], ix), 'funding-bill').overall).toBe('no-path');
+    expect(assessPlan(p, ix, pick(['p14'], ix), 'reconciliation').contested).toEqual(['p14']);
+    expect(assessPlan(p, ix, pick(['p2'], ix)).vehicle).toBe('funding-bill');
+  });
+  it('reasons are filled from content with no leftover placeholders', () => {
+    const a = assessPlan(p, ix, pick(['p1', 'p9'], ix), 'sixty-vote-bill');
+    const texts = a.reasons.map((r) => describeReason(p, ix, r).text);
+    expect(texts.length).toBeGreaterThan(2);
+    for (const t of texts) expect(t).not.toMatch(/[{}]/);
+  });
+  it('debrief: overlap plan, paired concessions, windows', () => {
+    const o = overlapPlan(p, ix);
+    expect(['path', 'trade']).toContain(o.assessment.overall);
+    const rows = whatItWouldTake(p, ix);
+    expect(rows.map((r) => r.parties)).toEqual([['D'], ['R'], ['D', 'R']]);
+    for (const r of rows) expect(r.added.long).toBeGreaterThanOrEqual(0);
+    expect(windowsFor(p, ['a-income'])[0]!.window!.id).toBe('w-expiry');
+  });
+});
+
+describe('symmetry (§4.6): swap the parties and every rating and reason mirrors', () => {
+  const swap = (s: string) => (s === 'D' ? 'R' : s === 'R' ? 'D' : s);
+  const mirrored = () => {
+    const f = parts();
+    const pr = f.facts.procedure;
+    for (const c of [pr.house, pr.senate]) {
+      c.majority = swap(c.majority);
+      for (const s of c.seats) {
+        s.party = swap(s.party);
+        if (s.caucusesWith) s.caucusesWith = swap(s.caucusesWith);
+      }
+      for (const v of c.vacancies) v.lastHeldBy = swap(v.lastHeldBy);
+    }
+    pr.president.party = swap(pr.president.party);
+    pr.vicePresident.party = swap(pr.vicePresident.party);
+    return build(f);
+  };
+  const swapDeep = (x: unknown, key = ''): unknown => {
+    if (typeof x === 'string') return ['party', 'majorityParty', 'minorityParty'].includes(key) ? swap(x) : x;
+    if (Array.isArray(x)) return x.map((v) => swapDeep(v, key === 'parties' ? 'party' : ''));
+    if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, swapDeep(v, k)]));
+    return x;
+  };
+  const WORDS: Record<string, string> = { Democrats: 'Republicans', Republicans: 'Democrats', Democratic: 'Republican', Republican: 'Democratic' };
+  const p = build();
+  const m = mirrored();
+  const plans = [[], ['p1'], ['p9'], ['p1', 'p16'], ['p3', 'p9', 'p14'], ['p7', 'p10', 'p15', 'p16'], ['p2', 'p4', 'p5', 'p8', 'p12']];
+  it.each(plans)('plan %j', (...ids) => {
+    for (const v of ['funding-bill', 'reconciliation', 'sixty-vote-bill', 'best'] as const) {
+      const sel = pick(ids, ix);
+      const a = assessPlan(p, ix, sel, v);
+      const b = assessPlan(m, ix, sel, v);
+      expect(swapDeep(b)).toEqual(a);
+      const textA = a.reasons.map((r) => describeReason(p, ix, r).text);
+      const textB = b.reasons.map((r) => describeReason(m, ix, r).text.replace(/Democrats|Republicans|Democratic|Republican/g, (w) => WORDS[w]!));
+      expect(textB).toEqual(textA);
+    }
+  });
+  it('concession rows mirror', () => {
+    expect(swapDeep(whatItWouldTake(m, ix))).toEqual(whatItWouldTake(p, ix));
+  });
+});
+
+describe('vocabulary lint', () => {
+  it('finds banned words as whole words only', () => {
+    expect(bannedWordsIn('They slammed the plan', ['slammed'])).toEqual(['slammed']);
+    expect(bannedWordsIn('Unblocks the bill', ['blocks'])).toEqual([]);
+  });
+  it('the fixture content is clean', () => {
+    const banned = (rawContent as unknown as PoliticsContent).bannedWords;
+    expect(contentStrings(rawContent).filter((s) => bannedWordsIn(s.text, banned).length)).toEqual([]);
+  });
+});
+
+describe('share codec', () => {
+  it('round-trips view and vehicle; old links open in the budget view', () => {
+    const sel = pick(['p1', 'p9'], ix);
+    const hash = encodeShare(ix, sel, { view: 'law', vehicle: 'reconciliation' });
+    expect(hash).toBe('s=p1.p9&v=law&veh=reconciliation');
+    expect(decodeShare(ix, `#${hash}`)).toMatchObject({ view: 'law', vehicle: 'reconciliation' });
+    expect(decodeShare(ix, '#s=p1')).toMatchObject({ view: 'budget', vehicle: 'best' });
+    expect(decodeShare(ix, '#s=p1&veh=zz')).toMatchObject({ vehicle: 'best', unknownVehicle: 'zz' });
+    expect(isPlanHash('#v=law')).toBe(true);
+    expect(encodeShare(ix, sel)).toBe('s=p1.p9');
+  });
+});
