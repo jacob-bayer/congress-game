@@ -1,0 +1,66 @@
+import { h } from '../dom';
+import { linkButton } from './controls';
+import type { AssessmentDisplay } from './display';
+import { ratingEl } from './stance-line';
+
+export interface GateStripLabels {
+  /** "Could it pass?" */
+  heading: string;
+  /** "Beta", if the layer is labelled beta. */
+  beta?: string;
+  /** "Why" */
+  why: string;
+}
+
+/**
+ * One line in the sticky scoreboard, updated on every tick (synthesis §1 step 4):
+ * "COULD IT PASS?  House: Has a path · Senate (60): Needs a trade · President: Long shot → Long shot  Why ▸".
+ * Every step is shown, not only the first one that falls short.
+ */
+export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLButtonElement) => void, trailing?: HTMLElement) {
+  const headingId = 'gate-strip-h';
+  const gates = h('ol', { class: 'gates', 'aria-labelledby': headingId });
+  const overall = h('span', { class: 'gate-overall' });
+  const why = linkButton(labels.why, onWhy, 'gate-why');
+  const el = h(
+    'div',
+    { class: 'gate-strip law-only' },
+    h('span', { class: 'pol-label', id: headingId }, labels.heading, labels.beta && h('span', { class: 'beta' }, labels.beta)),
+    gates,
+    overall,
+    why,
+    trailing,
+  );
+
+  return {
+    el,
+    why,
+    update(a: AssessmentDisplay) {
+      gates.replaceChildren(...a.gates.map((g) => h('li', { class: 'gate' }, h('span', { class: 'gate-name' }, `${g.label}: `), ratingEl(g.rating))));
+      overall.replaceChildren(
+        h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'),
+        h('span', { class: 'visually-hidden' }, 'Overall: '),
+        ratingEl(a.overall),
+      );
+    },
+  };
+}
+
+/**
+ * The phone/short-screen version: a third row on the compact bar. The compact bar repeats the
+ * scoreboard and is hidden from screen readers, so this row is a tap target only; keyboard and
+ * screen-reader users reach the same panel from the gate strip.
+ */
+export function createCompactGates(heading: string, onOpen: () => void) {
+  const overall = h('span');
+  const steps = h('span', { class: 'compact-gates' });
+  const el = h('div', { class: 'compact-law law-only' }, h('span', { class: 'compact-label' }, heading), overall, steps, h('span', { class: 'caret' }, '▸'));
+  el.addEventListener('click', onOpen);
+  return {
+    el,
+    update(a: AssessmentDisplay) {
+      overall.replaceChildren(ratingEl(a.overall, true));
+      steps.textContent = a.gates.map((g) => `${g.label} ${g.rating.short ?? g.rating.label}`).join(' · ');
+    },
+  };
+}
