@@ -26,6 +26,8 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
   const asOf = h('span', { class: 'asof gate-asof' });
   // Shown instead of a rating while the plan is empty.
   const prompt = h('span', { class: 'gate-empty', hidden: true });
+  // The eligibility cap, when the overall rating is below every step's (one line under the strip).
+  const cap = h('p', { class: 'gate-cap', hidden: true });
   const el = h(
     'div',
     { class: 'gate-strip law-only' },
@@ -36,6 +38,7 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
     why,
     asOf,
     trailing,
+    cap,
   );
 
   return {
@@ -45,7 +48,7 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
     empty(text: string) {
       setText(prompt, text);
       prompt.hidden = false;
-      gates.hidden = overall.hidden = asOf.hidden = true;
+      gates.hidden = overall.hidden = asOf.hidden = cap.hidden = true;
     },
     update(a: AssessmentDisplay) {
       prompt.hidden = true;
@@ -57,6 +60,8 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
         ratingEl(a.overall),
       );
       setText(asOf, a.asOf);
+      setText(cap, a.cap ?? '');
+      cap.hidden = !a.cap;
       asOf.classList.toggle('is-stale', a.stale);
     },
   };

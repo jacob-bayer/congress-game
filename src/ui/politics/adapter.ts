@@ -15,6 +15,7 @@ import {
   type Selection,
   type VehicleChoice,
   type VehicleInfo,
+  RATINGS,
 } from '../../engine';
 import type { ActorDisplay, AssessmentDisplay, CellDisplay, LinkDisplay, OptionDisplay, RatingDisplay, ReasonDisplay } from './display';
 import { fill, formatDate } from './text';
@@ -81,7 +82,12 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
     ...a.gates.filter((g) => g.rating !== 'path').flatMap((g) => g.reasons.map((r) => reasonDisplay(p, index, g.label, r))),
   ];
   const date = a.asOf ?? p.checkedOn;
+  // "House: Has a path · … → No path in 2027" reads as a contradiction unless the cap is named.
+  const rank = (r: Rating) => RATINGS.indexOf(r);
+  const capped = a.gates.every((g) => rank(a.overall) > rank(g.rating));
+  const capReasons = capped ? a.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template)) : [];
   return {
+    ...(capReasons.length > 0 ? { cap: capReasons.map((r) => describeReason(p, index, r).text).join(' ') } : {}),
     overall: ratingDisplay(p, a.overall),
     gates: a.gates.map((g) => ({ label: g.label, rating: ratingDisplay(p, g.rating) })),
     reasons,

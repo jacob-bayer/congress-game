@@ -1269,6 +1269,11 @@ a {
 .gate-empty {
   color: var(--muted);
 }
+.gate-cap {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
 .gate-strip [hidden] {
   display: none;
 }

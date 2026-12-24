@@ -86,4 +86,6 @@ export interface AssessmentDisplay {
   stale: boolean;
   /** "Your plan: Long shot (a bipartisan bill)" */
   verdict: string;
+  /** When the overall rating is below every step's (an eligibility cap), the engine's reason text for it. */
+  cap?: string;
 }

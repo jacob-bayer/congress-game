@@ -197,6 +197,22 @@ try {
     same(restored.overflow, 0, 'no horizontal scroll at phone width in "Could it pass?"');
     await fresh.close();
 
+    // A rating capped below every step (o2 on reconciliation, shipped data) names the cap under the strip.
+    const capPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    capPage.on('pageerror', (e) => errors.push(e.message));
+    await capPage.goto(`${base}#s=o2&v=law&veh=reconciliation`);
+    await capPage.waitForSelector('.gate-strip .gate');
+    const capState = await capPage.evaluate(() => {
+      const order = ['is-path', 'is-trade', 'is-long-shot', 'is-no-path'];
+      const rank = (el) => order.findIndex((c) => el?.classList.contains(c));
+      const gates = [...document.querySelectorAll('.gate-strip .gate .rating')].map(rank);
+      const overall = rank(document.querySelector('.gate-strip .gate-overall .rating'));
+      const cap = document.querySelector('.gate-strip .gate-cap');
+      return { capped: gates.every((g) => overall > g), shown: !!cap && !cap.hidden && cap.textContent.length > 0, text: cap?.textContent ?? '' };
+    });
+    check(capState.capped === capState.shown, `the cap line shows exactly when the overall rating is below every step (capped: ${capState.capped}): "${capState.text}"`);
+    await capPage.close();
+
     // Back to "Your budget": the hash drops the view, and an old-style link still opens the budget view.
     await page.click('.view-toggle-btn[data-view="budget"]');
     await page.waitForTimeout(80);
