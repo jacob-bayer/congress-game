@@ -358,6 +358,182 @@
       "sha256": null,
       "retrieved": null,
       "filename": null
+    },
+    {
+      "id": "ap-senate-flips-2026-11",
+      "title": "Democrats flipped 9 US Senate seats in the midterms — the most in almost 70 years (Associated Press, via WOIO)",
+      "publisher": "Associated Press",
+      "date": "2026-11-18",
+      "url": "https://www.cleveland19.com/2026/11/18/democrats-flipped-9-us-senate-seats-midterms-most-almost-70-years/",
+      "archiveUrl": "https://web.archive.org/web/20261224145710id_/https://www.cleveland19.com/2026/11/18/democrats-flipped-9-us-senate-seats-midterms-most-almost-70-years/",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "georgia-recorder-house-2026-12",
+      "title": "Incoming US House majority largest for Democrats in more than 3 decades (Georgia Recorder, via Cobb County Courier)",
+      "publisher": "Georgia Recorder",
+      "date": "2026-12-15",
+      "url": "https://cobbcountycourier.com/2026/12/incoming-us-house-majority-largest-for-democrats-in-more-than-3-decades/",
+      "archiveUrl": "https://web.archive.org/web/20261222102842id_/https://cobbcountycourier.com/2026/12/incoming-us-house-majority-largest-for-democrats-in-more-than-3-decades/",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "ap-klobuchar-morrison-2026-12",
+      "title": "Here's who Minnesota Gov.-elect Amy Klobuchar is appointing to replace her in the Senate (Associated Press, via WTOC)",
+      "publisher": "Associated Press",
+      "date": "2026-12-21",
+      "url": "https://www.wtoc.com/2026/12/21/heres-who-minnesota-gov-elect-amy-klobuchar-is-appointing-replace-her-senate/",
+      "archiveUrl": "https://web.archive.org/web/20261224150054id_/https://www.wtoc.com/2026/12/21/heres-who-minnesota-gov-elect-amy-klobuchar-is-appointing-replace-her-senate/",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "whitehouse-administration",
+      "title": "The Administration",
+      "publisher": "The White House",
+      "date": "2026-12",
+      "url": "https://www.whitehouse.gov/administration/",
+      "archiveUrl": "https://web.archive.org/web/20261223003554id_/https://www.whitehouse.gov/administration/",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "crs-rl30360-cloture",
+      "title": "Filibusters and Cloture in the Senate (RL30360)",
+      "publisher": "Congressional Research Service",
+      "date": "2017-04-07",
+      "url": "https://www.everycrsreport.com/reports/RL30360.html",
+      "archiveUrl": "https://web.archive.org/web/20261208025004id_/https://www.everycrsreport.com/reports/RL30360.html",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "us-constitution",
+      "title": "The Constitution of the United States: A Transcription",
+      "publisher": "National Archives",
+      "date": "1787-09-17",
+      "url": "https://www.archives.gov/founding-docs/constitution-transcript",
+      "archiveUrl": "https://web.archive.org/web/20261224054148id_/https://www.archives.gov/founding-docs/constitution-transcript",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "us-constitution-amendments",
+      "title": "The Constitution: Amendments 11-27 (Twentieth Amendment ratified Jan. 23, 1933)",
+      "publisher": "National Archives",
+      "date": "1933-01-23",
+      "url": "https://www.archives.gov/founding-docs/amendments-11-27",
+      "archiveUrl": "https://web.archive.org/web/20261223085303id_/https://www.archives.gov/founding-docs/amendments-11-27",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "crs-r48640-byrd-faq",
+      "title": "The Senate's Byrd Rule: Frequently Asked Questions (R48640)",
+      "publisher": "Congressional Research Service",
+      "date": "2025-08-21",
+      "url": "https://www.congress.gov/crs_external_products/R/PDF/R48640/R48640.1.pdf",
+      "archiveUrl": "https://web.archive.org/web/20251113202740id_/https://www.congress.gov/crs_external_products/R/PDF/R48640/R48640.1.pdf",
+      "sha256": "cbadd948d60eda331684b911bd7788a35a826716784370c501c6c9891af56331",
+      "retrieved": "2026-12-24",
+      "filename": "fc-procedure/R48640.pdf"
+    },
+    {
+      "id": "crs-r46497-authorizations",
+      "title": "Authorizations and the Appropriations Process (R46497)",
+      "publisher": "Congressional Research Service",
+      "date": "2023-05-16",
+      "url": "https://www.everycrsreport.com/files/2023-05-16_R46497_15bdb87605d7795d72480bd0a56dda916c93ea58.html",
+      "archiveUrl": "https://web.archive.org/web/20260313084100id_/https://www.everycrsreport.com/files/2023-05-16_R46497_15bdb87605d7795d72480bd0a56dda916c93ea58.html",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "crs-r41408-revenue-rules",
+      "title": "Rules and Practices Governing Consideration of Revenue Legislation in the House and Senate (R41408)",
+      "publisher": "Congressional Research Service",
+      "date": "2022-02-22",
+      "url": "https://www.everycrsreport.com/files/2022-02-22_R41408_6042383a246e7dd71cb9ddcb239cb596c2e5354b.html",
+      "archiveUrl": "https://web.archive.org/web/20251215173938id_/https://www.everycrsreport.com/files/2022-02-22_R41408_6042383a246e7dd71cb9ddcb239cb596c2e5354b.html",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "crs-r48611-obbba-tax",
+      "title": "Tax Provisions in P.L. 119-21, the FY2025 Reconciliation Law (R48611)",
+      "publisher": "Congressional Research Service",
+      "date": "2025-07-29",
+      "url": "https://www.congress.gov/crs_external_products/R/PDF/R48611/R48611.2.pdf",
+      "archiveUrl": "https://web.archive.org/web/20261101141045id_/https://www.congress.gov/crs_external_products/R/PDF/R48611/R48611.2.pdf",
+      "sha256": "efbab881fdab333a29f29e5535e4467b45a2d7963767d166be78c98c9ab88ec1",
+      "retrieved": "2026-12-24",
+      "filename": "fc-procedure/R48611.pdf"
+    },
+    {
+      "id": "cbo-htf-2026-06",
+      "title": "Baseline Projections: Highway Trust Fund Accounts (June 2026)",
+      "publisher": "Congressional Budget Office",
+      "date": "2026-06",
+      "url": "https://www.cbo.gov/system/files/2026-06/51300-2026-06-highwaytrustfund.pdf",
+      "archiveUrl": "https://web.archive.org/web/20261109175532id_/https://www.cbo.gov/system/files/2026-06/51300-2026-06-highwaytrustfund.pdf",
+      "sha256": "d91ad03f42e18bf362ba7c4e616116a64ef55fc193903129b295e2721c9d40f8",
+      "retrieved": "2026-12-24",
+      "filename": "fc-procedure/cbo-htf-2026-06.pdf"
+    },
+    {
+      "id": "crfb-cr-2026-12",
+      "title": "What's in the House December Continuing Resolution?",
+      "publisher": "Committee for a Responsible Federal Budget",
+      "date": "2026-12-10",
+      "url": "https://www.crfb.org/blogs/whats-house-december-continuing-resolution",
+      "archiveUrl": "https://web.archive.org/web/20261212081528id_/https://www.crfb.org/blogs/whats-house-december-continuing-resolution",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "nwppa-fy2027-2026-09",
+      "title": "Funding the Government for FY 2027: Where Things Stand",
+      "publisher": "Northwest Public Power Association",
+      "date": "2026-09-11",
+      "url": "https://www.nwppa.org/bulletin/funding-the-government-for-fy-2027-where-things-stand/",
+      "archiveUrl": "https://web.archive.org/web/20261224145930id_/https://www.nwppa.org/bulletin/funding-the-government-for-fy-2027-where-things-stand/",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "uscode-2-641",
+      "title": "2 U.S.C. 641, Reconciliation (Congressional Budget Act §310), U.S. Code 2023 edition",
+      "publisher": "U.S. Government Publishing Office (govinfo)",
+      "date": "2023",
+      "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title2/html/USCODE-2023-title2-chap17A-subchapI-sec641.htm",
+      "archiveUrl": "https://web.archive.org/web/20261224150118id_/https://www.govinfo.gov/content/pkg/USCODE-2023-title2/html/USCODE-2023-title2-chap17A-subchapI-sec641.htm",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
+    },
+    {
+      "id": "uscode-2-644",
+      "title": "2 U.S.C. 644, Extraneous matter in reconciliation legislation (Congressional Budget Act §313, the Byrd rule), U.S. Code 2023 edition",
+      "publisher": "U.S. Government Publishing Office (govinfo)",
+      "date": "2023",
+      "url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title2/html/USCODE-2023-title2-chap17A-subchapI-sec644.htm",
+      "archiveUrl": "https://web.archive.org/web/20261224150140id_/https://www.govinfo.gov/content/pkg/USCODE-2023-title2/html/USCODE-2023-title2-chap17A-subchapI-sec644.htm",
+      "sha256": null,
+      "retrieved": null,
+      "filename": null
     }
   ]
 }

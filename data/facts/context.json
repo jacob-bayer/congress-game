@@ -119,6 +119,46 @@
       "source": {
         "sourceId": "kiplinger-tariff-dividend"
       }
+    },
+    {
+      "id": "highway-trust-fund-2028",
+      "claim": "CBO's June 2026 baseline projects that the Highway Trust Fund's highway account runs short during fiscal 2028 (October 2027 to September 2028), and its transit account during fiscal 2027.",
+      "value": "FY2028",
+      "asOf": "2026-06",
+      "source": {
+        "sourceId": "cbo-htf-2026-06",
+        "locator": "table, memorandum 'Cumulative Shortfall': highway account first negative in 2028, transit account in 2027"
+      }
+    },
+    {
+      "id": "obbba-temporary-expire-2028",
+      "claim": "The 2025 reconciliation law's deductions for tips, overtime pay, car-loan interest and people 65 and older apply to tax years 2025 through 2028, so they expire after Dec. 31, 2028.",
+      "value": "2028-12-31",
+      "asOf": "2025-07-29",
+      "source": {
+        "sourceId": "crs-r48611-obbba-tax",
+        "locator": "sections 70103 (senior deduction), 70201 (tips), 70202 (overtime) and 70203 (car-loan interest) of P.L. 119-21"
+      }
+    },
+    {
+      "id": "salt-cap-reverts-2029",
+      "claim": "The 2025 law sets the cap on deductions for state and local taxes at $40,000 for 2025, rising 1 percent a year through tax year 2029; it reverts to $10,000 starting in tax year 2030.",
+      "value": "2029-12-31",
+      "asOf": "2025-07-29",
+      "source": {
+        "sourceId": "crs-r48611-obbba-tax",
+        "locator": "section 70120 of P.L. 119-21"
+      }
+    },
+    {
+      "id": "presidential-term-2029",
+      "claim": "The current presidential term, which began Jan. 20, 2025, ends at noon on Jan. 20, 2029.",
+      "value": "2029-01-20",
+      "asOf": "2025-01-20",
+      "source": {
+        "sourceId": "us-constitution-amendments",
+        "locator": "Amendment XX, section 1"
+      }
     }
   ]
 }
