@@ -1,0 +1,19 @@
+name: Redeploy the preview
+
+# The Pages deploy lives on main (.github/workflows/pages.yml there) and builds this branch into
+# preview/. The github-pages environment only deploys from main, so a push here asks main's
+# workflow to run instead of deploying from this branch.
+on:
+  push:
+    branches: [politics-mvp]
+
+permissions:
+  actions: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

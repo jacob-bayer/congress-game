@@ -31,7 +31,15 @@ function loadPolitics(dataset: Dataset, includeDrafts = false): Politics | undef
  * production builds, so the fixture is dropped from the bundle (and vite.config.ts fails the build
  * if it ever isn't).
  */
+/** Set on the public preview build only (VITE_PREVIEW=1, see .github/workflows/pages.yml on main). */
+const PREVIEW_LABEL = import.meta.env.VITE_PREVIEW === '1' ? 'Preview: the \u201cCould it pass?\u201d view is in testing' : undefined;
+
 export async function loadDataset(search: string = window.location.search): Promise<LoadedDataset> {
+  const loaded = await loadAny(search);
+  return PREVIEW_LABEL && !loaded.devLabel ? { ...loaded, devLabel: PREVIEW_LABEL } : loaded;
+}
+
+async function loadAny(search: string): Promise<LoadedDataset> {
   const params = new URLSearchParams(search);
   const requested = params.get('data');
   const politicsMode = params.get('politics');
