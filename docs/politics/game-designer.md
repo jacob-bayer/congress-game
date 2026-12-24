@@ -179,11 +179,11 @@ Tapping a door opens **who's at the table** for that signer. It is a drawer on i
 │ Our read: Unlikely to sign this plan.  Confidence: medium │
 │                                                           │
 │ IN YOUR PLAN, OPPOSES                                     │
-│   Raise all income tax rates by 2 points  $358B  [Remove] │
-│   Cut the Pentagon's budget about 15%     $240B  [Remove] │
+│   Raise all income tax rates by 2 points  $360B  [Remove] │
+│   Cut the Pentagon's budget about 15%     $293B  [Remove] │
 │ WANTS, NOT IN YOUR PLAN                                   │
 │   Fund defense at the president's requested level        │
-│                                   costs $200B   [Add]     │
+│                                   costs $224B   [Add]     │
 │   Make the 2025 law's temporary provisions permanent      │
 │                                   costs $300B   [Add]     │
 │ IN YOUR PLAN, SUPPORTS                                    │
@@ -240,7 +240,7 @@ Row when ineligible (dimmed, checkbox disabled):
 
 Reconciliation's card says it outright: **"gets around the filibuster, not the veto."** The spending-bill card says: "A spending bill funds one year. To count in 2030 and 2036, a cut needs multi-year caps, which past debt-limit laws have carried (2011, 2023)."
 
-**A concrete finding from today's data, before any politics.** The largest spending-bill package is o1 + d1 (exclusions rule out the rest). It saves **$455B in 2030 and $565B in 2036, 58% and 41% of the gaps**. It also pairs the President's domestic cuts with a 15% Pentagon cut, a combination no bloc supports. So the March 19 fight cannot fix the deficit by itself, and the player discovers this from the arithmetic.
+**A concrete finding from today's data, before any politics.** The largest spending-bill package is o1 + d1 (exclusions rule out the rest). It saves **$330B in 2030 and $752B in 2036, 42% and 55% of the gaps** (recomputed from `data/facts/options.json`, Dec 24). It also pairs the President's domestic cuts with a 15% Pentagon cut, a combination no bloc supports. So the March 19 fight cannot fix the deficit by itself, and the player discovers this from the arithmetic.
 
 **Learning goal.**
 - The "how" limits the "what": shutdown fights cover only the annually appropriated quarter of the budget.
@@ -308,9 +308,9 @@ Republican senators near the center.
 
 Moves that would help most                               Senate votes     2036 savings
   Swap "Raise all income tax rates by 2 points"
-    for "Raise only the top two rates"                    +4 to +8        −$315 billion   [Try]
+    for "Raise only the top two rates"                    +4 to +8        −$317 billion   [Try]
   Remove "Raise Medicare Part B premiums"                 +1 to +3        −$101 billion   [Try]
-  Add "Fund defense at the president's requested level"  +3 to +6        −$200 billion   [Try]
+  Add "Fund defense at the president's requested level"  +3 to +6        −$224 billion   [Try]
 These are estimates. Each move also changes the House and the President ▸
 ```
 
@@ -361,7 +361,8 @@ WHAT WOULD IT TAKE TO CLOSE THE GAP?
 
 FOR SCALE
  Past deals: the 2011 Budget Control Act and the 2023 Fiscal Responsibility Act
- (CBO: roughly $2.1 trillion and $1.5 trillion over 10 years; verify).
+ (CBO: at least $2.1 trillion over 2012–2021, Aug 1, 2011, and about $1.5 trillion
+ over 2023–2033, May 30, 2023; both assume appropriations held to the caps).
  The plan above would be [bigger/smaller] than either in 2036.
 ```
 
@@ -390,11 +391,11 @@ START FROM:  [The President's requests]  [A Democratic agenda]  [A bipartisan co
 
 Loading a plan fills the checkboxes and shows a fidelity note: "Covers about N% of the plan's 10-year savings. Not in this game: …". In Make it law the doors appear too. "Compare" puts two plans side by side: savings by year, the split, and the three doors.
 
-**A back-of-envelope with this game's numbers** (my mapping, to be fact-checked):
-- **The President's two requests in this list:** o1, his domestic cuts, plus x5, his defense request. They net **−$19B in 2030 and +$125B in 2036**.
-- **A plausible Democratic agenda:** restore health coverage and SNAP (x1–x3), paid for by r2, r5, r11, r7, r9 and h15. It nets about **+$153B in 2030 and +$202B in 2036**.
+**A back-of-envelope with this game's numbers** (my mapping; sums recomputed from `data/facts/options.json`, Dec 24):
+- **The President's two requests in this list:** o1, his domestic cuts, plus x5, his defense request. They net **−$133B in 2030 and +$235B in 2036**.
+- **A plausible Democratic agenda:** restore health coverage and SNAP (x1–x3), paid for by r2, r5, r11, r7, r9 and h15. It nets about **+$145B in 2030 and +$206B in 2036**.
 
-If those numbers hold, **each side's own priorities close under a sixth of the 2036 gap, and each fails the other side's door**. That is a striking, symmetric finding, and it doesn't blame anyone.
+If those numbers hold, **each side's own priorities close about a sixth of the 2036 gap or less (17% and 15%), and each fails the other side's door**. That is a striking, symmetric finding, and it doesn't blame anyone.
 
 **Learning goal.**
 - Neither side's agenda is, by itself, a deficit-reduction plan.

@@ -8,7 +8,7 @@ Related: `docs/03-game-design.md` (mechanics), `docs/05-architecture.md` (layers
 
 ## TL;DR
 
-- **In the 120th Congress the House is not the bottleneck.** The two real constraints are the **President's signature** (Democrats are roughly 31 House and 11 Senate votes short of an override) and, for anything outside reconciliation, **60 votes for Senate cloture** (Democrats need at least 4 Republicans). A model that gets **procedure** right and gets the **President's and party leaders' positions** right explains most of why a deficit package passes or fails. Member-by-member prediction adds detail at the margins. It is also the most expensive and least accurate part.
+- **In the 120th Congress the House is not the bottleneck.** The two real constraints are the **President's signature** (Democrats are roughly 30 House and 11 Senate votes short of an override) and, for anything outside reconciliation, **60 votes for Senate cloture** (Democrats need at least 4 Republicans). A model that gets **procedure** right and gets the **President's and party leaders' positions** right explains most of why a deficit package passes or fails. Member-by-member prediction adds detail at the margins. It is also the most expensive and least accurate part.
 - **Build from the outside in:**
   1. a procedure engine (vehicles, thresholds, Byrd rule, veto);
   2. sourced positions for the President, leaders and party blocs, combined into package verdicts with "what would change this";
@@ -23,19 +23,19 @@ Related: `docs/03-game-design.md` (mechanics), `docs/05-architecture.md` (layers
 
 | | House | Senate |
 |---|---|---|
-| Seats | D ≈ 259, R ≥ 173. Three races were still open as of AP's Nov 25 count: one in MN and two Louisiana runoffs in December. | D 56 (including independents who caucus with them), R 44 |
+| Seats | D 260, R 175, final after the MN-1 recount and the Dec 12 Louisiana runoffs ([Georgia Recorder, Dec 15, 2026](https://cobbcountycourier.com/2026/12/incoming-us-house-majority-largest-for-democrats-in-more-than-3-decades/)). D drops to 259, with one vacancy, when Rep. Kelly Morrison (D-MN) is appointed to the Senate after Jan 4. | D 56 (54 Democrats and 2 independents who caucus with them), R 44 ([AP, Nov 18, 2026](https://www.cleveland19.com/2026/11/18/democrats-flipped-9-us-senate-seats-midterms-most-almost-70-years/?outputType=amp)) |
 | Pass a bill | Majority of members voting: 218 if all 435 vote | 60 to end debate (cloture) on most bills. 51 for reconciliation. **VP Vance breaks 50–50 ties**, so a party-line Democratic bill needs 51 Democrats. |
 | Override a veto | Two-thirds of members voting: 290 if all 435 vote | 67 |
-| What Democrats need from Republicans | 0 to pass (they can lose about 41). About 31 to override, or to pass a bill under suspension (two-thirds). | 0 for reconciliation (they can lose 5). 4 for cloture. 11 to override. |
+| What Democrats need from Republicans | 0 to pass (they can lose 42; 41 while the MN-3 seat is vacant). 30 to override, or to pass a bill under suspension (two-thirds); 31 while the seat is vacant. | 0 for reconciliation (they can lose 5). 4 for cloture. 11 to override. |
 
 Facts to reconcile before shipping:
-- `docs/02` says Senate Democrats hold "at least 54" seats, from early counts. Later AP-sourced reports say 56. The fact-checker should settle the number and record it in `data/facts/context.json` with an `asOf` date.
+- Senate seats, settled (fact-checker, Dec 24): **56 in the Democratic caucus, 54 Democrats and 2 independents** (Sanders, King), to 44 Republicans. `docs/02`'s "at least 54" was the election-night count, before Mississippi (called Nov 11) and Alaska (called Nov 17, certified Nov 23) went Democratic. Neither race is in a recount or court contest; a federal DOJ investigation of the Alaska race is still open. In January, Klobuchar (D-MN) and Blackburn (R-TN) leave to become governors and appoint same-party successors, so the split holds, with brief vacancies possible. To record in `data/facts/context.json` with `asOf: 2026-12-24` (sent to team-lead).
 - The filibuster is **unchanged** as of late December. Senate Democrats are openly debating changes, for example a "talking filibuster" proposal. Earlier, President Trump pushed Senate Republicans to end it, and Thune said there weren't "anywhere close to the votes". Treat the filibuster as a dated fact that can change, not a constant.
 
 **The structural lesson the model should make visible:**
 - Democrats can pass almost anything they agree on through the House.
 - They can pass reconciliation-eligible items through the Senate on party lines.
-- Nothing becomes law without **either Trump's signature or roughly 31 House and 11 Senate Republicans**.
+- Nothing becomes law without **either Trump's signature or roughly 30 House and 11 Senate Republicans**.
 - Items that can't go through reconciliation, such as Social Security and discretionary caps, also need **4+ Senate Republicans**.
 
 So the feasible set is the overlap of what the President will sign and what Democrats will pass. For non-reconcilable items it must also clear the 60th senator. A deficit package that closes $790B in 2030 has to draw heavily on options that one of those actors has publicly opposed. That is the core of "why it can't pass".
@@ -225,7 +225,7 @@ This covers pledges, veto threats and cosponsorships.
 - Commitments are strong but not absolute. They raise the bar for a "yes" sharply rather than making it impossible. Backtests (Proposal 10) set how sharply.
 
 **Data sources:**
-- The ATR signer pages and pledge database: public, no API. ATR's recent, undated releases give 189–191 House and 42 Senate signers in the 119th Congress. Re-pull after Jan 3, when freshmen sign.
+- The ATR signer pages and pledge database: public, no API. ATR's dated June 1, 2026 release counts 194 House and 43 Senate signers in the 119th Congress ([ATR](https://atr.org/atr-commends-pledge-signers-in-ca-ia-mt-nj-nm-and-sd-ahead-of-june-2-primary/)); some undated releases give 189–191 and 42. Re-pull after Jan 3, when freshmen sign.
 - whitehouse.gov (veto threats are in SAPs)
 - congress.gov cosponsor lists (via the API)
 
@@ -559,8 +559,8 @@ Members vote on packages, so aggregation is the hard part. The design choices, c
 
 **Illustration** (structural; stances to be confirmed by coding):
 - Take a package built only from options that have some cross-party record: `h15` (Medicare Advantage coding adjustment), `h9` (site-neutral payment), `r7` (carried interest), `d4` and `d5`.
-  - Related records: the House passed site-neutral payment for some services 320–71 in December 2023, and a bipartisan Senate bill on Medicare Advantage upcoding was introduced in the 118th Congress (to verify).
-  - These options together close about **$147B of $790B in 2030** and **$201B of $1,370B in 2036**, roughly a fifth and a seventh of the gaps.
+  - Related records: the House passed site-neutral payment for some services 320–71 on Dec 11, 2023 (H.R. 5378, limited to drugs given in off-campus hospital clinics), and Sens. Cassidy (R) and Merkley (D) introduced a bill on Medicare Advantage upcoding in March 2023, in the 118th Congress, and reintroduced it as the No UPCODE Act (S. 1105) on Mar 25, 2025 ([Cassidy, Mar 25, 2025](https://www.cassidy.senate.gov/newsroom/press-releases/cassidy-merkley-introduce-bill-to-stop-overpayments-in-the-medicare-advantage-program)).
+  - These options together close about **$140B of $790B in 2030** and **$212B of $1,370B in 2036**, roughly a sixth of each gap (recomputed from `data/facts/options.json`, Dec 24).
 - Adding a big item from either side (`r1`, `s10`, `h2`, `d1`) makes a principal's verdict "No". That is the lesson the game should teach, with citations on each step.
 
 ---
@@ -582,7 +582,7 @@ This is a first pass and needs expert review; the Byrd column is the uncertain o
 | Vehicle | Options | Senate bar | Notes |
 |---|---|---|---|
 | **Yearly appropriations** (discretionary) | `o1`, `o2`, `i1`, `o3` (the education part), `o7`, `d1`–`d5`, `x5` | 60 | Regular appropriations can't go through reconciliation. Reconciliation can add one-time mandatory money, as for immigration enforcement in 2026 and as tried for defense. One year at a time. Multi-year savings need **statutory caps**. Caps have no direct budget effect, so in reconciliation they are extraneous under the Byrd rule and need 60 to waive. In practice caps have come from bipartisan deals: the 1990 and 1997 reconciliation laws, and the debt-limit deals BCA 2011 and FRA 2023. Program decisions such as F-22 retirement limits and ship programs (`d4`, `d5`) are also set in the **NDAA**. `x5`'s $350B reconciliation part died in Nov 2026 (`docs/02`). |
-| **Mandatory spending, reconcilable** | `o4`, `o5`, `h1`, `h2`, `h4`, `h5`, `h6`, `h7`, `h8`, `h15`, `h9`, `h12`, `h13`, `h14`, `h16`, `x2`, `x3`; the highway part of `o3` (contract authority) | 51 | Byrd rule tests each provision: it must have a budget effect that isn't "merely incidental", and must not raise deficits after the 10-year window unless offset. The 2025 law did Medicaid and SNAP this way. `o4` and `x3` can also ride a farm bill: the House passed one 376–43 on Dec 11, and the Senate has not acted. The highway part of `o3` could ride the next surface-transportation reauthorization (60). |
+| **Mandatory spending, reconcilable** | `o4`, `o5`, `h1`, `h2`, `h4`, `h5`, `h6`, `h7`, `h8`, `h15`, `h9`, `h12`, `h13`, `h14`, `h16`, `x2`, `x3`; the highway part of `o3` (contract authority) | 51 | Byrd rule tests each provision: it must have a budget effect that isn't "merely incidental", and must not raise deficits after the 10-year window unless offset. The 2025 law did Medicaid and SNAP this way. `o4` and `x3` can also ride a farm bill: the House passed one 376–43 on Dec 11, the Senate passed it 88–9 on Dec 18, and it was signed Dec 23 ([CNBC, Dec 23, 2026](https://www.cnbc.com/2026/12/23/trump-farm-bill.html); `docs/04`). The highway part of `o3` could ride the next surface-transportation reauthorization (60). |
 | **Revenue, reconcilable** | `r1`, `r2`, `r4`, `r5`, `r7`, `r9`, `r10`, `r11`, `r13`, `r14`, `r19`, `r21`, `h10`, `h11`, `r18`, `x1`, `x6` | 51 | Must originate in the House. `x1` was enacted through reconciliation in 2021 and 2022. |
 | **Revenue, reconcilable but contested** | `r15`, `r16` (VAT), `r17` (carbon tax), `t1`–`t3` (tariffs in law), `x4` | 51, some provisions at risk | The VAT and carbon tax revenue cores qualify, but their administrative and regulatory provisions face "extraneous" challenges. Statutory tariffs are customs revenue and probably qualify (flag for review). `x4` (permanent extension) raises out-year deficits, so it needs offsets or the current-policy-baseline approach used in 2025, which is itself contested. |
 | **Social Security, not reconcilable** | `s4`, `s5`, `s7`, `s8`, `s10`, `s11`; probably `s1`–`s3` | 60 | Budget Act §310(g) and Byrd rule §313(b)(1)(F) bar changes to Title II Social Security in reconciliation. Whether payroll-tax-cap changes (`s1`–`s3`, in the tax code) are also barred needs a precedent check, so mark them "contested, treat as 60". Past changes came through bipartisan regular order: 1983, the 2015 BBA's disability-fund reallocation, and the 2024 Social Security Fairness Act. |
@@ -671,7 +671,7 @@ This is a first pass and needs expert review; the Byrd column is the uncertain o
 | **CMS** (data.medicaid.gov, Marketplace public use files, Medicare Advantage enrollment) | Exposure (Proposal 7) | Free | Public domain | Monthly and annual. Not published by district, so needs ZIP/county crosswalks (Geocorr; HUD needs a free account). Not re-checked this session. |
 | **USAspending API** | Contracts and grants by place of performance (defense, farm) | Free, no key | Public domain | Not re-checked. District fields may lag the new maps. |
 | **Cook PVI 2026** | District lean (Proposal 8) | District list free, full report for subscribers | "PVI" is a service mark; republishing probably needs permission | **Published** for all 435 new districts, covering 10 redrawn states; median district R+3. Prefer our own presidential-lean measure with a published method. |
-| **ATR Taxpayer Protection Pledge** | Commitments (Proposal 4) | Web pages and a pledge database; no API | Public facts; respect site terms | **Available.** Recent undated counts are 189–191 House and 42 Senate signers (119th). Re-pull after Jan 3. |
+| **ATR Taxpayer Protection Pledge** | Commitments (Proposal 4) | Web pages and a pledge database; no API | Public facts; respect site terms | **Available.** ATR's June 1, 2026 count: 194 House and 43 Senate signers (119th). Re-pull after Jan 3. |
 | **OMB / whitehouse.gov** | President's budget, SAPs, veto threats | Free | Public domain | Standard. FY2028 budget expected in early 2027. Not re-checked this session. |
 | **Interest-group scorecards** (Heritage Action, Club for Growth, NTU, LCV, AFL-CIO, ...) | Cross-check of ideal points only | Web; scraping often restricted | Varies; often copyrighted presentation | Not checked. If used, include matched left and right scorecards or none. |
 | **Polls** (KFF, AP-NORC, Pew, Gallup); **CES** | Opinion (Proposal 8) | Public toplines; CES free on Dataverse | Cite each | CES 2026 wave likely in 2027. Not checked this session. |
@@ -823,9 +823,10 @@ Districts and pledges:
 - Census tip sheet (Dec 11, 2026): <https://www.census.gov/newsroom/tip-sheets/2026/tp26-25.html>
 - ATR pledge signers: <https://atr.org/2025-pledge-signers>
 
-Historical tallies not re-verified this session:
-- BCA 2011, ATRA 2012, Cooper–LaTourette 2012, BBA 2013 and 2018, TCJA 2017, skinny repeal 2017, FRA 2023, the Social Security Fairness Act 2024, and the 2023 House site-neutral vote are from the public record.
-- Verify them against Voteview during the build.
+Historical tallies, fact-checked Dec 24, 2026:
+- Confirmed: BCA 2011 (269–161, Aug 1; 74–26, Aug 2), ATRA (89–8 and 257–167, Jan 1, 2013), Cooper–LaTourette (failed 38–382, Mar 28, 2012), TCJA (224–201 and 51–48, Dec 20, 2017), skinny repeal (49–51, Jul 28, 2017), FRA (314–117, Clerk roll 243, May 31; 63–36, June 1, 2023), the Social Security Fairness Act (327–75, Nov 12; 76–20, Dec 21, 2024; [SSA legislative bulletin](https://www.ssa.gov/legislation/legis_bulletin_122324.html)), the House site-neutral bill H.R. 5378 (320–71, Dec 11, 2023), and OBBBA (51–50 with the VP's vote, Jul 1; 218–214, Jul 3, 2025).
+- The BBA 2013 and 2018 entries carry no tallies here, so nothing to check.
+- Still pull the member-level records from Voteview during the build.
 
 Literature:
 - Krehbiel, *Pivotal Politics* (1998)
