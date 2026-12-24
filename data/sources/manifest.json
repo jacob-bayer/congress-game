@@ -820,6 +820,182 @@
       "sha256": "1e2c36456d941e40783fb8e1767f8df68f9ea0c5909c267d67d07e2e6796f00f",
       "retrieved": "2026-12-24",
       "filename": "trade-authority-2026-12/usc-19-1338.html"
+    },
+    {
+      "id": "jtn-trump-farm-bill-2026-12",
+      "title": "Trump praises passage of bipartisan Farm Bill as MAHA Republicans pull it apart",
+      "publisher": "Just the News",
+      "date": "2026-12-18",
+      "url": "https://justthenews.com/politics-policy/health/trump-praises-bipartisan-farm-bill-maha-republicans-pull-it-apart",
+      "archiveUrl": "https://web.archive.org/web/20261221003205id_/https://justthenews.com/politics-policy/health/trump-praises-bipartisan-farm-bill-maha-republicans-pull-it-apart",
+      "sha256": "108b58179fc8ea1a4c7f320cd2935737aad2b8a98034879c5b34e600791dbd5d",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/jtn-trump-farm-bill.html"
+    },
+    {
+      "id": "cbs-trump-farm-bill-2026-12",
+      "title": "Trump to sign first farm bill since 2018",
+      "publisher": "CBS News",
+      "date": "2026-12-22",
+      "url": "https://cbsnews.com/news/trump-farm-bill-2026",
+      "archiveUrl": "https://web.archive.org/web/20261223182157id_/https://cbsnews.com/news/trump-farm-bill-2026",
+      "sha256": "beaf48801ba6b9ad58fa0fb676eec1d3d226a954007f2c4218c674e4748f262f",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/cbs-trump-farm-bill.html"
+    },
+    {
+      "id": "rollcall-farm-bill-house-2026-12",
+      "title": "Overwhelming bipartisan support powers farm bill through House",
+      "publisher": "Roll Call",
+      "date": "2026-12-11",
+      "url": "https://rollcall.com/2026/12/11/overwhelming-bipartisan-support-powers-farm-bill-through-house",
+      "archiveUrl": "https://web.archive.org/web/20261217234411id_/https://rollcall.com/2026/12/11/overwhelming-bipartisan-support-powers-farm-bill-through-house",
+      "sha256": "7fb8e1a3c9c06ff441670935180ad8309d1aba530b8a3ed87a263d07d4ceb175",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/rollcall-farm-bill-house.html"
+    },
+    {
+      "id": "senate-vote-119-2-317",
+      "title": "Roll Call Vote 119th Congress, 2nd Session, Vote 317: passage of H.R. 11270 (farm bill)",
+      "publisher": "U.S. Senate",
+      "date": "2026-12-18",
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00317.htm",
+      "archiveUrl": "https://web.archive.org/web/20261218165950id_/https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00317.htm",
+      "sha256": "51660cf8228f4a0b99e196d10d51c7febaf8f184b2c838496ca660417f79d657",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/senate-vote-119-2-317.html"
+    },
+    {
+      "id": "omb-fy27-state-2026-04",
+      "title": "Budget of the U.S. Government, Fiscal Year 2027: Department of State and Other International Programs",
+      "publisher": "Office of Management and Budget (GovInfo)",
+      "date": "2026-04-03",
+      "url": "https://www.govinfo.gov/content/pkg/BUDGET-2027-BUD/pdf/BUDGET-2027-BUD-15.pdf",
+      "archiveUrl": "https://web.archive.org/web/20260726013127id_/https://www.govinfo.gov/content/pkg/BUDGET-2027-BUD/pdf/BUDGET-2027-BUD-15.pdf",
+      "sha256": "ca10e9abebadc2649bf2a326b59d05fb087c185498ca408bdb041583d826be42",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/omb-fy27-state-2026.pdf"
+    },
+    {
+      "id": "hacd-sfops-fy27-2026-04",
+      "title": "House Republicans Surrender Global Leadership to Adversaries While President Trump Pursues Deadly, Costly War with Iran",
+      "publisher": "House Appropriations Committee Democrats",
+      "date": "2026-04-22",
+      "url": "https://democrats-appropriations.house.gov/news/press-releases/house-republicans-surrender-global-leadership-adversaries-while-president-trump",
+      "archiveUrl": "https://web.archive.org/web/20260813124833id_/https://democrats-appropriations.house.gov/news/press-releases/house-republicans-surrender-global-leadership-adversaries-while-president-trump",
+      "sha256": "b78f0ed169b322ce323a064335d4274c815d0d7a716c7ad8ff19a3e6c0139350",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/hacd-sfops-fy27.html"
+    },
+    {
+      "id": "hac-nsrp-fy27-2026-04",
+      "title": "Committee Approves FY27 National Security, Department of State Appropriations Act",
+      "publisher": "House Appropriations Committee (Republicans)",
+      "date": "2026-04-28",
+      "url": "https://appropriations.house.gov/news/press-releases/committee-approves-fy27-national-security-department-state-appropriations-act",
+      "archiveUrl": "https://web.archive.org/web/20261115000022id_/https://appropriations.house.gov/news/press-releases/committee-approves-fy27-national-security-department-state-appropriations-act",
+      "sha256": "fbe31f9f8dd63395bf0f7383b5e66cfc866728d19d2102acd1823b9914de1d5c",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/hac-nsrp-fy27-2026-04.html"
+    },
+    {
+      "id": "schatz-fy27-budget-2026-04",
+      "title": "Ranking Member Schatz Statement On Trump Administration's Budget Proposal",
+      "publisher": "Office of Sen. Brian Schatz",
+      "date": "2026-04-03",
+      "url": "https://www.schatz.senate.gov/news/press-releases/ranking-member-schatz-statement-on-trump-administrations-budget-proposal",
+      "archiveUrl": "https://web.archive.org/web/20260722200521id_/https://www.schatz.senate.gov/news/press-releases/ranking-member-schatz-statement-on-trump-administrations-budget-proposal",
+      "sha256": "8a2b267920f45e2fdcd6f1b5880ea9852e3f3c4071b551a169ab706a62bb1117",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/schatz-fy27-budget-2026-04.html"
+    },
+    {
+      "id": "npr-sotu-2026-02",
+      "title": "Read Trump's 2026 State of the Union address",
+      "publisher": "NPR",
+      "date": "2026-02-25",
+      "url": "https://www.npr.org/2026/02/25/nx-s1-5716159/trump-congress-state-union-read",
+      "archiveUrl": "https://web.archive.org/web/20260523151248id_/https://www.npr.org/2026/02/25/nx-s1-5716159/trump-congress-state-union-read",
+      "sha256": "c942ebb02755a9ca00e1724238ffbf59c06077546298c479ab76e9ccfc7bed3c",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/npr-sotu-2026-02.html"
+    },
+    {
+      "id": "sfc-wyden-ss-2026-08",
+      "title": "Wyden Warns Social Security Commission is Fast Track for Gutting Benefits (as prepared for delivery)",
+      "publisher": "Senate Finance Committee (Ranking Member)",
+      "date": "2026-08-05",
+      "url": "https://www.finance.senate.gov/imo/media/doc/080526_wyden_statement.pdf",
+      "archiveUrl": "https://web.archive.org/web/20260828124242id_/https://www.finance.senate.gov/imo/media/doc/080526_wyden_statement.pdf",
+      "sha256": "5fa225ca3c73712057bb459be1793c360bec9b786ad6d3ce2e3d86d90c8436b4",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/sfc-wyden-stmt-2026-08.pdf"
+    },
+    {
+      "id": "hill-gas-tax-holiday-2026-05",
+      "title": "Democrats line up against gas tax holiday (The Hill, reposted by Rep. Neal)",
+      "publisher": "The Hill (via neal.house.gov)",
+      "date": "2026-05-14",
+      "url": "https://neal.house.gov/2026/05/14/democrats-line-up-against-gas-tax-holiday/",
+      "archiveUrl": "https://web.archive.org/web/20260905081731id_/https://neal.house.gov/2026/05/14/democrats-line-up-against-gas-tax-holiday/",
+      "sha256": "11fe431b89b527673e4b97224867c402892297f0772ba91d2eda3906955a5ca9",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/neal-gas-tax-holiday-2026-05.html"
+    },
+    {
+      "id": "graydc-gas-tax-holiday-2026-05",
+      "title": "Congress mulls tax holiday as fuel prices climb (Gray DC, via KPTV)",
+      "publisher": "Gray DC / KPTV",
+      "date": "2026-05-12",
+      "url": "https://www.kptv.com/2026/05/12/congress-mulls-tax-holiday-fuel-prices-climb/",
+      "archiveUrl": "https://web.archive.org/web/20260514130546id_/https://www.kptv.com/2026/05/12/congress-mulls-tax-holiday-fuel-prices-climb/",
+      "sha256": "ddcd32eabd182283fbbd9960eb5dc9936c741ad944c726bb7eee90f4237a8f61",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/kptv-gas-tax-holiday-2026-05.html"
+    },
+    {
+      "id": "aaf-fy27-progress-2026-06",
+      "title": "A FY 2027 Appropriations Progress Report",
+      "publisher": "American Action Forum",
+      "date": "2026-06-30",
+      "url": "https://www.americanactionforum.org/insight/a-fy-2027-appropriations-progress-report/",
+      "archiveUrl": "https://web.archive.org/web/20260711132434id_/https://www.americanactionforum.org/insight/a-fy-2027-appropriations-progress-report/",
+      "sha256": "2f6f10115acb40284c4008ea316b3a81851e33351e481aa1ce1d227824cd4799",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/aaf-fy27-progress.html"
+    },
+    {
+      "id": "crfb-approps-watch-fy27",
+      "title": "Appropriations Watch: FY 2027",
+      "publisher": "Committee for a Responsible Federal Budget",
+      "date": "2026-09-03",
+      "url": "https://www.crfb.org/blogs/appropriations-watch-fy-2027",
+      "archiveUrl": "https://web.archive.org/web/20261205144002id_/https://www.crfb.org/blogs/appropriations-watch-fy-2027",
+      "sha256": "30b13a45b33358c4149007735cfc56643ae9c80a2f69b76f1d877e4c33fea65d",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/crfb-approps-watch-fy27.html"
+    },
+    {
+      "id": "ap-senate-farm-bill-2026-12",
+      "title": "Senate passes 5-year farm bill to shore up food and agriculture support and Trump says he'll sign it (AP, via ABC7 News)",
+      "publisher": "Associated Press (via ABC7 News)",
+      "date": "2026-12-18",
+      "url": "https://abc7news.com/story/senate-passes-5-year-farm-bill-shore-food-agriculture-support-trump-says-hell-sign/20175636/",
+      "archiveUrl": "https://web.archive.org/web/20261223014252id_/https://abc7news.com/story/senate-passes-5-year-farm-bill-shore-food-agriculture-support-trump-says-hell-sign/20175636/",
+      "sha256": "ebe91d720086f2f4775ba314f873c3a88b1a0cc454aed7dec1ce41c1c385c697",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/ap-senate-farm-bill-2026-12.html"
+    },
+    {
+      "id": "kota-thune-farm-bill-2026-12",
+      "title": "Senate passes farm bill with major wins for South Dakota farmers and ranchers (KOTA, via Dakota News Now)",
+      "publisher": "KOTA / Dakota News Now",
+      "date": "2026-12-18",
+      "url": "https://www.dakotanewsnow.com/2026/12/18/senate-passes-farm-bill-with-major-wins-south-dakota-farmers-ranchers/",
+      "archiveUrl": "https://web.archive.org/web/20261220004011id_/https://www.dakotanewsnow.com/2026/12/18/senate-passes-farm-bill-with-major-wins-south-dakota-farmers-ranchers/",
+      "sha256": "8f17d7790e1ff44153a161e946eb4258f4b9551d421720383bc541eb41994a75",
+      "retrieved": "2026-12-24",
+      "filename": "scout-2026-12/arch/dnn-senate-farm-bill-2026-12.html"
     }
   ]
 }

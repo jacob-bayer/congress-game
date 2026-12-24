@@ -800,7 +800,12 @@
         "scout",
         "fact-checker"
       ],
-      "notes": "Sen. Murray, then Vice Chair and from Jan. 3 chair of Senate Appropriations. Sen. Gallego (Dec. 5, 2026) called a $1.5 trillion deal \"not realistic\" (Breaking Defense)."
+      "notes": "Sen. Murray, then Vice Chair and from Jan. 3 chair of Senate Appropriations. Sen. Gallego (Dec. 5, 2026) called a $1.5 trillion deal \"not realistic\" (Breaking Defense).",
+      "additionalSources": [
+        {
+          "sourceId": "bd-vought-defense-2026-12"
+        }
+      ]
     },
     {
       "id": "smaj-nondefense-cuts",
@@ -1037,6 +1042,359 @@
       "evidence": "inferred",
       "fit": "directional",
       "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. These options would raise income tax rates above that law's levels.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "pres-farm-subsidies",
+      "actor": "president",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "A strong Bipartisan Victory - Hopefully the first of many I look forward to signing into Law.",
+      "source": {
+        "sourceId": "jtn-trump-farm-bill-2026-12",
+        "locator": "quoting the President on Truth Social"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "cbs-trump-farm-bill-2026-12"
+        },
+        {
+          "sourceId": "rollcall-farm-bill-house-2026-12"
+        }
+      ],
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "On the 2026 farm bill, which would \"increase the amount of 'base acres' eligible for commodity support payments\" (Roll Call, Dec 11); this option eliminates those programs. Directional, as for the other roles: the post praises the whole bill, which also delayed the SNAP cost-share. CBS (Dec 22) reported he would sign it Dec 23. No archived source confirms the signing yet; once one does, the evidence becomes formal (a signed law)."
+    },
+    {
+      "id": "hmaj-farm-subsidies",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "reported",
+      "fit": "directional",
+      "quote": "Democrats were united in support of the bipartisan, bicameral bill",
+      "source": {
+        "sourceId": "rollcall-farm-bill-house-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "cbs-trump-farm-bill-2026-12"
+        }
+      ],
+      "asOf": "2026-12-11",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "House passage 376-43 (Dec 11); Roll Call reports that every no vote on final passage came from Republicans. CBS: \"The farm bill won widespread support from Democrats.\" Directional: the vote was on the whole bill, which also delayed the SNAP cost-share."
+    },
+    {
+      "id": "hmin-farm-subsidies",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. Roll Call reports that the major updates to commodity programs became law in that 2025 law; this option would eliminate those programs. Rep. Jordan, elected minority leader for the 120th Congress, voted for the 2026 farm bill.",
+      "source": {
+        "sourceId": "rollcall-farm-bill-house-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "wh-wftc-2026-03"
+        }
+      ],
+      "asOf": "2026-12-11",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "43 House Republicans voted against the farm bill (Roll Call), several over the year-round E15 provision; no Republican statement against commodity programs found."
+    },
+    {
+      "id": "smaj-farm-subsidies",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "reported",
+      "fit": "directional",
+      "quote": "Senate Minority Leader Charles E. Schumer, D-N.Y. also signaled support for the bill",
+      "source": {
+        "sourceId": "rollcall-farm-bill-house-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "senate-vote-119-2-317"
+        },
+        {
+          "sourceId": "ap-senate-farm-bill-2026-12"
+        }
+      ],
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Senate passage 88-9 (Dec 18): every Democrat voting voted yea, Schumer included (Senate roll call 317). Sen. Klobuchar, the Agriculture ranking Democrat, said the vote showed that \"you can still get things done\" in a \"crazy political environment\" (AP, Dec 18). Directional, as for the House."
+    },
+    {
+      "id": "smin-farm-subsidies",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "reported",
+      "fit": "directional",
+      "quote": "At long last we have a bipartisan, bicameral bill ready to go",
+      "source": {
+        "sourceId": "rollcall-farm-bill-house-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "kota-thune-farm-bill-2026-12"
+        },
+        {
+          "sourceId": "senate-vote-119-2-317"
+        },
+        {
+          "sourceId": "ap-senate-farm-bill-2026-12"
+        }
+      ],
+      "asOf": "2026-12-11",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Thune (leader of Senate Republicans). In Senate floor remarks (KOTA, Dec 18) he said of farmers and ranchers: \"The programs that support their operations shouldn’t be one of them.\" Nine Republicans voted no (Barrasso, Johnson, Kennedy, Lee, Lummis, Moody, Paul, Schmitt, Scott of Florida); Barrasso cited the E15 provision. No bloc statement against commodity programs found, so not divided."
+    },
+    {
+      "id": "pres-foreign-aid",
+      "actor": "president",
+      "appliesTo": {
+        "area": "foreign-aid"
+      },
+      "stance": "wants",
+      "evidence": "formal",
+      "fit": "similar",
+      "quote": "a $15.5 billion or 30-percent decrease from the 2026 enacted level",
+      "source": {
+        "sourceId": "omb-fy27-state-2026-04",
+        "locator": "Budget of the U.S. Government FY2027, \"Department of State and Other International Programs\""
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "The request covers State and other international programs; this option cuts international affairs by 25 percent."
+    },
+    {
+      "id": "hmaj-foreign-aid",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "foreign-aid"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "The Trump administration is failing to adequately invest in American diplomacy",
+      "source": {
+        "sourceId": "hacd-sfops-fy27-2026-04"
+      },
+      "asOf": "2026-04-22",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Rep. DeLauro (top Appropriations Democrat, chair from Jan 3) on the House Republicans' FY2027 bill, which the release describes as \"a 6 percent cut\"."
+    },
+    {
+      "id": "hmin-foreign-aid",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "foreign-aid"
+      },
+      "stance": "open",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "$2.69 billion (6%) below the Fiscal Year 2026 enacted level",
+      "source": {
+        "sourceId": "hac-nsrp-fy27-2026-04"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "crfb-approps-watch-fy27"
+        }
+      ],
+      "asOf": "2026-04-28",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "House Appropriations Republicans' FY2027 National Security-State bill (committee 35-27; House passed it 217-209 on Jul 15, per CRFB). Rep. Cole, now the ranking Republican: \"By cutting wasteful programs and demanding accountability from our partners, this legislation ensures every investment is used with purpose.\" A 6 percent cut, not this option's 25 percent, so open (directional), not wants."
+    },
+    {
+      "id": "smaj-foreign-aid",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "foreign-aid"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "The proposal calls for steep cuts to lifesaving assistance and critical efforts that advance American interests around the world. That’s not going to happen.",
+      "source": {
+        "sourceId": "schatz-fy27-budget-2026-04"
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Schatz, top Democrat on the State-Foreign Operations appropriations subcommittee, on the President's FY2027 request. Coded opposes, not rules-out: rules-out needs explicit language, repeated, from the role's leader or from a caucus or official document, and this is one statement from a subcommittee's top Democrat."
+    },
+    {
+      "id": "pres-medicare-beneficiaries",
+      "actor": "president",
+      "appliesTo": {
+        "area": "medicare-beneficiaries"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "we will always protect Social Security and Medicare",
+      "source": {
+        "sourceId": "npr-sotu-2026-02",
+        "locator": "State of the Union, Feb. 24, 2026 (NPR transcript)"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "politifact-ss-medicare-2026-02"
+        }
+      ],
+      "asOf": "2026-02-24",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "A general pledge; it doesn't name premiums or cost-sharing. Not applied to medicare-payments (provider and plan payments)."
+    },
+    {
+      "id": "smaj-payroll-tax-cap",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "payroll-tax-cap"
+      },
+      "stance": "open",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "ask billionaires to pay their fair share through the payroll and income tax",
+      "source": {
+        "sourceId": "sfc-wyden-ss-2026-08",
+        "locator": "p. 1"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "ap-social-security-2026-12"
+        }
+      ],
+      "asOf": "2026-08-05",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Wyden, Finance chair from Jan 3. AP (Dec 15): he \"has suggested passing a billionaires’ income tax and eliminating the payroll tax cap\"; his office: solvency \"without cutting benefits\". No statement from Sen. Schumer found."
+    },
+    {
+      "id": "pres-expensing",
+      "actor": "president",
+      "appliesTo": {
+        "factIds": [
+          "r21"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "exact",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would repeal that law's permanent 100 percent expensing of equipment.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "hmin-expensing",
+      "actor": "house-minority",
+      "appliesTo": {
+        "factIds": [
+          "r21"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "exact",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would repeal that law's permanent 100 percent expensing of equipment.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "smin-expensing",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "factIds": [
+          "r21"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "exact",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would repeal that law's permanent 100 percent expensing of equipment.",
       "source": {
         "sourceId": "wh-wftc-2026-03"
       },
