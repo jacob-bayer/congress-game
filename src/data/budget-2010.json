@@ -1,0 +1,588 @@
+{
+  "id": "2010",
+  "title": "Budget puzzle 2010 (numbers-only fixture)",
+  "intro": "Numbers-only fixture of the 2010 puzzle. It tests that the engine reproduces the original totals. The original wording is not stored in this repo.",
+  "unit": "billions of 2010 dollars",
+  "years": [
+    "2015",
+    "2030"
+  ],
+  "targets": {
+    "2015": 418,
+    "2030": 1345
+  },
+  "boxScale": 1,
+  "notes": [
+    "Fixture: numbers from the 2010 puzzle; its wording is not stored in this repo."
+  ],
+  "sources": [
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    },
+    {
+      "text": "Fixture source 2010"
+    }
+  ],
+  "credits": "Fixture: ids and savings from the 2010 puzzle.",
+  "categories": [
+    {
+      "id": "domestic",
+      "title": "Domestic Programs and Foreign Aid",
+      "items": [
+        {
+          "type": "option",
+          "id": "d1",
+          "title": "Cut foreign aid in half",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 17,
+            "2030": 17
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "d2",
+          "title": "Eliminate earmarks",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 14,
+            "2030": 14
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "d3",
+          "title": "Eliminate farm subsidies",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 14,
+            "2030": 14
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "d4",
+          "title": "Cut pay of civilian federal workers by 5 percent",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 14,
+            "2030": 17
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "d5",
+          "title": "Reduce the federal workforce by 10 percent",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 12,
+            "2030": 15
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "d6",
+          "title": "Cut 250,000 government contractors",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 17,
+            "2030": 17
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "d7",
+          "title": "Other cuts to the federal government",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 30,
+            "2030": 30
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "d8",
+          "title": "Cut aid to states by 5 percent",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 29,
+            "2030": 42
+          },
+          "kind": "spending"
+        }
+      ]
+    },
+    {
+      "id": "military",
+      "title": "Military",
+      "items": [
+        {
+          "type": "option",
+          "id": "m1",
+          "title": "Reduce nuclear arsenal and space spending",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 19,
+            "2030": 38
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "m2",
+          "title": "Reduce military to pre-Iraq War size and further reduce troops in Asia and Europe",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 25,
+            "2030": 49
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "m3",
+          "title": "Reduce Navy and Air Force fleets",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 19,
+            "2030": 24
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "m4",
+          "title": "Cancel or delay some weapons programs",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 19,
+            "2030": 18
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "m5",
+          "title": "Reduce noncombat military compensation and overhead",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 23,
+            "2030": 51
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "group",
+          "id": "troops",
+          "label": "Foreign troop levels",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "m6",
+              "title": "Reduce the number of troops in Iraq and Afghanistan to 60,000 by 2015",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 51,
+                "2030": 149
+              },
+              "kind": "spending"
+            },
+            {
+              "type": "option",
+              "id": "m7",
+              "title": "Reduce the number of troops in Iraq and Afghanistan to 30,000 by 2013",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 86,
+                "2030": 169
+              },
+              "kind": "spending"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "title": "Health Care",
+      "items": [
+        {
+          "type": "option",
+          "id": "h1",
+          "title": "Enact medical malpractice reform",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 8,
+            "2030": 13
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "group",
+          "id": "medicare-age",
+          "label": "Medicare costs",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "h2",
+              "title": "Increase the Medicare eligibility age to 68",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 8,
+                "2030": 56
+              },
+              "kind": "spending"
+            },
+            {
+              "type": "option",
+              "id": "h3",
+              "title": "Increase the Medicare eligibility age to 70",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 8,
+                "2030": 104
+              },
+              "kind": "spending"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "h4",
+          "title": "Reduce the tax break for employer-provided health insurance",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 41,
+            "2030": 157
+          },
+          "kind": "tax"
+        },
+        {
+          "type": "option",
+          "id": "h5",
+          "title": "Cap Medicare growth starting in 2013",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 29,
+            "2030": 562
+          },
+          "kind": "spending"
+        }
+      ]
+    },
+    {
+      "id": "social-security",
+      "title": "Social Security",
+      "items": [
+        {
+          "type": "group",
+          "id": "ss-age",
+          "label": "Changing the retirement age",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "s1",
+              "title": "Raise the Social Security retirement age to 68",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 13,
+                "2030": 71
+              },
+              "kind": "spending"
+            },
+            {
+              "type": "option",
+              "id": "s2",
+              "title": "Raise the Social Security retirement age to 70",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 13,
+                "2030": 247
+              },
+              "kind": "spending"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "s3",
+          "title": "Reduce Social Security benefits for those with high incomes",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 6,
+            "2030": 54
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "s4",
+          "title": "Tighten eligibility for disability",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 9,
+            "2030": 17
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "s5",
+          "title": "Use an alternate measure for inflation",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 21,
+            "2030": 82
+          },
+          "kind": "spending"
+        }
+      ]
+    },
+    {
+      "id": "existing-taxes",
+      "title": "Existing Taxes",
+      "items": [
+        {
+          "type": "group",
+          "id": "estate",
+          "label": "Modifying estate taxes",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "t1",
+              "title": "The Lincoln-Kyl proposal",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 12,
+                "2030": 20
+              },
+              "kind": "tax"
+            },
+            {
+              "type": "option",
+              "id": "t2",
+              "title": "President Obama's proposal",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 24,
+                "2030": 45
+              },
+              "kind": "tax"
+            },
+            {
+              "type": "option",
+              "id": "t3",
+              "title": "Return the estate tax to Clinton-era levels",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 50,
+                "2030": 104
+              },
+              "kind": "tax"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "investment",
+          "label": "Investment taxes",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "t4",
+              "title": "President Obama's proposal",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 10,
+                "2030": 24
+              },
+              "kind": "tax"
+            },
+            {
+              "type": "option",
+              "id": "t5",
+              "title": "Return rates to Clinton-era levels",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 32,
+                "2030": 46
+              },
+              "kind": "tax"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "bush",
+          "label": "The Bush tax cuts",
+          "exclusive": false,
+          "options": [
+            {
+              "type": "option",
+              "id": "t6",
+              "title": "Allow expiration for income above $250,000 a year",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 54,
+                "2030": 115
+              },
+              "kind": "tax"
+            },
+            {
+              "type": "option",
+              "id": "t7",
+              "title": "Allow expiration for income below $250,000 a year",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 172,
+                "2030": 252
+              },
+              "kind": "tax"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "t8",
+          "title": "Payroll tax: Subject some incomes above $106,000 to tax",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 50,
+            "2030": 100
+          },
+          "kind": "tax"
+        }
+      ]
+    },
+    {
+      "id": "new-taxes",
+      "title": "New Taxes and Tax Reform",
+      "items": [
+        {
+          "type": "option",
+          "id": "n1",
+          "title": "Millionaire's tax on income above $1 million",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 50,
+            "2030": 95
+          },
+          "kind": "tax"
+        },
+        {
+          "type": "group",
+          "id": "loopholes",
+          "label": "Closing tax loopholes",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "n2",
+              "title": "Eliminate loopholes, reduce rates (Bowles-Simpson plan)",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 75,
+                "2030": 175
+              },
+              "kind": "tax"
+            },
+            {
+              "type": "option",
+              "id": "n3",
+              "title": "Eliminate loopholes, but keep taxes slightly higher",
+              "description": "Fixture option (2010 numbers; original wording not stored).",
+              "savings": {
+                "2015": 136,
+                "2030": 315
+              },
+              "kind": "tax"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "n4",
+          "title": "Reduce mortgage deduction and others for high-income households",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 25,
+            "2030": 54
+          },
+          "kind": "tax"
+        },
+        {
+          "type": "option",
+          "id": "n5",
+          "title": "National sales tax",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 41,
+            "2030": 281
+          },
+          "kind": "tax"
+        },
+        {
+          "type": "option",
+          "id": "n6",
+          "title": "Carbon tax",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 40,
+            "2030": 71
+          },
+          "kind": "tax"
+        },
+        {
+          "type": "option",
+          "id": "n7",
+          "title": "Bank Tax",
+          "description": "Fixture option (2010 numbers; original wording not stored).",
+          "savings": {
+            "2015": 73,
+            "2030": 103
+          },
+          "kind": "tax"
+        }
+      ]
+    }
+  ]
+}
