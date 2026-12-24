@@ -1,6 +1,6 @@
 # Political layer: proposed MVP
 
-Owner: synthesizer. Date: Dec 24, 2026. **Status: a proposal for the user to approve or amend.** Nothing here is built.
+Owner: synthesizer. Date: Dec 24, 2026. **Status: approved Dec 24, 2026, with every §8 recommendation accepted.** Being built on branch `politics-mvp`.
 Inputs: `vote-modeler.md`, `game-designer.md`, `hill-insider.md` (this folder), `docs/03`, `docs/05`. Seed data: `scout-2026-12.md` (due; not yet landed when this was written).
 fact-checker's Dec 24 corrections (seats, overrides, the President's statements, historical tallies and deal sizes, recomputed sums) are folded in. Items still marked **(pending …)** await a source.
 
