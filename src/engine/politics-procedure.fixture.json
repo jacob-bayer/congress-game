@@ -1,0 +1,40 @@
+{
+  "$comment": "Synthetic example of data/facts/procedure.json. Party codes are labels only; rules use roles. Thresholds are computed from seats, never typed in.",
+  "house": {
+    "size": 435,
+    "seats": [{ "party": "D", "seats": 259 }, { "party": "R", "seats": 175 }],
+    "vacancies": [{ "seat": "XX-01", "lastHeldBy": "D", "since": "2027-01-03", "source": { "sourceId": "fixture-clerk" } }],
+    "majority": "D",
+    "asOf": "2027-01-03",
+    "source": { "sourceId": "fixture-clerk" }
+  },
+  "senate": {
+    "size": 100,
+    "seats": [{ "party": "D", "seats": 54 }, { "party": "I", "seats": 2, "caucusesWith": "D" }, { "party": "R", "seats": 44 }],
+    "vacancies": [],
+    "majority": "D",
+    "asOf": "2027-01-03",
+    "source": { "sourceId": "fixture-senate" }
+  },
+  "president": { "party": "R", "asOf": "2025-01-20", "source": { "sourceId": "fixture-senate" } },
+  "vicePresident": { "party": "R", "asOf": "2025-01-20", "source": { "sourceId": "fixture-senate" } },
+  "filibuster": { "inEffect": true, "asOf": "2026-12-24", "source": { "sourceId": "fixture-senate", "locator": "Rule XXII" } },
+  "budgetResolution": { "adopted": false, "asOf": "2026-12-24", "source": { "sourceId": "fixture-crs" } },
+  "rules": {
+    "cloture": { "sourceId": "fixture-senate", "locator": "Rule XXII" },
+    "override": { "sourceId": "fixture-constitution", "locator": "art. I, §7" }
+  },
+  "vehicles": {
+    "funding-bill": { "senate": "cloture", "citations": [{ "sourceId": "fixture-crs", "locator": "appropriations" }] },
+    "reconciliation": { "senate": "majority", "citations": [{ "sourceId": "fixture-crs", "locator": "Budget Act §310(e), §310(g), §313" }] },
+    "sixty-vote-bill": { "senate": "cloture", "citations": [{ "sourceId": "fixture-senate", "locator": "Rule XXII" }] }
+  },
+  "eligibility": [
+    { "id": "approps-spending", "vehicle": "funding-bill", "status": "eligible", "factIds": ["p1", "p2", "p3", "p6", "p7"] },
+    { "id": "approps-other", "vehicle": "funding-bill", "status": "ineligible", "factIds": ["p4", "p5", "p8", "p9", "p10", "p11", "p12", "p13", "p14", "p15", "p16"], "source": { "sourceId": "fixture-crs", "locator": "p. 4" } },
+    { "id": "recon-discretionary", "vehicle": "reconciliation", "status": "ineligible", "factIds": ["p1", "p2", "p3", "p6", "p7"], "source": { "sourceId": "fixture-crs", "locator": "p. 7" } },
+    { "id": "recon-contested", "vehicle": "reconciliation", "status": "contested", "factIds": ["p14"], "source": { "sourceId": "fixture-crs", "locator": "p. 9" }, "notes": "Pending a precedent check." },
+    { "id": "recon-other", "vehicle": "reconciliation", "status": "eligible", "factIds": ["p4", "p5", "p8", "p9", "p10", "p11", "p12", "p13", "p15", "p16"] },
+    { "id": "sixty-all", "vehicle": "sixty-vote-bill", "status": "eligible", "factIds": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13", "p14", "p15", "p16"] }
+  ]
+}

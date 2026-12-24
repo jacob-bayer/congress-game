@@ -1,0 +1,593 @@
+/**
+ * The political layer's contract (docs/politics/00-synthesis.md §3–4): the shapes of
+ * data/facts/positions.json, data/facts/procedure.json and data/content/politics-2026.json, the
+ * compiled `Politics`, and the result types the UI renders. Rules name roles, never parties: party
+ * ids appear only in procedure facts and in content labels.
+ */
+import type { ContextClaim, FactSource, SourceEntry } from './facts';
+
+// ---- Vocabularies ---------------------------------------------------------------------------------
+
+/** The five actors, in the fixed display order (majority first is a fact, not a preference). */
+export const ROLES = ['president', 'house-majority', 'house-minority', 'senate-majority', 'senate-minority'] as const;
+export type Role = (typeof ROLES)[number];
+
+/** Strongest support first. `none` ("no public position found") is the default and is never inferred. */
+export const STANCES = ['wants', 'open', 'divided', 'opposes', 'rules-out', 'none'] as const;
+export type Stance = (typeof STANCES)[number];
+
+/** The evidence ladder, strongest first (§4.1). */
+export const EVIDENCE = ['formal', 'official', 'reported', 'inferred'] as const;
+export type Evidence = (typeof EVIDENCE)[number];
+
+/** How closely the cited statement matches the option's scale (§4.1). */
+export const FITS = ['exact', 'similar', 'directional'] as const;
+export type Fit = (typeof FITS)[number];
+
+/** Commitments that apply to a plan as a whole. `net-tax-increase`: fires only if the plan's tax-kind savings sum above zero in either target year. */
+export const SCOPES = ['net-tax-increase'] as const;
+export type Scope = (typeof SCOPES)[number];
+
+/** Table order, which is also the tie-break order for "Best available" (§4.3). These ids appear in share links. */
+export const VEHICLES = ['funding-bill', 'reconciliation', 'sixty-vote-bill'] as const;
+export type Vehicle = (typeof VEHICLES)[number];
+
+export const ELIGIBILITY_STATUSES = ['eligible', 'contested', 'ineligible'] as const;
+export type EligibilityStatus = (typeof ELIGIBILITY_STATUSES)[number];
+
+/** Best first: Has a path · Needs a trade · Long shot · No path in 2027. */
+export const RATINGS = ['path', 'trade', 'long-shot', 'no-path'] as const;
+export type Rating = (typeof RATINGS)[number];
+
+/** An actor's standing on a plan (§4.2), best first. */
+export const STANDINGS = ['supports', 'divided', 'offset', 'opposed', 'ruled-out'] as const;
+export type Standing = (typeof STANDINGS)[number];
+
+/** "whole" = the gate needs the role nearly united; "part" = it needs only some of its members. */
+export type Share = 'whole' | 'part';
+export type Chamber = 'house' | 'senate';
+/** Fixed institution order. */
+export const GATES = ['house', 'senate', 'president'] as const;
+export type Gate = (typeof GATES)[number];
+
+/** How a chamber passes something: a majority of those serving, cloture (three-fifths of senators sworn), or two-thirds (a veto override). */
+export type VoteRule = 'majority' | 'cloture' | 'two-thirds';
+
+// ---- data/facts/positions.json --------------------------------------------------------------------
+
+/** What a position covers: a whole area, or specific fact ids (which override the area's cell). */
+export type AppliesTo = { area: string } | { factIds: string[] };
+
+export interface PositionRecord {
+  /** Stable id (lowercase, digits, hyphens), cited by reasons and rating diffs. */
+  id: string;
+  actor: Role;
+  appliesTo: AppliesTo;
+  stance: Stance;
+  evidence: Evidence;
+  fit: Fit;
+  /** Verbatim and short. Required unless evidence is `inferred`. */
+  quote?: string;
+  /** "Our read": required when evidence is `inferred`. Our words, so the vocabulary lint applies. */
+  rationale?: string;
+  source: FactSource;
+  /**
+   * Corroborating sources. `reported` needs one (on-record remarks reported by two outlets), and
+   * `rules-out` on `official` evidence needs one (repeated official statements).
+   */
+  additionalSources?: FactSource[];
+  /** The statement's date. */
+  asOf: string;
+  /** When a reviewer last checked the quote against the archived source. */
+  verifiedOn: string;
+  /** Two distinct reviewers accept a record before it ships; records with fewer are drafts. */
+  reviewers: string[];
+  scope?: Scope;
+  /** Bloc notes and other context (our words, linted). */
+  notes?: string;
+}
+
+export interface PositionsFile {
+  /** Area id → the fact ids it covers. Every shipped fact id belongs to exactly one area. */
+  areas: Record<string, string[]>;
+  positions: PositionRecord[];
+}
+
+// ---- data/facts/procedure.json --------------------------------------------------------------------
+
+/** A dated, cited fact. */
+export interface Dated {
+  asOf: string;
+  source: FactSource;
+}
+
+export interface SeatCount {
+  /** Party code, e.g. "D", "R", "I". Labels come from content. */
+  party: string;
+  seats: number;
+  /** For independents: the caucus they sit with (a party code). Defaults to `party`. */
+  caucusesWith?: string;
+}
+
+export interface Vacancy {
+  /** e.g. "MN-02" or "Minnesota (Class 2)". */
+  seat: string;
+  /** Party code of the last holder. */
+  lastHeldBy: string;
+  since: string;
+  source: FactSource;
+}
+
+export interface ChamberRecord extends Dated {
+  size: number;
+  /** Seats filled, by party. Seats plus vacancies must sum to `size`. */
+  seats: SeatCount[];
+  vacancies: Vacancy[];
+  /** The majority caucus (a party code). Exactly two caucuses per chamber. */
+  majority: string;
+}
+
+export interface VehicleRule {
+  /** How the Senate passes it while the filibuster stands. */
+  senate: 'cloture' | 'majority';
+  /** Legal citations (e.g. Budget Act §310(e), §310(g), §313). */
+  citations: FactSource[];
+}
+
+/** One tagging decision: these fact ids on this vehicle have this status, with a citation. */
+export interface EligibilityRule {
+  id: string;
+  vehicle: Vehicle;
+  status: EligibilityStatus;
+  factIds: string[];
+  /** Required unless status is `eligible`. */
+  source?: FactSource;
+  notes?: string;
+}
+
+export interface ProcedureFile {
+  house: ChamberRecord;
+  senate: ChamberRecord;
+  president: Dated & { party: string };
+  /** Breaks Senate ties. */
+  vicePresident: Dated & { party: string };
+  filibuster: Dated & { inEffect: boolean };
+  budgetResolution: Dated & { adopted: boolean };
+  /** Citations for the vote rules the engine applies (Senate Rule XXII; U.S. Const. art. I §7). */
+  rules: { cloture: FactSource; override: FactSource };
+  vehicles: Record<Vehicle, VehicleRule>;
+  /** Every shipped fact id × every vehicle must be covered exactly once. */
+  eligibility: EligibilityRule[];
+}
+
+// ---- data/content/politics-2026.json --------------------------------------------------------------
+
+export interface PartyLabels {
+  /** "Democrats" */
+  plural: string;
+  /** "Democratic" */
+  adjective: string;
+  /** "D" */
+  short: string;
+}
+
+export interface VehicleContent {
+  id: Vehicle;
+  /** "March 19 funding bill" */
+  name: string;
+  /** Short form for the gate strip, e.g. "a 60-vote bill". */
+  short: string;
+  description: string;
+  /** What can ride it, in a line. */
+  canCarry: string;
+  /** Shown whenever the vehicle is in play (e.g. "Sets fiscal 2027 only …"). */
+  note?: string;
+}
+
+export interface WindowContent {
+  id: string;
+  /** A claim id in data/facts/context.json: the forcing event and its date. */
+  claim: string;
+  /** Area ids this window may unblock. Windows are listed in date order; the first match wins. */
+  areas: string[];
+  /** Player wording, e.g. "As the Social Security trust fund nears depletion". */
+  text: string;
+}
+
+/** The reason templates the engine emits; content supplies the words. */
+export const REASON_TEMPLATES = [
+  'ineligible',
+  'contested',
+  'threshold-majority',
+  'threshold-minority',
+  'threshold-unreachable',
+  'president-signs',
+  'override',
+  'standing-ruled-out',
+  'standing-opposed',
+  'standing-offset',
+  'standing-divided',
+  'standing-no-position',
+  'asks',
+] as const;
+export type ReasonTemplate = (typeof REASON_TEMPLATES)[number];
+
+export interface RatingRules {
+  /** §4.4 standing → gate rating, per share. */
+  gate: Record<Share, Record<Standing, Rating>>;
+  /** An override is never rated better than this (Long shot). */
+  overrideCap: Rating;
+  /** A contested item caps the rating at this (Needs a trade). */
+  contestedCap: Rating;
+  /** An ineligible item gives this (No path on this vehicle). */
+  ineligible: Rating;
+  /** The overlap plan keeps options that rate at least this on their own (Needs a trade). */
+  overlapFloor: Rating;
+}
+
+export interface StalenessRule {
+  /** A cell older than this many days is stale. */
+  days: number;
+  /** The tighter limit while a deadline is near. */
+  nearDeadlineDays: number;
+  /** "Near" = a deadline within this many days. */
+  deadlineWithinDays: number;
+  /** Claim ids (context.json, full-date values) that tighten the limit for every cell. Windows tighten it for their areas. */
+  deadlines: string[];
+}
+
+/** Player-facing copy the layer needs. `{x}` placeholders are filled by the describe* helpers. */
+export interface PoliticsCopy {
+  viewBudget: string;
+  viewLaw: string;
+  /** The quiet link under the split and in the completion panel ("Could this pass? ▸"). */
+  entryLink: string;
+  betaLabel: string;
+  /** `{date}` */
+  positionsAsOf: string;
+  /** `{date}`: shown on a stale cell's Why row. */
+  lastConfirmed: string;
+  /** `{rating}` */
+  onItsOwn: string;
+  /** Footer under the per-option Why rows. */
+  optionAloneFooter: string;
+  /** `{vehicle}`: the dimmed-option line. */
+  notOnVehicle: string;
+  debriefTitle: string;
+  /** `{rating}`, `{vehicle}` */
+  debriefVerdict: string;
+  debriefWhy: string;
+  debriefOverlap: string;
+  overlapCaption: string;
+  debriefTake: string;
+  /** `{party}`, `{areas}` */
+  concessionOne: string;
+  /** `{areas}` */
+  concessionBoth: string;
+  /** `{party}`, `{asks}` */
+  concessionAsks: string;
+  debriefWhen: string;
+  /** `{area}`: an area with no mapped window. */
+  noWindow: string;
+  tableTitle: string;
+  methodTitle: string;
+  methodNote: string;
+}
+
+export interface PoliticsContent {
+  id: string;
+  parties: Record<string, PartyLabels>;
+  chambers: Record<Chamber, string>;
+  /** Labels per role; `{party}` and `{chamber}` are filled from procedure and `parties`. */
+  actorLabels: Record<Role, string>;
+  /** Short labels for the stance line, e.g. "House {short}". */
+  actorShortLabels: Record<Role, string>;
+  /** Table order (also the "Best available" tie-break order). */
+  vehicles: VehicleContent[];
+  bestAvailable: string;
+  /** Must match the areas in positions.json exactly. */
+  areas: Record<string, { label: string }>;
+  stances: Record<Stance, { label: string; glyph: string }>;
+  evidence: Record<Evidence, string>;
+  fits: Record<Fit, string>;
+  standings: Record<Standing, string>;
+  /** `short` is for the phone bar. */
+  ratings: Record<Rating, { label: string; short: string }>;
+  /** `{threshold}` is filled from the vehicle's vote rule, e.g. "Senate ({threshold})". */
+  gateLabels: Record<Gate, string>;
+  eligibility: Record<EligibilityStatus, string>;
+  rules: RatingRules;
+  /** Needs-language only. Placeholders like `{actor}` must be params the engine supplies. */
+  reasons: Record<ReasonTemplate, string>;
+  windows: WindowContent[];
+  copy: PoliticsCopy;
+  staleness: StalenessRule;
+  coverage: {
+    /** Max difference between the two parties' "no public position" shares. */
+    tolerance: number;
+    /** Set to accept a larger difference; published in the method note. */
+    documentedReason?: string;
+  };
+  /** Case-insensitive; matched as words or phrases in every content string, rationale and note. */
+  bannedWords: string[];
+}
+
+// ---- Compiled ---------------------------------------------------------------------------------------
+
+/** Everything compilePolitics needs from the facts side. */
+export interface PoliticsFacts {
+  sources: { sources: SourceEntry[] };
+  positions: PositionsFile;
+  procedure: ProcedureFile;
+  context: { claims: ContextClaim[] };
+}
+
+export interface Actor {
+  role: Role;
+  chamber: Chamber | null;
+  /** Party code (the caucus, for chamber roles). */
+  party: string;
+  /** "House Democrats", "The President" */
+  label: string;
+  /** "D", "President" */
+  shortLabel: string;
+  /** "House", "Senate", or null for the President. */
+  group: string | null;
+}
+
+/** A citation resolved against the manifest, ready to link. */
+export interface ResolvedSource {
+  sourceId: string;
+  locator?: string;
+  /** The deep link if the citation has one, else the manifest URL. */
+  url: string | null;
+  archiveUrl: string | null;
+  title: string;
+  publisher: string;
+  date: string;
+}
+
+/** A chamber's arithmetic for one vote rule, computed from seats. */
+export interface ChamberNeed {
+  chamber: Chamber;
+  rule: VoteRule;
+  /** Members serving (size minus vacancies). */
+  serving: number;
+  /** Votes required. */
+  threshold: number;
+  majorityParty: string;
+  majoritySeats: number;
+  minorityParty: string;
+  minoritySeats: number;
+  /** Votes needed from the minority (0 when the majority alone suffices). */
+  need: number;
+  /** The VP's tie-break counts toward the threshold. */
+  tieBreak: boolean;
+  /** false when even every member of both caucuses can't reach the threshold. */
+  reachable: boolean;
+}
+
+export interface VehicleInfo extends VehicleContent {
+  senateRule: VoteRule;
+  citations: FactSource[];
+  house: ChamberNeed;
+  senate: ChamberNeed;
+}
+
+export interface AreaInfo {
+  id: string;
+  label: string;
+  factIds: string[];
+  /** Shipped option ids in page order. */
+  optionIds: string[];
+}
+
+export interface CompiledPosition extends PositionRecord {
+  /** Shipped option ids this record covers. */
+  optionIds: string[];
+}
+
+export interface EligibilityCell {
+  status: EligibilityStatus;
+  rule: string;
+  source?: FactSource;
+}
+
+export interface Politics {
+  content: PoliticsContent;
+  actors: Actor[];
+  actorsByRole: Map<Role, Actor>;
+  vehicles: VehicleInfo[];
+  vehiclesById: Map<Vehicle, VehicleInfo>;
+  override: { house: ChamberNeed; senate: ChamberNeed };
+  areas: AreaInfo[];
+  areasById: Map<string, AreaInfo>;
+  /** Option id → area id (absent when its fact has no area yet). */
+  areaOf: Map<string, string>;
+  /** Shipped (reviewed) positions by id. */
+  positions: Map<string, CompiledPosition>;
+  /** Ids of records left out because they lack two reviewers. They never ship. */
+  drafts: string[];
+  /** Option id → vehicle → eligibility. */
+  eligibility: Map<string, Record<Vehicle, EligibilityCell>>;
+  procedure: ProcedureFile;
+  sources: Map<string, SourceEntry>;
+  claims: Map<string, ContextClaim>;
+  /** Latest `verifiedOn` among shipped positions ("Positions as of"), or null if there are none. */
+  checkedOn: string | null;
+  /** The date staleness is judged against (compile option), or null to skip staleness. */
+  today: string | null;
+  /** Internal lookup: role → option id → candidate cells, most specific first. */
+  cellIndex: Map<Role, Map<string, CompiledPosition[]>>;
+}
+
+// ---- Results -----------------------------------------------------------------------------------------
+
+/** One actor's resolved cell for one option. */
+export interface Cell {
+  role: Role;
+  stance: Stance;
+  /** null for "no public position found". */
+  position: CompiledPosition | null;
+  /** Whether the cell came from an option override, the area, or the default. */
+  via: 'option' | 'area' | 'none';
+  /** The position's source (and corroborating sources), resolved. Empty for no position. */
+  sources: ResolvedSource[];
+  /** Older than the staleness limit on `Politics.today`. */
+  stale: boolean;
+}
+
+export type ReasonParam =
+  | { type: 'number'; value: number }
+  | { type: 'options'; ids: string[] }
+  | { type: 'areas'; ids: string[] }
+  | { type: 'actor'; role: Role }
+  | { type: 'party'; party: string }
+  | { type: 'chamber'; chamber: Chamber }
+  | { type: 'vehicle'; vehicle: Vehicle }
+  | { type: 'rating'; rating: Rating };
+
+export interface ReasonSource {
+  kind: 'position' | 'eligibility' | 'procedure' | 'claim';
+  /** Position id, eligibility rule id, procedure path (e.g. "senate", "rules.cloture") or claim id. */
+  id: string;
+  source: FactSource;
+  asOf?: string;
+}
+
+/** A structured reason: the engine never writes copy; `formatReason` fills the content template. */
+export interface Reason {
+  template: ReasonTemplate;
+  params: Record<string, ReasonParam>;
+  sources: ReasonSource[];
+}
+
+export interface RoleStanding {
+  role: Role;
+  standing: Standing;
+  /** Selected option ids (eligible or contested on the vehicle), page order, by resolved cell. */
+  ruledOut: string[];
+  opposed: string[];
+  /** Areas containing an `opposes` cell: what the trade rule counts. */
+  opposedAreas: string[];
+  wanted: string[];
+  divided: string[];
+  /** Cells with no public position. */
+  unknown: string[];
+  /** Ids of the positions that bear on the plan. */
+  positions: string[];
+}
+
+export interface RoleStep {
+  role: Role;
+  share: Share;
+  standing: RoleStanding;
+  rating: Rating;
+}
+
+export interface OverrideResult {
+  /** Capped at `rules.overrideCap`. */
+  rating: Rating;
+  uncapped: Rating;
+  house: ChamberNeed;
+  senate: ChamberNeed;
+  steps: RoleStep[];
+}
+
+export interface GateResult {
+  gate: Gate;
+  /** From content gateLabels, e.g. "Senate (60)". */
+  label: string;
+  rating: Rating;
+  /** House and Senate gates: the vote arithmetic. */
+  need?: ChamberNeed;
+  steps: RoleStep[];
+  /** President gate only: the fallback. The gate takes the better of the President and the override. */
+  override?: OverrideResult;
+  /** Empty when the gate has a path. */
+  reasons: Reason[];
+}
+
+export interface Assessment {
+  vehicle: Vehicle;
+  /** The player picked the vehicle, or the engine picked the best one. */
+  chosen: 'player' | 'best-available';
+  overall: Rating;
+  gates: GateResult[];
+  /** Selected option ids, page order. */
+  ineligible: string[];
+  contested: string[];
+  /** Eligibility reasons, then each gate's reasons in institution order. */
+  reasons: Reason[];
+  /** Areas with a selected option that a `rules-out` cell blocks (input for windowsFor). */
+  ruledOutAreas: string[];
+  /** The oldest `asOf` among the positions that bear on the plan, or null. */
+  asOf: string | null;
+  /** Some position that bears on the plan is stale (never changes a rating; the UI says so). */
+  stale: boolean;
+  /** Every vehicle's overall rating, table order. */
+  byVehicle: Array<{ vehicle: Vehicle; overall: Rating }>;
+}
+
+export interface OverlapPlan {
+  vehicle: Vehicle;
+  /** Option ids in page order. */
+  ids: string[];
+  near: number;
+  long: number;
+  assessment: Assessment;
+}
+
+export interface Concession {
+  /** Party codes relaxed: one party per row (pairs in fixed order), then both. */
+  parties: string[];
+  /** The plan with those parties' `opposes` cells relaxed to `open`. */
+  plan: OverlapPlan;
+  /** Added savings over the overlap plan. */
+  added: { near: number; long: number };
+  /** Areas whose relaxed `opposes` cells the new plan uses. */
+  conceded: string[];
+  /** Options the relaxed parties want, page order (their savings are their costs). */
+  asks: string[];
+}
+
+export interface Window {
+  area: string;
+  /** null when no window is mapped to the area. */
+  window: (WindowContent & { claimRecord: ContextClaim }) | null;
+}
+
+export interface CoverageRow {
+  role: Role;
+  party: string;
+  /** stance → evidence → count, over areas (a role's cell per area). */
+  counts: Record<Stance, Record<Evidence | 'none', number>>;
+  /** Share of areas with no public position. */
+  noPositionShare: number;
+}
+
+export interface CoverageAudit {
+  rows: CoverageRow[];
+  /** Party code → share of that party's role × area cells with no public position. */
+  noPositionByParty: Record<string, number>;
+  difference: number;
+  tolerance: number;
+  ok: boolean;
+  documentedReason?: string;
+}
+
+export interface StaleCell {
+  position: string;
+  role: Role;
+  asOf: string;
+  ageDays: number;
+  limitDays: number;
+  /** The claim id of the near deadline that tightened the limit, if any. */
+  deadline?: string;
+}
+
+/** What describeReason / describeWindow / describeConcession return: finished text plus links. */
+export interface Described {
+  text: string;
+  sources: ResolvedSource[];
+}

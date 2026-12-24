@@ -1,0 +1,81 @@
+{
+  "$comment": "Synthetic example of data/facts/positions.json, keyed to the placeholder fixture's fact ids (p1-p16). Not real positions.",
+  "areas": {
+    "a-spending": ["p1", "p6", "p7"],
+    "a-ladder": ["p2", "p3"],
+    "a-mixed": ["p4", "p5", "p8"],
+    "a-income": ["p9", "p10", "p11", "p12", "p13"],
+    "a-newtax": ["p14", "p15"],
+    "a-ask": ["p16"]
+  },
+  "positions": [
+    {
+      "id": "pres-spending",
+      "actor": "president",
+      "appliesTo": { "area": "a-spending" },
+      "stance": "wants",
+      "evidence": "formal",
+      "fit": "exact",
+      "quote": "Synthetic quote: we propose these cuts.",
+      "source": { "sourceId": "fixture-budget", "locator": "p. 12" },
+      "asOf": "2026-05-30",
+      "verifiedOn": "2026-12-20",
+      "reviewers": ["user", "fact-checker"]
+    },
+    {
+      "id": "pres-income-pledge",
+      "actor": "president",
+      "appliesTo": { "area": "a-income" },
+      "stance": "rules-out",
+      "evidence": "formal",
+      "fit": "similar",
+      "quote": "Synthetic quote: no net tax increase.",
+      "source": { "sourceId": "fixture-pledge" },
+      "asOf": "2026-03-01",
+      "verifiedOn": "2026-12-20",
+      "reviewers": ["user", "fact-checker"],
+      "scope": "net-tax-increase"
+    },
+    {
+      "id": "hmaj-spending",
+      "actor": "house-majority",
+      "appliesTo": { "area": "a-spending" },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "Synthetic quote: we oppose these cuts.",
+      "source": { "sourceId": "fixture-statement", "locator": "para. 3" },
+      "asOf": "2026-11-10",
+      "verifiedOn": "2026-12-20",
+      "reviewers": ["user", "fact-checker"]
+    },
+    {
+      "id": "hmaj-p16",
+      "actor": "house-majority",
+      "appliesTo": { "factIds": ["p16"] },
+      "stance": "wants",
+      "evidence": "reported",
+      "fit": "exact",
+      "quote": "Synthetic quote: restore it.",
+      "source": { "sourceId": "fixture-news-a" },
+      "additionalSources": [{ "sourceId": "fixture-news-b" }],
+      "asOf": "2026-12-01",
+      "verifiedOn": "2026-12-20",
+      "reviewers": ["user", "fact-checker"]
+    },
+    {
+      "id": "smin-newtax",
+      "actor": "senate-minority",
+      "appliesTo": { "area": "a-newtax" },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Synthetic rationale: our read from a related vote.",
+      "source": { "sourceId": "fixture-statement" },
+      "asOf": "2026-10-01",
+      "verifiedOn": "2026-12-20",
+      "reviewers": ["user", "fact-checker"],
+      "notes": "Bloc notes go here, each with its own sourced position."
+    }
+  ]
+}

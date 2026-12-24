@@ -1,0 +1,22 @@
+{
+  "$comment": "Synthetic manifest and context claims for the politics fixtures.",
+  "sources": {
+    "sources": [
+      { "id": "fixture-budget", "title": "Fixture budget", "publisher": "Fixture", "date": "2026-05-30", "url": "https://example.org/budget", "archiveUrl": null, "sha256": null, "retrieved": null, "filename": null },
+      { "id": "fixture-pledge", "title": "Fixture pledge", "publisher": "Fixture", "date": "2026-03-01", "url": "https://example.org/pledge", "archiveUrl": null, "sha256": null, "retrieved": null, "filename": null },
+      { "id": "fixture-statement", "title": "Fixture statement", "publisher": "Fixture", "date": "2026-11-10", "url": "https://example.org/statement", "archiveUrl": null, "sha256": null, "retrieved": null, "filename": null },
+      { "id": "fixture-news-a", "title": "Fixture news A", "publisher": "Fixture", "date": "2026-12-01", "url": "https://example.org/a", "archiveUrl": null, "sha256": null, "retrieved": null, "filename": null },
+      { "id": "fixture-news-b", "title": "Fixture news B", "publisher": "Fixture", "date": "2026-12-01", "url": "https://example.org/b", "archiveUrl": null, "sha256": null, "retrieved": null, "filename": null },
+      { "id": "fixture-clerk", "title": "Fixture House Clerk", "publisher": "Fixture", "date": "2027-01-03", "url": "https://example.org/clerk", "archiveUrl": null, "sha256": null, "retrieved": null, "filename": null },
+      { "id": "fixture-senate", "title": "Fixture Senate", "publisher": "Fixture", "date": "2027-01-03", "url": "https://example.org/senate", "archiveUrl": null, "sha256": null, "retrieved": null, "filename": null },
+      { "id": "fixture-constitution", "title": "Fixture Constitution", "publisher": "Fixture", "date": "1787", "url": "https://example.org/constitution", "archiveUrl": null, "sha256": null, "retrieved": null, "filename": null },
+      { "id": "fixture-crs", "title": "Fixture CRS report", "publisher": "Fixture", "date": "2026-06-01", "url": "https://example.org/crs", "archiveUrl": null, "sha256": null, "retrieved": null, "filename": null }
+    ]
+  },
+  "context": {
+    "claims": [
+      { "id": "fx-deadline", "claim": "Fixture: funding runs out.", "value": "2027-03-19", "asOf": "2026-12-12", "source": { "sourceId": "fixture-crs" } },
+      { "id": "fx-expiry", "claim": "Fixture: provisions expire.", "value": "2028-12-31", "asOf": "2026-12-12", "source": { "sourceId": "fixture-crs" } }
+    ]
+  }
+}

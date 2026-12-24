@@ -11,3 +11,5 @@ export * from './format';
 export * from './facts';
 export * from './content';
 export * from './compile';
+export * from './politics-types';
+export * from './politics';
