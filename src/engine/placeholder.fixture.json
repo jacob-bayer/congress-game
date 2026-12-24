@@ -1,0 +1,260 @@
+{
+  "id": "2026",
+  "placeholder": true,
+  "title": "PLACEHOLDER: Fix the Budget (dummy data)",
+  "intro": "PLACEHOLDER. Every option, figure and gap on this page is dummy data for building and testing the app; none of it is a real estimate. The real 2026 content will replace this file. Pick options until both gaps are closed.",
+  "unit": "billions of dollars (placeholder)",
+  "years": [
+    "2031",
+    "2046"
+  ],
+  "targets": {
+    "2031": 700,
+    "2046": 3200
+  },
+  "boxScale": 5,
+  "notes": [
+    "PLACEHOLDER: these are dummy figures for exercising the app: a $5 billion box scale, an exclusive group, a non-exclusive group, an option that overlaps with others (excludes), a hybrid option with a tax share, a fractional amount, and an option that adds to the deficit. They are not estimates of anything."
+  ],
+  "sources": [
+    {
+      "text": "Placeholder source (example.com)",
+      "url": "https://example.com/"
+    }
+  ],
+  "credits": "Placeholder credits",
+  "categories": [
+    {
+      "id": "x-spending",
+      "title": "Placeholder Spending Cuts",
+      "intro": "Placeholder section intro, e.g. a note that a trust fund runs short in the early 2030s.",
+      "items": [
+        {
+          "type": "option",
+          "id": "p1",
+          "title": "Placeholder spending cut A",
+          "description": "Dummy option. Supporters say one thing; opponents say another. Not real data.",
+          "savings": {
+            "2031": 120,
+            "2046": 300
+          },
+          "kind": "spending",
+          "source": {
+            "text": "Placeholder source",
+            "url": "https://example.com/"
+          },
+          "confidence": "CBO-10; years est."
+        },
+        {
+          "type": "group",
+          "id": "x-ladder",
+          "label": "Placeholder ladder",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "p2",
+              "title": "Placeholder ladder, milder step",
+              "description": "Dummy option. The milder of two alternatives; picking the other replaces it.",
+              "savings": {
+                "2031": 40,
+                "2046": 600
+              },
+              "kind": "spending"
+            },
+            {
+              "type": "option",
+              "id": "p3",
+              "title": "Placeholder ladder, stronger step",
+              "description": "Dummy option. Saves $500 billion more in 2046 than the milder step.",
+              "savings": {
+                "2031": 60,
+                "2046": 1100
+              },
+              "kind": "spending"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "p4",
+          "title": "Placeholder hybrid (60% spending, 40% tax)",
+          "description": "Dummy hybrid option with taxShare 0.4, like a change to inflation indexing that touches both benefits and tax brackets.",
+          "savings": {
+            "2031": 80,
+            "2046": 400
+          },
+          "kind": "spending",
+          "taxShare": 0.4
+        },
+        {
+          "type": "option",
+          "id": "p5",
+          "title": "Placeholder small cut",
+          "description": "Dummy option with fractional amounts.",
+          "savings": {
+            "2031": 2.5,
+            "2046": 7.5
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "p6",
+          "title": "Placeholder spending cut B",
+          "description": "Dummy option.",
+          "savings": {
+            "2031": 200,
+            "2046": 500
+          },
+          "kind": "spending"
+        },
+        {
+          "type": "option",
+          "id": "p7",
+          "title": "Placeholder topline cut (includes cuts A and B)",
+          "description": "Dummy option that already contains cuts A and B, so picking it deselects them (and picking either of them deselects this one).",
+          "savings": {
+            "2031": 380,
+            "2046": 1300
+          },
+          "kind": "spending",
+          "excludes": [
+            "p1",
+            "p6"
+          ],
+          "confidence": "Rough"
+        },
+        {
+          "type": "option",
+          "id": "p8",
+          "title": "Placeholder spending cut C",
+          "description": "Dummy option.",
+          "savings": {
+            "2031": 250,
+            "2046": 700
+          },
+          "kind": "spending"
+        }
+      ]
+    },
+    {
+      "id": "x-taxes",
+      "title": "Placeholder Tax Increases",
+      "items": [
+        {
+          "type": "group",
+          "id": "x-pair",
+          "label": "Placeholder pair",
+          "exclusive": false,
+          "options": [
+            {
+              "type": "option",
+              "id": "p9",
+              "title": "Placeholder tax, upper half",
+              "description": "Dummy option in a non-exclusive group: both halves can be picked.",
+              "savings": {
+                "2031": 80,
+                "2046": 260
+              },
+              "kind": "tax"
+            },
+            {
+              "type": "option",
+              "id": "p10",
+              "title": "Placeholder tax, lower half",
+              "description": "Dummy option in a non-exclusive group.",
+              "savings": {
+                "2031": 220,
+                "2046": 420
+              },
+              "kind": "tax"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "x-reform",
+          "label": "Placeholder reform",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "p11",
+              "title": "Placeholder reform, mild",
+              "description": "Dummy option, first of three alternatives.",
+              "savings": {
+                "2031": 60,
+                "2046": 200
+              },
+              "kind": "tax"
+            },
+            {
+              "type": "option",
+              "id": "p12",
+              "title": "Placeholder reform, medium",
+              "description": "Dummy option, second of three alternatives.",
+              "savings": {
+                "2031": 110,
+                "2046": 380
+              },
+              "kind": "tax"
+            },
+            {
+              "type": "option",
+              "id": "p13",
+              "title": "Placeholder reform, strong",
+              "description": "Dummy option, third of three alternatives.",
+              "savings": {
+                "2031": 160,
+                "2046": 600
+              },
+              "kind": "tax"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "p14",
+          "title": "Placeholder new tax",
+          "description": "Dummy option.",
+          "savings": {
+            "2031": 130,
+            "2046": 700
+          },
+          "kind": "tax"
+        },
+        {
+          "type": "option",
+          "id": "p15",
+          "title": "Placeholder broad tax",
+          "description": "Dummy option.",
+          "savings": {
+            "2031": 200,
+            "2046": 1400
+          },
+          "kind": "tax"
+        }
+      ]
+    },
+    {
+      "id": "x-addons",
+      "title": "Placeholder Choices That Add to the Deficit",
+      "intro": "Placeholder: options in this section widen the gap instead of closing it.",
+      "items": [
+        {
+          "type": "option",
+          "id": "p16",
+          "title": "Placeholder add-on that increases the deficit",
+          "description": "Dummy option with negative values, like restoring an expired subsidy.",
+          "savings": {
+            "2031": -38,
+            "2046": -45
+          },
+          "kind": "spending",
+          "confidence": "Sec"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+import {
+  computeTotals,
+  decodeSelection,
+  describeDeselections,
+  emptySelection,
+  encodeSelection,
+  formatBillions,
+  indexDataset,
+  isPlanHash,
+  toggleWithChanges,
+  type Dataset,
+  type Selection,
+  type Totals,
+} from '../engine';
+import { createCompletion } from './completion';
+import { h } from './dom';
+import { createScoreboard } from './scoreboard';
+import { createSections } from './sections';
+
+export interface AppOptions {
+  /** Shown as a small badge, e.g. when a dev-only dataset is loaded. */
+  devLabel?: string;
+}
+
+function shareUrl(hash: string): string {
+  const { origin, pathname, search } = window.location;
+  return `${origin}${pathname}${search}${hash ? `#${hash}` : ''}`;
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Clipboard API unavailable (insecure context, old browser, permission): fall back to a hidden
+    // textarea. Selecting it steals focus, so give focus back to whatever had it (the button).
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const area = h('textarea', { readonly: true, 'aria-hidden': 'true', tabindex: '-1', class: 'clipboard-fallback' });
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    area.remove();
+    previous?.focus({ preventScroll: true });
+    return ok;
+  }
+}
+
+/** "This link included 2 options that no longer exist; they were skipped." */
+function unknownIdsMessage(count: number): string {
+  return count === 1
+    ? 'This link included 1 option that no longer exists; it was skipped.'
+    : `This link included ${count} options that no longer exist; they were skipped.`;
+}
+
+export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOptions = {}) {
+  const index = indexDataset(dataset);
+  document.title = dataset.title;
+
+  // A hash that isn't a plan (e.g. someone linked to #options) leaves the plan empty.
+  const initialHash = window.location.hash;
+  const initial = isPlanHash(initialHash) ? decodeSelection(index, initialHash) : { selection: emptySelection, unknown: [] };
+  let selection: Selection = initial.selection;
+  let totals: Totals = computeTotals(index, selection);
+  let hintDismissed = selection.size > 0;
+
+  // The one live region: every change is announced here, in a single message.
+  const status = h('div', { class: 'visually-hidden', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
+  let announceTimer = 0;
+  const announce = (message: string) => {
+    // Clear first so repeating the same message is still announced.
+    window.clearTimeout(announceTimer);
+    status.textContent = '';
+    announceTimer = window.setTimeout(() => (status.textContent = message), 50);
+  };
+
+  // A visible notice that fades, for changes the player might not see: overlapping options
+  // deselected elsewhere on the page, or stale ids in a link. Screen readers get the same text
+  // through `status`, so this one stays out of the accessibility tree.
+  const notice = h('div', { class: 'notice', 'aria-hidden': 'true' });
+  let noticeTimer = 0;
+  const showNotice = (message: string) => {
+    window.clearTimeout(noticeTimer);
+    notice.textContent = message;
+    notice.classList.add('is-visible');
+    noticeTimer = window.setTimeout(() => {
+      notice.classList.remove('is-visible');
+      noticeTimer = window.setTimeout(() => (notice.textContent = ''), 600);
+    }, 6000);
+  };
+
+  const copyTimers = new WeakMap<HTMLButtonElement, number>();
+  async function copyLink(button: HTMLButtonElement) {
+    if (selection.size === 0) return;
+    const ok = await copyText(shareUrl(encodeSelection(index, selection)));
+    window.clearTimeout(copyTimers.get(button));
+    button.textContent = ok ? 'Link copied' : 'Copy failed';
+    announce(ok ? 'Link to your plan copied to the clipboard.' : 'Could not copy the link. Copy it from the address bar instead.');
+    copyTimers.set(button, window.setTimeout(() => (button.textContent = 'Copy link'), 2000));
+  }
+
+  function resetPlan() {
+    if (selection.size === 0) return;
+    setSelection(emptySelection);
+    announce('Plan reset. Nothing selected.');
+  }
+
+  const scoreboard = createScoreboard(index, {
+    onReset: resetPlan,
+    onCopyLink: copyLink,
+    onViewPlan() {
+      completion.el.scrollIntoView({ block: 'start' });
+      completion.heading.focus({ preventScroll: true });
+    },
+  });
+
+  const progress = () =>
+    totals.years
+      .map((t) =>
+        t.closed ? `${t.year} gap closed${t.surplus > 0 ? `, ${formatBillions(t.surplus)} surplus` : ''}.` : `${t.year}: ${formatBillions(t.remaining)} left.`,
+      )
+      .join(' ');
+
+  const sections = createSections(index, {
+    onToggle(id) {
+      const wasDone = totals.done;
+      const change = toggleWithChanges(index, selection, id);
+      setSelection(change.selection);
+
+      const parts: string[] = [];
+      if (change.selected.length) parts.push(`Selected ${change.selected.map((o) => o.title).join(', ')}.`);
+      const swapped = change.deselected.filter((d) => d.reason.type === 'group');
+      if (swapped.length) parts.push(`Replaced ${swapped.map((d) => d.option.title).join(', ')}.`);
+      if (change.deselected.some((d) => d.reason.type === 'toggled')) parts.push(`Removed ${change.deselected[0]!.option.title}.`);
+      // Overlap deselections can happen far from the click: say so here and show it on screen.
+      const overlaps = describeDeselections(change.deselected);
+      if (overlaps.length) {
+        parts.push(...overlaps);
+        showNotice(overlaps.join(' '));
+      }
+      parts.push(progress());
+      if (totals.done && !wasDone) parts.push('You closed both gaps. Your plan summary is at the end of the page.');
+      announce(parts.join(' '));
+    },
+  });
+  const completion = createCompletion(index, { onCopyLink: copyLink });
+
+  const bottomReset = h('button', { type: 'button', class: 'btn', onclick: resetPlan }, 'Reset');
+  const bottomCopy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
+  bottomCopy.addEventListener('click', () => copyLink(bottomCopy));
+
+  const placeholderBanner = dataset.placeholder
+    ? h(
+        'p',
+        { class: 'placeholder-banner', role: 'note' },
+        h('strong', null, 'Placeholder data. '),
+        'Every figure on this page is a dummy value for development, not a real estimate.',
+      )
+    : null;
+
+  const notes = h(
+    'footer',
+    { class: 'page-notes' },
+    dataset.notes.map((note, i) => h('p', { class: 'notes' }, i === 0 ? h('span', { class: 'notes-label' }, 'Notes: ') : null, note)),
+    dataset.credits && h('p', { class: 'credits' }, dataset.credits),
+    dataset.sources.length > 0 &&
+      h(
+        'p',
+        { class: 'sources' },
+        h('span', { class: 'sources-label' }, 'Sources: '),
+        dataset.sources.flatMap((source, i) => [
+          i > 0 ? '; ' : '',
+          source.url ? h('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer' }, source.text) : source.text,
+        ]),
+      ),
+  );
+
+  const optionsEl = h('div', { id: 'options', tabindex: '-1' }, sections.el);
+  // The skip link moves focus itself. Following its href would replace the plan in the URL with
+  // #options (and add a history entry).
+  const skipLink = h('a', { class: 'skip-link', href: '#options' }, 'Skip to the options');
+  skipLink.addEventListener('click', (event) => {
+    event.preventDefault();
+    optionsEl.scrollIntoView({ block: 'start' });
+    optionsEl.focus({ preventScroll: true });
+  });
+
+  root.replaceChildren(
+    skipLink,
+    ...(options.devLabel ? [h('p', { class: 'dev-badge' }, options.devLabel)] : []),
+    h(
+      'main',
+      { class: 'page' },
+      h('header', { class: 'masthead' }, placeholderBanner, h('h1', null, dataset.title), h('p', { class: 'intro' }, dataset.intro)),
+      scoreboard.el,
+      scoreboard.compact,
+      optionsEl,
+      h('div', { class: 'bottom-actions' }, bottomReset, bottomCopy),
+      completion.el,
+      notes,
+    ),
+    notice,
+    status,
+  );
+
+  function render() {
+    totals = computeTotals(index, selection);
+    if (selection.size > 0) hintDismissed = true;
+    root.classList.toggle('hint-dismissed', hintDismissed);
+    scoreboard.update(totals, selection.size);
+    sections.update(selection);
+    completion.update(totals, selection, shareUrl(encodeSelection(index, selection)));
+    for (const button of [bottomReset, bottomCopy]) button.setAttribute('aria-disabled', String(selection.size === 0));
+  }
+
+  function setSelection(next: Selection) {
+    selection = next;
+    const hash = encodeSelection(index, selection);
+    // replaceState: every click shouldn't add a history entry, and it doesn't fire hashchange.
+    window.history.replaceState(null, '', shareUrl(hash));
+    render();
+  }
+
+  // A pasted link, an edited hash, or Back/Forward between plan links. In-page anchors are ignored.
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash;
+    if (!isPlanHash(hash)) return;
+    const decoded = decodeSelection(index, hash);
+    const parts: string[] = [];
+    if (decoded.unknown.length) {
+      parts.push(unknownIdsMessage(decoded.unknown.length));
+      showNotice(parts[0]!);
+    }
+    if (encodeSelection(index, decoded.selection) !== encodeSelection(index, selection)) {
+      setSelection(decoded.selection);
+      parts.push(decoded.selection.size ? `Loaded the plan from the link. ${progress()}` : 'Plan cleared. Nothing selected.');
+    }
+    if (parts.length) announce(parts.join(' '));
+  });
+
+  // ---- Layout helpers -------------------------------------------------------------------------
+
+  // Sticky offsets, so focused rows and scroll targets don't hide under the sticky bars: the
+  // scoreboard (desktop) or the compact bar (narrow or short screens), plus a section header,
+  // which sticks beneath the scoreboard on wider screens.
+  let stickyOffset = 0;
+  let headOffset = 0;
+  const syncStickyOffset = () => {
+    const compactShown = getComputedStyle(scoreboard.compact).display !== 'none';
+    stickyOffset = getComputedStyle(scoreboard.el).position === 'sticky' ? scoreboard.el.offsetHeight : compactShown ? scoreboard.compact.offsetHeight : 0;
+    const head = root.querySelector<HTMLElement>('.category-head');
+    headOffset = head && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
+    document.documentElement.style.setProperty('--sticky-offset', `${stickyOffset}px`);
+    document.documentElement.style.setProperty('--head-offset', `${headOffset}px`);
+  };
+  const stickyObserver = new ResizeObserver(syncStickyOffset);
+  stickyObserver.observe(scoreboard.el);
+  stickyObserver.observe(scoreboard.compact);
+  window.addEventListener('resize', syncStickyOffset);
+
+  // On narrow or short screens the full scoreboard scrolls away; reveal the compact bar only then,
+  // so the two never show at once.
+  new IntersectionObserver(
+    ([entry]) => {
+      const gone = !!entry && !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      scoreboard.compact.classList.toggle('is-revealed', gone);
+    },
+    { threshold: 0 },
+  ).observe(scoreboard.el);
+
+  // Keyboard focus: keep whatever has focus below the sticky bars and above the bottom edge (for a
+  // checkbox, its whole row). Browsers scroll the element into view but don't always clear the
+  // sticky areas, and Firefox can leave it partly off-screen.
+  const main = root.querySelector('main')!;
+  document.addEventListener('focusin', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return;
+    if (!main.contains(target) || scoreboard.el.contains(target)) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== target) return; // focus has already moved on
+      const box = (target.classList.contains('check') && target.closest<HTMLElement>('.option')) || target;
+      const rect = box.getBoundingClientRect();
+      const top = stickyOffset + headOffset;
+      const bottom = window.innerHeight - 16;
+      if (rect.top >= top && rect.bottom <= bottom) return;
+      box.scrollIntoView({ block: rect.height > bottom - top ? 'start' : 'nearest' });
+    });
+  });
+
+  render();
+  scoreboard.layout();
+  syncStickyOffset();
+
+  if (initial.unknown.length) {
+    const message = unknownIdsMessage(initial.unknown.length);
+    console.warn(`${message} Unknown ids: ${initial.unknown.join(', ')}`);
+    showNotice(message);
+    announce(message);
+  }
+}

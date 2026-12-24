@@ -1,0 +1,262 @@
+import { boxCounts, gridBoxCount, formatBillions, formatBillionsShort, formatNumber, type DatasetIndex, type Totals, type YearTotals } from '../engine';
+import { h, s, setText } from './dom';
+import { axisTicks, BLOCK_COLUMNS, boxPaths, columnX, fillPaths, gridGeometry } from './waffle';
+
+export interface ScoreboardActions {
+  onReset(): void;
+  onCopyLink(button: HTMLButtonElement): void;
+  onViewPlan(): void;
+}
+
+/** Narrowest a grid block may get, so its title has room to wrap onto two lines. */
+const MIN_BLOCK_WIDTH = 150;
+/** Below this scale, let titles wrap rather than shrink the boxes further. */
+const MIN_READABLE_SCALE = 0.6;
+/** Never draw boxes larger than the original's 5px. */
+const MAX_SCALE = 1;
+
+/** Title and subtitle for one year's grid (docs/03 #7: an over-closed year's title becomes "Surplus"). */
+export function gridHeadline(t: YearTotals): { title: string; sub: string } {
+  if (!t.closed) {
+    let sub = t.saved > 0 || t.added > 0 ? `${formatBillions(t.remaining)} left to close` : 'Nothing saved yet';
+    if (t.added > 0) sub += ` (your choices add ${formatBillions(t.added)})`;
+    return { title: `Projected ${t.year} shortfall: ${formatBillions(t.target)}`, sub };
+  }
+  if (t.surplus > 0) {
+    return { title: `${t.year} surplus: ${formatBillions(t.surplus)}`, sub: `Gap of ${formatBillions(t.target)} closed` };
+  }
+  return { title: `${t.year} gap closed`, sub: `Saved exactly ${formatBillions(t.target)}` };
+}
+
+/** What a screen reader hears for one grid. */
+export function gridLabel(t: YearTotals): string {
+  let parts = `${formatBillions(t.tax)} from tax increases and ${formatBillions(t.spending)} from spending cuts`;
+  if (t.added > 0) parts += `, minus ${formatBillions(t.added)} your choices add to the deficit`;
+  if (!t.closed) {
+    return `${t.year}: ${formatBillions(t.saved)} saved toward the ${formatBillions(t.target)} shortfall (${parts}). ${formatBillions(t.remaining)} left.`;
+  }
+  const surplus = t.surplus > 0 ? ` with a ${formatBillions(t.surplus)} surplus` : '';
+  return `${t.year}: gap closed${surplus}. ${formatBillions(t.saved)} saved (${parts}).`;
+}
+
+function createGrid(index: DatasetIndex, year: string, near: boolean, legend?: HTMLElement) {
+  const scale = index.dataset.boxScale;
+  const target = index.dataset.targets[year]!;
+  const geometry = gridGeometry(gridBoxCount(target, scale));
+  const paths = boxPaths(geometry.boxes);
+
+  const tax = s('path', { class: 'box-tax' });
+  const spending = s('path', { class: 'box-spending' });
+  const empty = s('path', { class: 'box-empty' });
+  const svg = s(
+    'svg',
+    {
+      class: 'waffle',
+      viewBox: `0 0 ${geometry.width} ${geometry.height}`,
+      preserveAspectRatio: 'xMinYMin meet',
+      role: 'img',
+      focusable: 'false',
+    },
+    tax,
+    spending,
+    empty,
+  );
+  const axis = h(
+    'div',
+    { class: 'axis', 'aria-hidden': 'true' },
+    axisTicks(geometry, scale).map((tick) =>
+      h(
+        'span',
+        { class: 'tick', style: `left:${((tick.x / geometry.width) * 100).toFixed(3)}%` },
+        tick.value === null ? 'Billions' : formatNumber(tick.value),
+      ),
+    ),
+  );
+  const title = h('p', { class: 'grid-title' });
+  // Invisible copy of the (longest) shortfall title, measured by layout() so the block's width stays
+  // put when the title switches to "surplus" or the subtitle changes length.
+  const sizer = h('span', { class: 'title-sizer', 'aria-hidden': 'true' }, `Projected ${year} shortfall: ${formatBillions(target)}`);
+  const sub = h('p', { class: 'grid-sub' });
+  const figure = h('div', { class: 'grid-figure' }, svg, axis);
+  const el = h(
+    'div',
+    { class: `grid-block ${near ? 'is-near' : 'is-long'}`, 'data-year': year },
+    sizer,
+    title,
+    h('div', { class: 'grid-sub-row' }, sub, legend),
+    figure,
+  );
+
+  return {
+    el,
+    figure,
+    sizer,
+    geometry,
+    update(t: YearTotals) {
+      const counts = boxCounts(t, scale);
+      const fills = fillPaths(paths, counts);
+      tax.setAttribute('d', fills.tax);
+      spending.setAttribute('d', fills.spending);
+      empty.setAttribute('d', fills.empty);
+      const headline = gridHeadline(t);
+      setText(title, headline.title);
+      setText(sub, headline.sub);
+      el.classList.toggle('is-closed', t.closed);
+      svg.setAttribute('aria-label', gridLabel(t));
+      return counts;
+    },
+  };
+}
+
+function splitRow(kind: 'tax' | 'spending', label: string) {
+  const pct = h('span', { class: 'split-pct' }, '0%');
+  const el = h(
+    'p',
+    { class: `split-row kind-${kind}` },
+    pct,
+    h('span', { class: 'split-label' }, h('span', { class: `swatch swatch-${kind}`, 'aria-hidden': 'true' }), label),
+  );
+  return { el, pct };
+}
+
+/**
+ * Compact bar for narrow or short screens (docs/03 #5), revealed once the full scoreboard has
+ * scrolled away. It repeats the scoreboard, so it's hidden from screen readers.
+ */
+function createCompactBar(index: DatasetIndex) {
+  const rows = index.dataset.years.map((year) => {
+    const tax = h('span', { class: 'bar-tax' });
+    const spending = h('span', { class: 'bar-spending' });
+    const status = h('span', { class: 'compact-status' });
+    const el = h('div', { class: 'compact-year' }, h('span', { class: 'compact-label' }, year), h('span', { class: 'bar' }, tax, spending), status);
+    return { el, tax, spending, status };
+  });
+  const taxPct = h('span', { class: 'kind-tax' });
+  const spendingPct = h('span', { class: 'kind-spending' });
+  const done = h('span', { class: 'compact-done' }, 'Both gaps closed');
+  const split = h('div', { class: 'compact-split' }, h('span', null, 'Tax ', taxPct), h('span', null, 'Spending ', spendingPct), done);
+  const el = h(
+    'div',
+    { class: 'compact', 'aria-hidden': 'true' },
+    h('div', { class: 'compact-inner' }, h('div', { class: 'compact-years' }, rows.map((r) => r.el)), split),
+  );
+
+  return {
+    el,
+    update(totals: Totals) {
+      totals.years.forEach((t, i) => {
+        const row = rows[i]!;
+        const counts = boxCounts(t, index.dataset.boxScale);
+        row.tax.style.width = `${(counts.tax / counts.total) * 100}%`;
+        row.spending.style.width = `${(counts.spending / counts.total) * 100}%`;
+        setText(
+          row.status,
+          !t.closed ? `${formatBillionsShort(t.remaining)} left` : t.surplus > 0 ? `+${formatBillionsShort(t.surplus)} surplus` : 'Closed',
+        );
+        row.el.classList.toggle('is-closed', t.closed);
+      });
+      setText(taxPct, `${totals.split.taxPercent}%`);
+      setText(spendingPct, `${totals.split.spendingPercent}%`);
+      el.classList.toggle('is-done', totals.done);
+    },
+  };
+}
+
+export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions) {
+  const ds = index.dataset;
+  // The original put this legend above the long grid's top-right corner.
+  const legend = h('p', { class: 'legend' }, `Each box represents ${formatBillions(ds.boxScale)}`);
+  const near = createGrid(index, index.nearYear, true);
+  const long = createGrid(index, index.longYear, false, legend);
+  const grids = h('div', { class: 'sb-grids' }, near.el, long.el);
+
+  const tax = splitRow('tax', 'Savings from tax increases');
+  const spending = splitRow('spending', 'Savings from spending cuts');
+  const reset = h('button', { type: 'button', class: 'btn', onclick: () => actions.onReset() }, 'Reset');
+  const copy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
+  copy.addEventListener('click', () => actions.onCopyLink(copy));
+  const viewPlan = h('button', { type: 'button', class: 'btn btn-primary view-plan', hidden: true, onclick: () => actions.onViewPlan() }, 'See your plan ↓');
+
+  const split = h(
+    'div',
+    { class: 'split' },
+    tax.el,
+    spending.el,
+    h('p', { class: 'split-basis' }, `Share of your ${index.longYear} savings`),
+    h('div', { class: 'actions' }, viewPlan, reset, copy),
+  );
+
+  const el = h(
+    'section',
+    { class: 'scoreboard', 'aria-labelledby': 'scoreboard-heading' },
+    h('h2', { id: 'scoreboard-heading', class: 'visually-hidden' }, 'Your progress'),
+    h('div', { class: 'sb-main' }, grids, split),
+  );
+
+  const compact = createCompactBar(index);
+
+  /**
+   * Sizes both grids on one shared scale (docs/03 #4) so the long-term gap looks as much bigger as
+   * it is. Side by side, each block is as wide as its grid or its title, whichever is wider, and the
+   * two must fit the row: find the largest scale that fits. On tight rows the titles may wrap.
+   * Stacked (mobile), the wider grid fills the column.
+   */
+  function layout() {
+    const available = grids.clientWidth;
+    if (!available) return;
+    const blocks = [
+      { grid: near, w: near.geometry.width },
+      { grid: long, w: long.geometry.width },
+    ];
+    const stacked = getComputedStyle(grids).flexDirection === 'column';
+    let scale: number;
+    if (stacked) {
+      scale = Math.min(MAX_SCALE, available / Math.max(...blocks.map((b) => b.w)));
+      for (const b of blocks) b.grid.el.style.width = '';
+    } else {
+      const room = available - (parseFloat(getComputedStyle(grids).columnGap) || 0);
+      let titles = blocks.map((b) => b.grid.sizer.offsetWidth);
+      const width = (sc: number) => blocks.reduce((sum, b, i) => sum + Math.max(titles[i]!, b.w * sc), 0);
+      if (width(MIN_READABLE_SCALE) > room) titles = titles.map((t) => Math.min(t, MIN_BLOCK_WIDTH));
+      let lo = 0.2;
+      let hi = MAX_SCALE;
+      if (width(hi) <= room) lo = hi;
+      for (let i = 0; i < 24 && hi - lo > 1e-3; i++) {
+        const mid = (lo + hi) / 2;
+        if (width(mid) <= room) lo = mid;
+        else hi = mid;
+      }
+      scale = lo;
+      blocks.forEach((b, i) => (b.grid.el.style.width = `${Math.floor(Math.max(titles[i]!, b.w * scale))}px`));
+    }
+    // Tick labels sit every 10 columns; when that gets tight, drop the "Billions" origin label, then
+    // every other value.
+    const tickSpacing = columnX(BLOCK_COLUMNS) * scale;
+    for (const { grid, w } of blocks) {
+      grid.figure.style.width = `${w * scale}px`;
+      grid.figure.style.setProperty('--grid-h', `${grid.geometry.height * scale}px`);
+      grid.figure.classList.toggle('axis-no-origin', tickSpacing < 48);
+      grid.figure.classList.toggle('axis-sparse', tickSpacing < 30);
+    }
+  }
+
+  new ResizeObserver(layout).observe(grids);
+
+  return {
+    el,
+    compact: compact.el,
+    layout,
+    update(totals: Totals, selectionSize: number) {
+      near.update(totals.byYear[index.nearYear]!);
+      long.update(totals.byYear[index.longYear]!);
+      setText(tax.pct, `${totals.split.taxPercent}%`);
+      setText(spending.pct, `${totals.split.spendingPercent}%`);
+      // aria-disabled rather than disabled: a disabled button drops keyboard focus to <body> right
+      // after you press Reset.
+      reset.setAttribute('aria-disabled', String(selectionSize === 0));
+      copy.setAttribute('aria-disabled', String(selectionSize === 0));
+      viewPlan.hidden = !totals.done;
+      compact.update(totals);
+    },
+  };
+}

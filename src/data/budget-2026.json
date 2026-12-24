@@ -1,0 +1,802 @@
+{
+  "id": "2026",
+  "title": "Fix the Budget",
+  "intro": "Government funding runs out on March 19, 2027. Starting Jan. 3, Democrats control both the House and the Senate, President Trump holds the veto, and another fight over the debt limit is due later in the year. Meanwhile, deficits are running above 6 percent of the economy. Whatever deal averts a shutdown, the deeper gap between what the government spends and what it collects will remain. Here’s your chance to close it: pick enough cuts and tax increases to keep the debt from growing faster than the economy in both 2030 and 2036. Then share your plan.",
+  "unit": "billions of nominal dollars",
+  "years": ["2030", "2036"],
+  "targets": { "2030": 790, "2036": 1370 },
+  "boxScale": 1,
+  "notes": [
+    "Figures are single-year deficit savings in fiscal 2030 and 2036, in billions of nominal dollars (not adjusted for inflation). Each shortfall is the amount needed that year to bring the deficit down to about 4 percent of G.D.P., roughly the level at which the debt stops growing faster than the economy.",
+    "The baseline is current law: the Congressional Budget Office’s February 2026 projections, adjusted for CBO’s July 2026 estimate of the Supreme Court’s tariff ruling and the replacement tariffs. It assumes temporary policies expire on schedule and that Social Security benefits are paid in full. Extending expiring policies is one of the choices in the last section. A pending court challenge to the replacement tariffs could widen both gaps by roughly $100 billion a year.",
+    "Savings on interest are not counted. A real plan would also lower interest costs, so early savings are worth more than shown.",
+    "Each option is scored on its own. Options that touch the same tax base or program interact, so combining several of them, especially stacked tax increases on the same income, overstates the total somewhat. Where one option already contains another, you can’t count both.",
+    "These numbers are provisional. Most single-year figures are estimated from 10-year totals in CBO’s December 2026 volume, Options for Reducing the Deficit: 2027 to 2036, and other published estimates. They are still being checked against CBO’s published tables."
+  ],
+  "sources": [
+    { "text": "Congressional Budget Office, Options for Reducing the Deficit: 2027 to 2036 (December 2026)", "url": "https://www.cbo.gov/publication/62259" },
+    { "text": "CBO, The Budget and Economic Outlook: 2026 to 2036 (February 2026)", "url": "https://www.cbo.gov/publication/61882" },
+    { "text": "CBO, tariff update (July 2026)", "url": "https://www.cbo.gov/publication/62704" },
+    { "text": "CBO, An Analysis of Spending Proposals in the President’s 2027 Budget", "url": "https://www.cbo.gov/publication/62546" },
+    { "text": "CBO, Social Security: How the Program Works and Its Financial Outlook (December 2026)", "url": "https://www.cbo.gov/system/files/2026-12/62890-social-security.pdf" },
+    { "text": "Social Security and Medicare Trustees, 2026 reports", "url": "https://www.ssa.gov/OACT/TRSUM/index.html" },
+    { "text": "Committee for a Responsible Federal Budget", "url": "https://www.crfb.org/our-work/issues/budget-offsets-bank" },
+    { "text": "Joint Committee on Taxation, via the Tax Policy Center", "url": "https://taxpolicycenter.org/briefs/review-and-assessment-main-business-tax-provisions-2025-reconciliation-act" },
+    { "text": "Georgetown University Center for Children and Families", "url": "https://ccf.georgetown.edu/2025/08/14/new-cbo-health-coverage-estimates-of-budget-reconciliation-law/" },
+    { "text": "Center on Budget and Policy Priorities", "url": "https://www.cbpp.org/research/food-assistance/by-the-numbers-house-republican-reconciliation-bill-takes-food-assistance" },
+    { "text": "The Center Square (CBO’s Social Security option figures)", "url": "https://justthenews.com/nation/states/center-square/cbo-five-social-security-options-only-tax-hike-delays-2032-benefit-cut" }
+  ],
+  "categories": [
+    {
+      "id": "domestic",
+      "title": "Domestic Programs and Foreign Aid",
+      "intro": "Most of these programs are funded through the annual appropriations bills, which are running on a stopgap until March 19.",
+      "items": [
+        {
+          "type": "group",
+          "id": "g-nondefense",
+          "label": "Overall spending on domestic agencies",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "o1",
+              "title": "Adopt the president’s cuts to domestic agencies",
+              "description": "President Trump’s 2027 budget would cut funding for nondefense agencies by 16 percent from 2026 levels and keep it lower in later years. Supporters say the government has grown too large and agencies can do more with less. Opponents say cuts this deep, which Congress largely rejected last year, would hit medical research, national parks, housing aid, law enforcement grants and other services.",
+              "savings": { "2030": 265, "2036": 325 },
+              "kind": "spending",
+              "excludes": ["i1", "o3", "o7"],
+              "source": { "text": "CBO, An Analysis of Spending Proposals in the President’s 2027 Budget", "url": "https://www.cbo.gov/publication/62546" },
+              "confidence": "CBO total (secondary); years est."
+            },
+            {
+              "type": "option",
+              "id": "o2",
+              "title": "Freeze spending on domestic agencies",
+              "description": "Funding for nondefense agencies would stay at the 2026 dollar level for 10 years, with no increase for inflation. That is gentler than the president’s cuts at first, but the squeeze grows every year as prices rise. Supporters call it a simple way to restrain spending; opponents say it would steadily erode services.",
+              "savings": { "2030": 60, "2036": 185 },
+              "kind": "spending",
+              "excludes": ["i1", "o3", "o7"],
+              "source": { "text": "Estimate from CBO’s February 2026 baseline (not a CBO score)", "url": "https://www.cbo.gov/publication/61882" },
+              "confidence": "Rough (researcher calc. from FY2026 levels)"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "i1",
+          "title": "Cut foreign aid and diplomacy by a quarter",
+          "description": "This would cut funding for the State Department and foreign assistance by 25 percent. Supporters say the United States can’t afford to spend as much abroad while running large deficits. Opponents note that this spending is about 1 percent of the budget, has already been cut sharply since 2025, and buys influence that rivals like China are eager to fill.",
+          "savings": { "2030": 10, "2036": 13 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62979" },
+          "confidence": "CBO-10 (secondary: NTU, CRFB); years est. (A)"
+        },
+        {
+          "type": "option",
+          "id": "o3",
+          "title": "Cut federal education and transportation grants to states",
+          "description": "Major federal grants to states and localities for schools, highways and transit would shrink by about a third over time. Supporters say states are better placed to decide what to fund and pay for. Opponents say states would have to raise their own taxes or cut services, just as they take on new Medicaid and food-aid costs from the 2025 tax-and-spending law.",
+          "savings": { "2030": 30, "2036": 45 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62983" },
+          "confidence": "CBO-10 (secondary: NTU, CRFB); years est."
+        },
+        {
+          "type": "option",
+          "id": "o7",
+          "title": "Give federal workers smaller raises",
+          "description": "Starting in 2028, civilian federal employees’ annual raises would be 1 percentage point smaller than the formula in current law provides. Supporters say federal pay and benefits are generous compared with similar private-sector jobs. Opponents say agencies already struggle to hire and keep skilled workers after the workforce shrank by about 10 percent in 2025.",
+          "savings": { "2030": 6, "2036": 19 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62982" },
+          "confidence": "CBO-10 net of mandatory offset (secondary: CRFB); years est. (C)"
+        },
+        {
+          "type": "option",
+          "id": "o4",
+          "title": "Eliminate farm commodity subsidies",
+          "description": "This would end the main farm-income programs, which pay farmers when crop prices or revenues fall. Many economists, on the left and on the libertarian right, say the payments distort markets and flow mostly to the largest farms. Supporters of the programs say they protect farmers, and the food supply, from swings in weather and prices. Congress renewed and expanded them in 2025.",
+          "savings": { "2030": 10, "2036": 11 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62948" },
+          "confidence": "CBO-10 (secondary: NTU, CRFB); years est. (A)"
+        },
+        {
+          "type": "option",
+          "id": "o5",
+          "title": "Means-test veterans’ disability payments",
+          "description": "Veterans with service-connected disabilities receive monthly payments regardless of their income. This option would reduce the payments for veterans in high-income households. Supporters say the money should go to those who need it most. Opponents say the payments compensate for harm suffered in service, not for financial need, and that means-testing would break a promise to veterans.",
+          "savings": { "2030": 52, "2036": 65 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62968" },
+          "confidence": "CBO-10 (secondary: NTU, CRFB); years est. (A)"
+        }
+      ]
+    },
+    {
+      "id": "defense",
+      "title": "Defense",
+      "items": [
+        {
+          "type": "group",
+          "id": "g-defense",
+          "label": "Overall defense budget",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "d1",
+              "title": "Cut the Pentagon’s budget about 15 percent",
+              "description": "Starting in late 2027, defense funding would be held about 15 percent below the projected cost of the Pentagon’s current plans, saving about $1.75 trillion over 10 years. The military would have to shrink its forces or buy fewer weapons. Supporters say the United States already spends more than the next several countries combined. Opponents say the conflict with Iran and China’s military buildup argue for spending more, not less.",
+              "savings": { "2030": 190, "2036": 240 },
+              "kind": "spending",
+              "excludes": ["d3", "d4", "d5", "x5"],
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62970" },
+              "confidence": "CBO-10 (secondary: NTU, CRFB); years est. with spending lag"
+            },
+            {
+              "type": "option",
+              "id": "d2",
+              "title": "Freeze the defense budget",
+              "description": "The Pentagon’s budget would stay at its 2026 dollar level for 10 years, with no increase for inflation. Supporters say a freeze would force the military to set priorities. Opponents say rising pay, health and weapons costs would steadily shrink its buying power at a dangerous time.",
+              "savings": { "2030": 65, "2036": 200 },
+              "kind": "spending",
+              "excludes": ["d3", "d4", "d5", "x5"],
+              "source": { "text": "Estimate from CBO’s February 2026 baseline (not a CBO score)", "url": "https://www.cbo.gov/publication/61882" },
+              "confidence": "Rough (researcher calc. from FY2026 levels)"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "d3",
+          "title": "Cancel Golden Dome",
+          "description": "Golden Dome is the administration’s plan for a national missile-defense shield, including interceptors in space. This option would cancel it and lower the defense budget by its planned funding. Supporters say the technology is unproven and that a full system could cost about $1.2 trillion over 20 years, by CBO’s estimate, far more than the Pentagon’s $185 billion figure. Opponents say advances by China, Russia and North Korea make defending the homeland against missiles urgent.",
+          "savings": { "2030": 15, "2036": 20 },
+          "kind": "spending",
+          "excludes": ["x5"],
+          "source": { "text": "Committee for a Responsible Federal Budget, on CBO’s Golden Dome estimate", "url": "https://www.crfb.org/blogs/cbo-estimates-golden-dome-could-cost-more-1-trillion" },
+          "confidence": "Rough (~$15B/yr of planned funding); savings could be far larger"
+        },
+        {
+          "type": "option",
+          "id": "d4",
+          "title": "Build destroyers instead of a new battleship",
+          "description": "The Navy plans to build a new class of large “Trump-class” battleships. This option would build the next-generation DDG(X) destroyer instead. Supporters say the battleship is an expensive design that would be vulnerable to modern missiles; opponents say the Navy needs bigger ships carrying more missiles to deter China.",
+          "savings": { "2030": 6, "2036": 9 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/publication/62259" },
+          "confidence": "CBO-10 (secondary: NTU, CRFB); years est."
+        },
+        {
+          "type": "option",
+          "id": "d5",
+          "title": "Retire the F-22",
+          "description": "The Air Force would retire its F-22 stealth fighters in 2028 and eliminate the military positions that support them. Supporters say the small, aging fleet is costly to keep flying and newer planes can take over its missions. Opponents say it is still the best air-superiority fighter in service and that retiring it would leave a gap until its successor arrives.",
+          "savings": { "2030": 5, "2036": 6 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62977" },
+          "confidence": "CBO-10 (secondary: NTU, CRFB); years est."
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "title": "Health Care",
+      "intro": "The 2025 tax-and-spending law already cut federal Medicaid spending by nearly $1 trillion over 10 years. The Medicaid options below would come on top of that.",
+      "items": [
+        {
+          "type": "group",
+          "id": "g-medicaid",
+          "label": "Limits on federal Medicaid spending",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "h1",
+              "title": "Give each state a fixed amount for Medicaid",
+              "description": "Starting in late 2027, each state would get a set amount of federal Medicaid money each year, growing with inflation, instead of an open-ended match. Supporters say this gives states flexibility and makes federal costs predictable. Opponents say health costs grow faster than inflation, so states would have to cut coverage or benefits, especially in recessions, when more people qualify.",
+              "savings": { "2030": 19, "2036": 58 },
+              "kind": "spending",
+              "excludes": ["h4", "h5"],
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62953" },
+              "confidence": "CBO-10 (secondary: NTU, CRFB); years est. (C)"
+            },
+            {
+              "type": "option",
+              "id": "h2",
+              "title": "Cap federal Medicaid spending per enrollee",
+              "description": "Federal payments per Medicaid enrollee would be capped, with the cap growing with inflation. Unlike a fixed amount per state, federal money would still rise when enrollment does. Supporters say this gives states a reason to control costs; opponents say it would shift a growing share of costs to states as medical prices outpace inflation.",
+              "savings": { "2030": 49, "2036": 146 },
+              "kind": "spending",
+              "excludes": ["h4", "h5"],
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62953" },
+              "confidence": "CBO-10 (secondary: NTU, CRFB); years est. (C); alternative mapping to verify"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "h4",
+          "title": "Lower the minimum federal Medicaid match",
+          "description": "The federal government pays at least half of every state’s Medicaid costs, and more for poorer states. Removing that 50 percent floor would lower the federal share for higher-income states such as California and New York. Supporters say wealthier states can afford to pay more of their own costs. Opponents say those states would cut coverage instead.",
+          "savings": { "2030": 68, "2036": 86 },
+          "kind": "spending",
+          "excludes": ["h1", "h2"],
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62954" },
+          "confidence": "CBO-10 (secondary: NTU, CRFB); years est. (B)"
+        },
+        {
+          "type": "option",
+          "id": "h5",
+          "title": "Pay the regular match for Medicaid expansion adults",
+          "description": "The federal government pays 90 percent of the cost of covering low-income adults who became eligible when their states expanded Medicaid under the 2010 health law. This option would pay each state’s regular matching rate instead, 50 to about 77 percent. Supporters say the higher rate favors working-age adults over children, the disabled and the elderly. Opponents say many states would end their expansions and millions of people would lose coverage.",
+          "savings": { "2030": 68, "2036": 85 },
+          "kind": "spending",
+          "excludes": ["h1", "h2"],
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62954" },
+          "confidence": "CBO-10 (secondary: NTU, CRFB); years est. (B)"
+        },
+        {
+          "type": "option",
+          "id": "h6",
+          "title": "Raise Medicare Part B premiums",
+          "description": "Most beneficiaries’ premiums for Medicare’s doctor coverage are set to cover 25 percent of its costs. This option would raise that share to 35 percent, phased in from 2028 to 2032, so premiums would rise by about 40 percent; higher-income enrollees, who already pay more, would not be affected. Supporters say taxpayers’ share has grown too large. Opponents say the increase would squeeze retirees on fixed incomes.",
+          "savings": { "2030": 40, "2036": 101 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62957" },
+          "confidence": "CBO-10 (secondary: NTU, CRFB); years est. (phase-in)"
+        },
+        {
+          "type": "group",
+          "id": "g-ma",
+          "label": "Payments to Medicare Advantage plans",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "h7",
+              "title": "Cut Medicare Advantage benchmarks by 10 percent",
+              "description": "About half of Medicare beneficiaries are in private Medicare Advantage plans. Starting in 2029, the benchmarks used to set the plans’ payments would be cut by 10 percent. Supporters say the government pays the plans more than it would cost to cover the same people in traditional Medicare. Opponents say plans would raise premiums or trim extra benefits like dental and vision coverage.",
+              "savings": { "2030": 58, "2036": 82 },
+              "kind": "spending",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62962" },
+              "confidence": "CBO-10 (secondary: NTU, CRFB, search excerpt of CBO page); years est. for a Jan 2029 start"
+            },
+            {
+              "type": "option",
+              "id": "h8",
+              "title": "Adjust Medicare Advantage payments more for ‘upcoding’",
+              "description": "Plans are paid more for sicker patients, and they tend to record more diagnoses than doctors do in traditional Medicare. Medicare now cuts plan payments by 5.9 percent to offset that; this option would raise the cut to 8 percent. Plans say part of the gap reflects more thorough care.",
+              "savings": { "2030": 15, "2036": 21 },
+              "kind": "spending",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62962" },
+              "confidence": "CBO-10 (secondary: search excerpt of CBO page, NTU); years est.; start date assumed Jan 2029"
+            },
+            {
+              "type": "option",
+              "id": "h15",
+              "title": "Fully adjust Medicare Advantage payments for ‘upcoding’",
+              "description": "This would raise the coding adjustment to 20 percent, which supporters, including many health economists, say is closer to the true size of the coding gap. Opponents say a cut this large would push plans to raise premiums, drop extra benefits or leave some markets.",
+              "savings": { "2030": 99, "2036": 140 },
+              "kind": "spending",
+              "source": { "text": "Committee for a Responsible Federal Budget, extending CBO’s estimate", "url": "https://www.crfb.org/our-work/issues/budget-offsets-bank" },
+              "confidence": "Sec (CRFB $900B, a linear extension of CBO’s 8% alternative); years est.; start date assumed Jan 2029"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "h9",
+          "title": "Pay the same for the same care, wherever it’s given",
+          "description": "Medicare often pays more for a routine visit or test at a hospital-owned clinic than at an independent doctor’s office. This option would pay hospital outpatient departments the office rate for comparable services, known as site-neutral payment. Supporters in both parties say the extra payments push hospitals to buy up doctors’ practices. Hospitals say the higher rates help cover the cost of emergency care and standby capacity.",
+          "savings": { "2030": 18, "2036": 22 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/publication/62259" },
+          "confidence": "CBO-10 (secondary: NTU); years est. (A)"
+        },
+        {
+          "type": "option",
+          "id": "h12",
+          "title": "Replace payments for training doctors with a fixed grant",
+          "description": "Medicare pays teaching hospitals extra to train medical residents. This option would replace those payments with a grant that grows with inflation, more slowly than the payments are projected to grow. Supporters say the money is poorly targeted and doesn’t steer training toward specialties and places with shortages. Opponents say teaching hospitals, which treat many low-income patients, would lose money and the doctor shortage could worsen.",
+          "savings": { "2030": 9, "2036": 26 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62956" },
+          "confidence": "CBO-10 (secondary: CRFB); years est. (C)"
+        },
+        {
+          "type": "option",
+          "id": "h13",
+          "title": "Stop covering hospitals’ unpaid Medicare bills",
+          "description": "Medicare reimburses hospitals and other providers for 65 percent of the deductibles and copayments that patients fail to pay, known as bad debt. Starting in late 2027, this option would end those payments. Supporters say private insurers don’t cover bad debt, and providers would have more reason to collect. Opponents say it would hurt rural and safety-net hospitals with many low-income patients.",
+          "savings": { "2030": 5, "2036": 7 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62955" },
+          "confidence": "CBO-10 ($51.2B; secondary: Becker’s, CRFB); years est. (B)"
+        },
+        {
+          "type": "option",
+          "id": "h14",
+          "title": "Simplify Medicare’s cost-sharing and limit Medigap plans",
+          "description": "Traditional Medicare would get a single deductible, uniform coinsurance and a cap on out-of-pocket costs, and supplemental Medigap policies could no longer pay the first dollars of a patient’s costs. Supporters say first-dollar coverage encourages overuse, and the cap would protect the sickest beneficiaries. Opponents say many retirees would pay more out of pocket, and some might put off needed care.",
+          "savings": { "2030": 17, "2036": 22 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2024)", "url": "https://www.cbo.gov/budget-options/60904" },
+          "confidence": "Scaled (CBO Dec 2024 option, $180B over 2025–2034, via CRFB; pre-OBBBA); years est. (A)"
+        },
+        {
+          "type": "option",
+          "id": "h16",
+          "title": "Extend the automatic 2 percent cut to Medicare and other programs",
+          "description": "Since 2013, an automatic “sequester” has trimmed Medicare’s payments to providers by 2 percent, along with some other benefit programs. It is set to expire in the early 2030s, so extending it would save nothing in 2030. Congress has extended it several times to pay for other bills; hospitals and doctors say it squeezes them as their costs rise.",
+          "savings": { "2030": 0, "2036": 43 },
+          "kind": "spending",
+          "source": { "text": "Committee for a Responsible Federal Budget, from CBO’s baseline", "url": "https://www.crfb.org/our-work/issues/budget-offsets-bank" },
+          "confidence": "Sec (CRFB $160B over FY2033–2036); FY2036 est."
+        },
+        {
+          "type": "group",
+          "id": "g-employer",
+          "label": "Tax break for employer health plans",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "h10",
+              "title": "Limit the tax break for employer health plans",
+              "description": "Health insurance from an employer isn’t taxed as income, one of the largest breaks in the tax code. This option would tax employer-paid premiums above roughly the 75th percentile of plan costs. Economists across the spectrum say the break pushes up health spending and favors high earners with generous plans. Opponents, including unions, say it would raise taxes on middle-class workers and lead employers to cut coverage.",
+              "savings": { "2030": 71, "2036": 89 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62988" },
+              "confidence": "CBO-10 (secondary); alternative mapping inferred; years est. (A)"
+            },
+            {
+              "type": "option",
+              "id": "h11",
+              "title": "Limit the tax break for employer health plans further",
+              "description": "This version would tax employer-paid premiums above roughly the median plan’s cost, reaching many more workers.",
+              "savings": { "2030": 127, "2036": 159 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62988" },
+              "confidence": "CBO-10 (secondary); alternative mapping inferred; years est. (A)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "social-security",
+      "title": "Social Security",
+      "intro": "Social Security’s retirement trust fund is projected to run out in late 2032, according to the program’s trustees (fiscal 2032, according to CBO). Current law would then cut benefits automatically, by about 22 percent in the trustees’ estimate or 26 percent in CBO’s, to match incoming taxes. The projections here, like CBO’s, assume full benefits keep being paid. Benefit changes save little before then because they mostly affect new retirees.",
+      "items": [
+        {
+          "type": "group",
+          "id": "g-ss-cap",
+          "label": "Social Security payroll tax cap",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "s1",
+              "title": "Apply the Social Security tax to all wages",
+              "description": "The 12.4 percent Social Security tax, split between workers and employers, applies only to the first $192,300 of a worker’s 2027 wages. This option would remove that cap; the newly taxed wages would not raise benefits. Supporters say high earners should pay the same rate as everyone else, and CBO says the change would keep the trust fund solvent about six years longer. Opponents say it would be a large tax increase on high earners and weaken the link between taxes paid and benefits earned.",
+              "savings": { "2030": 195, "2036": 226 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62996" },
+              "confidence": "CBO-yr (secondary)"
+            },
+            {
+              "type": "option",
+              "id": "s2",
+              "title": "Apply the tax to all wages, and count them toward benefits",
+              "description": "The same, except the newly taxed wages would earn higher benefits later. That keeps the link between taxes and benefits but saves somewhat less over time; CBO says it would keep the trust fund solvent about five years longer.",
+              "savings": { "2030": 192, "2036": 209 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62996" },
+              "confidence": "CBO-yr (secondary)"
+            },
+            {
+              "type": "option",
+              "id": "s3",
+              "title": "Raise the cap to cover 90 percent of wages",
+              "description": "When Congress last overhauled Social Security, in 1983, the tax covered about 90 percent of all wages. Because top earners’ pay has grown fastest, it now covers closer to 83 percent. This option would raise the cap, to well above $300,000, so that 90 percent of wages are taxed again.",
+              "savings": { "2030": 80, "2036": 100 },
+              "kind": "tax",
+              "source": { "text": "Committee for a Responsible Federal Budget", "url": "https://www.crfb.org/our-work/issues/budget-offsets-bank" },
+              "confidence": "Sec (CRFB $820B); years est. (A)"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "s4",
+          "title": "Raise the full retirement age to 70",
+          "description": "The age for full benefits is 67 for people born in 1960 or later. This option would raise it by two months per birth year, starting with people born in 1966, until it reaches 70 for those born in 1983 or later. Supporters say people live longer than when the program began and can work longer. Opponents say the gains in life expectancy have gone mostly to higher earners, and that a later retirement age is a benefit cut that falls hardest on people in physically demanding jobs.",
+          "savings": { "2030": 1, "2036": 50 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62966" },
+          "confidence": "Sec (CBO’s FY2036 value as reported by The Center Square); FY2030 est. from CBO’s $3.8B pre-2032 subtotal"
+        },
+        {
+          "type": "option",
+          "id": "s5",
+          "title": "Use a slower measure of inflation for cost-of-living raises",
+          "description": "Social Security and other federal benefits rise each year with the Consumer Price Index. Starting in 2028, this option would use the “chained” index, which accounts for people switching to cheaper goods and rises about a quarter of a point more slowly each year. Supporters say it measures inflation more accurately, and federal tax brackets already use it. Opponents say retirees spend more on health care and housing, whose prices rise faster, and the cut grows the longer someone collects benefits.",
+          "savings": { "2030": 20, "2036": 60 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62969" },
+          "confidence": "CBO-10 (secondary: CRFB); years est. (C)"
+        },
+        {
+          "type": "group",
+          "id": "g-ss-formula",
+          "label": "Benefit formula for new retirees",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "s7",
+              "title": "Reduce benefits for higher earners",
+              "description": "Social Security’s formula already replaces a bigger share of past wages for low earners than for high earners. This option would add a tier that reduces benefits for new retirees with above-median lifetime earnings, phased in over five years. Supporters say it trims benefits for those who need them least while protecting lower earners. Opponents say middle-class workers would get less in return for their taxes, which could weaken the program’s broad support.",
+              "savings": { "2030": 7, "2036": 60 },
+              "kind": "spending",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62964" },
+              "confidence": "CBO-10 (secondary: CRFB); years est. (D)"
+            },
+            {
+              "type": "option",
+              "id": "s8",
+              "title": "Pay new retirees a flat benefit",
+              "description": "Instead of a benefit based on past earnings, everyone newly eligible would get the same benefit at full retirement age, set at 150 percent of the federal poverty line. Supporters say it would focus Social Security on preventing poverty in old age. Opponents say it would turn an earned benefit into welfare and cut benefits sharply for middle and higher earners.",
+              "savings": { "2030": 22, "2036": 65 },
+              "kind": "spending",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62965" },
+              "confidence": "CBO-10 (secondary; 150%-of-poverty alternative inferred as the $324B one); years est. (C)"
+            },
+            {
+              "type": "option",
+              "id": "s10",
+              "title": "Pay new retirees a lower flat benefit",
+              "description": "The same, but with the flat benefit set at 125 percent of the poverty line. It saves about twice as much, and cuts benefits more deeply for most new retirees.",
+              "savings": { "2030": 44, "2036": 133 },
+              "kind": "spending",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62965" },
+              "confidence": "CBO-10 (secondary; 125%-of-poverty alternative inferred as the $664B one); years est. (C)"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "s11",
+          "title": "Require more recent work to qualify for disability benefits",
+          "description": "Most workers qualify for Social Security disability benefits if they worked in 5 of the 10 years before becoming disabled. This option would require 4 of the last 6 years instead. Supporters say benefits should go to people whose disability recently forced them out of work. Opponents say it would shut out people whose health kept them moving in and out of jobs before they had to stop.",
+          "savings": { "2030": 4, "2036": 12 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62967" },
+          "confidence": "CBO-10 (secondary: CRFB); years est. (C)"
+        }
+      ]
+    },
+    {
+      "id": "existing-taxes",
+      "title": "Existing Taxes",
+      "intro": "Each estimate assumes it is the only change. Combining several increases on the same income would raise somewhat less than the sum.",
+      "items": [
+        {
+          "type": "group",
+          "id": "g-rates",
+          "label": "Income tax rates",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "r1",
+              "title": "Raise all income tax rates by 2 points",
+              "description": "Every bracket would go up 2 percentage points, from 10 to 12 percent at the bottom and from 37 to 39 percent at the top. Supporters say a broad increase is the simplest way to raise large sums and spreads the burden widely. Opponents say it would raise taxes on the middle class and weaken incentives to work and invest.",
+              "savings": { "2030": 284, "2036": 358 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62984" },
+              "confidence": "CBO-10 (secondary; CBO 5-yr total matches); years est. (A)"
+            },
+            {
+              "type": "option",
+              "id": "r2",
+              "title": "Raise only the top two rates by 2 points",
+              "description": "The 35 and 37 percent rates, which start at roughly $250,000 of taxable income for single filers and $500,000 for couples, would rise to 37 and 39 percent. Supporters say the highest earners have gained the most in recent decades; opponents say many small-business owners pay these rates too.",
+              "savings": { "2030": 34, "2036": 43 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62984" },
+              "confidence": "CBO-10 (secondary); years est. (A)"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "g-surtax",
+          "label": "Surtax on high incomes",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "r4",
+              "title": "Add a 2 percent surtax on income over $100,000",
+              "description": "A new 2 percent tax would apply to adjusted gross income above $100,000 for single filers and $200,000 for couples, with the thresholds rising with inflation. Supporters say it asks more of households that are doing well; opponents say it would reach many two-earner professional families who don’t consider themselves rich.",
+              "savings": { "2030": 115, "2036": 149 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62985" },
+              "confidence": "CBO-yr (secondary)"
+            },
+            {
+              "type": "option",
+              "id": "r5",
+              "title": "Add a 2 percent surtax on income over $300,000",
+              "description": "The same surtax, but applying only to adjusted gross income above $300,000 for single filers and $600,000 for couples, so it would reach far fewer households.",
+              "savings": { "2030": 44, "2036": 56 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62985" },
+              "confidence": "CBO-yr (secondary)"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "r7",
+          "title": "Tax carried interest as ordinary income",
+          "description": "Managers of private-equity and hedge funds often pay the lower capital-gains rate on their share of the funds’ profits, known as carried interest. This option would tax that income as wages, including payroll taxes. Politicians in both parties, including President Trump, have called for ending the break; the industry says the current treatment rewards long-term investment and risk.",
+          "savings": { "2030": 19, "2036": 24 },
+          "kind": "tax",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62993" },
+          "confidence": "CBO-10 (secondary); years est. (A)"
+        },
+        {
+          "type": "option",
+          "id": "r9",
+          "title": "Tax capital gains on inherited assets",
+          "description": "Gains on stocks, real estate and other assets held until death are never taxed, because heirs’ cost basis is “stepped up” to the value at death. This option would change that rule so the gains are taxed. Supporters say the break lets the wealthiest families pass on fortunes untaxed; opponents say it would burden family farms and businesses and require hard-to-find records of what assets originally cost.",
+          "savings": { "2030": 27, "2036": 34 },
+          "kind": "tax",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62994" },
+          "confidence": "CBO-10 (secondary; lower-revenue alternative, $280B of a $280B–$758B range); years est. (A)"
+        },
+        {
+          "type": "group",
+          "id": "g-itemized",
+          "label": "Itemized deductions",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "r13",
+              "title": "Limit the value of itemized deductions",
+              "description": "High-income taxpayers save up to 35 cents in tax for every dollar they deduct for mortgage interest, state and local taxes or charitable gifts. This option would cap the savings at 22 cents per dollar. Supporters say the deductions mostly benefit the wealthy; opponents say charities and high-tax states would suffer.",
+              "savings": { "2030": 69, "2036": 87 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62987" },
+              "confidence": "CBO-10 (secondary); years est. (A)"
+            },
+            {
+              "type": "option",
+              "id": "r14",
+              "title": "Eliminate itemized deductions",
+              "description": "This would repeal itemized deductions entirely, including those for mortgage interest, state and local taxes and charitable gifts. Most taxpayers already take the standard deduction, so the change would fall mostly on higher earners. Supporters say it would simplify the tax code; opponents say it would hurt charities and homeowners.",
+              "savings": { "2030": 120, "2036": 152 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62987" },
+              "confidence": "CBO-10 (secondary); years est. (A)"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "g-corp",
+          "label": "Corporate tax rate",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "r10",
+              "title": "Raise the corporate tax rate to 23 percent",
+              "description": "The 2017 tax law cut the corporate rate to 21 percent from 35 percent. This option would raise it to 23 percent. Supporters say corporations pay a smaller share of federal revenue than in past decades; opponents say a higher rate would discourage investment in the United States, and that workers bear part of the cost through lower wages.",
+              "savings": { "2030": 30, "2036": 38 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62998" },
+              "confidence": "CBO-10 (secondary); years est. (A)"
+            },
+            {
+              "type": "option",
+              "id": "r11",
+              "title": "Raise the corporate tax rate to 28 percent",
+              "description": "This would raise the rate to 28 percent, as President Biden proposed, about halfway back to the rate before 2017.",
+              "savings": { "2030": 97, "2036": 122 },
+              "kind": "tax",
+              "source": { "text": "Scaled from the Congressional Budget Office’s estimate", "url": "https://www.cbo.gov/budget-options/62998" },
+              "confidence": "Scaled (CBO ~$150B per point ×7, minus ~10% for behavior; Tax Foundation puts it at $1.41T)"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "r21",
+          "title": "Repeal immediate write-offs for business equipment",
+          "description": "The 2025 tax law lets businesses permanently deduct the full cost of equipment in the year they buy it. This option would return to deducting it gradually over its useful life. Supporters of the write-off say it is among the most effective ways to spur investment and wages; critics say it costs too much for the growth it brings. Because it changes only the timing of deductions, the savings shrink over time.",
+          "savings": { "2030": 30, "2036": 25 },
+          "kind": "tax",
+          "source": { "text": "Joint Committee on Taxation, via the Tax Policy Center", "url": "https://taxpolicycenter.org/briefs/review-and-assessment-main-business-tax-provisions-2025-reconciliation-act" },
+          "confidence": "Sec (JCT score of the OBBBA provision, $363B over 2025–2034); years est."
+        },
+        {
+          "type": "option",
+          "id": "r19",
+          "title": "Raise federal gas and diesel taxes",
+          "description": "The federal gas tax, 18.4 cents a gallon, hasn’t changed since 1993 and has lost more than half its value to inflation. This option would raise gas and diesel taxes and index them to inflation. Supporters say drivers should pay for the roads they use, and the Highway Trust Fund is projected to run dry in 2028. Opponents say the increase would hit rural and lower-income households hardest.",
+          "savings": { "2030": 28, "2036": 35 },
+          "kind": "tax",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/publication/62259" },
+          "confidence": "CBO-10 (secondary; lower alternative); years est. (A)"
+        }
+      ]
+    },
+    {
+      "id": "new-taxes",
+      "title": "New Taxes and Tariffs",
+      "items": [
+        {
+          "type": "group",
+          "id": "g-vat",
+          "label": "Value-added tax",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "r15",
+              "title": "Create a 5 percent value-added tax, with exemptions",
+              "description": "Nearly every other wealthy country taxes consumption through a value-added tax, collected at each stage of production. Starting in 2028, this option would impose a 5 percent tax that exempts groceries, health care, new housing and college tuition. Supporters say taxing consumption does less harm to growth than taxing income; opponents say it falls hardest on lower-income households, who spend most of what they earn.",
+              "savings": { "2030": 289, "2036": 363 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/63007" },
+              "confidence": "CBO-10 ($2.75T; narrower base confirmed by The Center Square, rate to verify); years est. (B)"
+            },
+            {
+              "type": "option",
+              "id": "r16",
+              "title": "Create a 5 percent value-added tax on nearly everything",
+              "description": "This version would apply the 5 percent tax to a broad range of goods and services, raising about 60 percent more.",
+              "savings": { "2030": 462, "2036": 581 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/63007" },
+              "confidence": "CBO-10 ($4.4T, secondary); years est. (B)"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "r17",
+          "title": "Tax carbon emissions",
+          "description": "Starting in 2027, this would tax carbon dioxide and other greenhouse gases from power plants, factories and fuels. Many economists say putting a price on carbon is the cheapest way to cut emissions. Opponents say it would raise energy prices for households and businesses. Some proposals would return the money to households as rebates; this version would use it to reduce the deficit.",
+          "savings": { "2030": 67, "2036": 84 },
+          "kind": "tax",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/63008" },
+          "confidence": "CBO-10 (secondary; lower alternative); years est. (A)"
+        },
+        {
+          "type": "option",
+          "id": "r18",
+          "title": "Create a new 2 percent payroll tax",
+          "description": "A new 2 percent tax would apply to wages, on top of existing payroll taxes. Supporters say it would be a broad, hard-to-avoid source of revenue. Opponents say it would fall heavily on low- and middle-income workers and raise the cost of hiring.",
+          "savings": { "2030": 265, "2036": 333 },
+          "kind": "tax",
+          "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/62995" },
+          "confidence": "CBO-10 (secondary; lower alternative of $2.73T–$3.69T); years est. (A)"
+        },
+        {
+          "type": "group",
+          "id": "g-tariff",
+          "label": "Across-the-board tariff",
+          "exclusive": true,
+          "options": [
+            {
+              "type": "option",
+              "id": "t1",
+              "title": "Raise all tariffs by 2 points, by law",
+              "description": "Congress would add 2 percentage points to the tariff on every import from every country, including goods that now enter duty-free. Supporters say tariffs protect American industry and make foreign producers pay. Most economists say Americans bear most of the cost through higher prices, and the estimate counts the income and payroll taxes lost as a result.",
+              "savings": { "2030": 46, "2036": 57 },
+              "kind": "tax",
+              "source": { "text": "Congressional Budget Office (Dec. 2026)", "url": "https://www.cbo.gov/budget-options/63010" },
+              "confidence": "CBO-10 (secondary; net of lower income and payroll taxes); years est. (A)"
+            },
+            {
+              "type": "option",
+              "id": "t2",
+              "title": "Enact a 10 percent universal tariff in law",
+              "description": "Congress would write a 10 percent tariff on all imports into law, on top of current tariffs. Unlike tariffs a president imposes under emergency or trade laws, it could not be struck down by the courts, as the Supreme Court’s February ruling struck down the emergency tariffs. Critics say it would raise prices on nearly everything and invite retaliation.",
+              "savings": { "2030": 172, "2036": 216 },
+              "kind": "tax",
+              "source": { "text": "Committee for a Responsible Federal Budget", "url": "https://www.crfb.org/blogs/section-301-338-tariffs-replace-less-60-lost-ieepa-revenue" },
+              "confidence": "Sec (CRFB $1.77T for a 10-point increase on all countries); years est. (A)"
+            }
+          ]
+        },
+        {
+          "type": "option",
+          "id": "t3",
+          "title": "Impose the proposed ‘overcapacity’ tariffs",
+          "description": "The administration has proposed new tariffs on 14 economies it accuses of flooding markets with subsidized goods: 15 to 20 percent on most, 25 percent on India, up to 35 percent on Vietnam and 10 percent more on some Chinese goods. Supporters say they answer unfair trade practices and replace revenue lost when the Supreme Court struck down earlier tariffs. Opponents say they would raise prices and could also be challenged in court.",
+          "savings": { "2030": 37, "2036": 45 },
+          "kind": "tax",
+          "source": { "text": "Committee for a Responsible Federal Budget", "url": "https://www.crfb.org/blogs/proposed-section-301-tariffs-could-bring-ieepa-revenue-replacement-80" },
+          "confidence": "Sec (CRFB ~$375B through FY2036); years est."
+        }
+      ]
+    },
+    {
+      "id": "costs",
+      "title": "Choices That Add to the Deficit",
+      "intro": "These choices would widen the gaps, so you would have to find more savings to pay for them. (President Trump’s proposed $2,000 “tariff dividend” checks aren’t listed: as a one-time payment in 2027, they would add nothing to the deficit in 2030 or 2036 apart from interest.)",
+      "items": [
+        {
+          "type": "option",
+          "id": "x1",
+          "title": "Restore the expanded Affordable Care Act subsidies",
+          "description": "Larger premium subsidies for marketplace insurance expired at the end of 2025, and enrollment fell as premiums rose. This option would restore them permanently, which Democrats call their top health priority. Supporters say millions of people can’t afford coverage without them; opponents say the expanded subsidies go to some higher-income households and prop up premiums.",
+          "savings": { "2030": -38, "2036": -45 },
+          "kind": "spending",
+          "source": { "text": "Congressional Budget Office (Sept. 2025)", "url": "https://www.cbo.gov/publication/61734" },
+          "confidence": "Sec (CBO −$350B for 2026–2035; CRFB ~$0.4T); years est."
+        },
+        {
+          "type": "option",
+          "id": "x2",
+          "title": "Reverse the 2025 law’s cuts to Medicaid and health coverage",
+          "description": "The 2025 tax-and-spending law cut federal Medicaid, CHIP and marketplace spending by roughly $1 trillion over 10 years, mainly through work requirements, more frequent eligibility checks and limits on state taxes on health providers. CBO projects about 10 million more people uninsured by 2034 as a result of the law. House Democratic leader Hakeem Jeffries has pledged to reverse the cuts; Republicans say they curb waste and expect able-bodied adults to work.",
+          "savings": { "2030": -110, "2036": -150 },
+          "kind": "spending",
+          "source": { "text": "Georgetown University Center for Children and Families, based on CBO", "url": "https://ccf.georgetown.edu/2025/08/14/new-cbo-health-coverage-estimates-of-budget-reconciliation-law/" },
+          "confidence": "Rough (from CBO’s 10-year estimates via CCF and CRFB)"
+        },
+        {
+          "type": "option",
+          "id": "x3",
+          "title": "Reverse the 2025 law’s food stamp cuts",
+          "description": "The 2025 law cut food stamps (SNAP) by about $187 billion over 10 years, mainly by widening work requirements and making states pay part of the cost of benefits. The farm bill signed in December delays the state cost-sharing until late 2029 but keeps the other cuts. Supporters of reversing them say the cuts take food aid from struggling families; opponents say they restore work incentives and give states a reason to reduce payment errors.",
+          "savings": { "2030": -19, "2036": -22 },
+          "kind": "spending",
+          "source": { "text": "Center on Budget and Policy Priorities, based on CBO", "url": "https://www.cbpp.org/research/food-assistance/by-the-numbers-house-republican-reconciliation-bill-takes-food-assistance" },
+          "confidence": "Sec (CBO via CBPP); years est."
+        },
+        {
+          "type": "option",
+          "id": "x4",
+          "title": "Make the 2025 law’s temporary provisions permanent",
+          "description": "Several parts of the 2025 tax law expire on a schedule: the deductions for tips, overtime, car-loan interest and seniors after 2028; the $40,000 cap on deductions for state and local taxes after 2029; a full write-off for new factories; and extra money for border enforcement and defense after 2029. Supporters say letting them lapse would raise taxes on working families; opponents say they were made temporary to hide their true cost.",
+          "savings": { "2030": -200, "2036": -300 },
+          "kind": "tax",
+          "source": { "text": "Committee for a Responsible Federal Budget", "url": "https://www.crfb.org/sites/default/files/media/documents/Testimony_on_Fiscal_Outlook_2027-2036.pdf" },
+          "confidence": "Sec (CRFB, FY2036 ≈ $0.3T); FY2030 est."
+        },
+        {
+          "type": "option",
+          "id": "x5",
+          "title": "Fund defense at the president’s requested level",
+          "description": "The administration asked for about $1.5 trillion for defense in 2027, counting $350 billion it sought through a party-line bill that stalled, and plans higher spending in later years too. This option would follow that path. Supporters say the conflict with Iran and China’s military buildup demand it; opponents say the Pentagon should spend its money better before it gets more.",
+          "savings": { "2030": -284, "2036": -200 },
+          "kind": "spending",
+          "excludes": ["d1", "d2", "d3"],
+          "source": { "text": "CBO, An Analysis of Spending Proposals in the President’s 2027 Budget", "url": "https://www.cbo.gov/publication/62546" },
+          "confidence": "CBO total and FY2030 (secondary); FY2036 est."
+        },
+        {
+          "type": "option",
+          "id": "x6",
+          "title": "Repeal the replacement tariffs",
+          "description": "After the Supreme Court struck down the emergency tariffs in February 2026, the administration imposed new ones under other trade laws, including “forced labor” tariffs of 10 to 12.5 percent on about 60 economies and tariffs on Brazil and Canada. Supporters of repeal say the tariffs raise prices for consumers and businesses; opponents say repeal would give up leverage in trade talks and lose revenue. A court ruling on the forced-labor tariffs is pending.",
+          "savings": { "2030": -92, "2036": -115 },
+          "kind": "tax",
+          "source": { "text": "Committee for a Responsible Federal Budget", "url": "https://www.crfb.org/blogs/section-301-338-tariffs-replace-less-60-lost-ieepa-revenue" },
+          "confidence": "Sec (CRFB ~$950B); years est."
+        }
+      ]
+    }
+  ]
+}
