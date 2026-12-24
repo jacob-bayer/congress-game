@@ -29,6 +29,9 @@
     "senate-majority": "Senate {party}",
     "senate-minority": "Senate {party}"
   },
+  "actorInlineLabels": {
+    "president": "the President"
+  },
   "actorShortLabels": {
     "president": "President",
     "house-majority": "{party.short}",
@@ -242,7 +245,7 @@
     "standing-offset": "{actor}: opposed to {areas}, offset in this plan by {options} (one ask for each area).",
     "standing-divided": "{actor}: divided on {options}.",
     "standing-no-position": "{actor}: no public position found on {options}.",
-    "asks": "Asks of {actor} in this game: {options}."
+    "asks": "Asks of {actor.inline} in this game: {options}."
   },
   "windows": [
     {
@@ -361,6 +364,9 @@
     "debriefWhy": "Why",
     "debriefOverlap": "Most ambitious plan with a path",
     "overlapCaption": "What every needed signer is at least open to, under these rules. Not a recommendation.",
+    "overlapLeftOut": "{count} options with no public positions on record are left out.",
+    "overlapLeftOutOne": "1 option with no public positions on record is left out.",
+    "emptyPlan": "Pick some options to see if your plan could pass",
     "debriefTake": "What it would take",
     "concessionOne": "If {party} accepted {areas}",
     "concessionBoth": "If both parties accepted {areas}",
@@ -395,6 +401,13 @@
   "coverage": {
     "tolerance": 0.15
   },
+  "optionNotes": [
+    {
+      "id": "executive-action",
+      "factIds": ["t3", "x6"],
+      "text": "The President can also do this by executive action, without Congress."
+    }
+  ],
   "bannedWords": [
     "entitlements",
     "earned benefits",

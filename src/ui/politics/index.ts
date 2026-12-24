@@ -40,12 +40,14 @@ export interface PoliticsLayerActions {
  */
 export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: PoliticsLayerActions) {
   const copy = p.content.copy;
+  /** The neutral state for an empty plan (lead decision): no rating until something is picked. */
+  const emptyText = copy.emptyPlan;
 
   // ---- Panels: drawer on desktop, bottom sheet on phones
   const debriefSheet = createSheet({ id: 'debrief', title: copy.debriefTitle });
   const tableSheet = createSheet({ id: 'stand-table', title: copy.tableTitle, wide: true });
   const methodSheet = createSheet({ id: 'method', title: copy.methodTitle, wide: true });
-  const debrief = createDebrief(index, p, { onLoad: actions.onLoad });
+  const debrief = createDebrief(index, p, { onLoad: actions.onLoad }, emptyText);
   debriefSheet.body.append(debrief.el);
 
   let tableBuilt = false;
@@ -161,7 +163,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     decorate,
     /** The verdict sentence, for announcements ("Your plan: Long shot (a bipartisan bill)"). */
     get verdict() {
-      return display?.verdict ?? '';
+      return selection.size === 0 ? emptyText : (display?.verdict ?? '');
     },
     /** Focus targets for view switches. */
     focusLaw: () => toggle.el.querySelector<HTMLButtonElement>('[data-view="law"]'),
@@ -181,13 +183,18 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       toggle.update('law');
       assessment = assessPlan(p, index, selection, choice);
       display = assessmentDisplay(p, index, assessment);
-      strip.update(display);
-      compact.update(display);
+      if (selection.size === 0) {
+        strip.empty(emptyText);
+        compact.empty(emptyText);
+      } else {
+        strip.update(display);
+        compact.update(display);
+      }
 
       const vehicle = vehicleInfo(p, assessment.vehicle);
       vehicleLine.update({
         chosen: choice,
-        picked: choice === 'best' ? `(${vehicle.short})` : undefined,
+        picked: choice === 'best' && selection.size > 0 ? `(${vehicle.short})` : undefined,
         description: [vehicle.description, vehicle.canCarry].filter(Boolean).join(' '),
         note: vehicle.note,
         ratings: Object.fromEntries(assessment.byVehicle.map((b) => [b.vehicle, p.content.ratings[b.overall].label])),

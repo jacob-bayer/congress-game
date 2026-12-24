@@ -1,5 +1,6 @@
 import {
   describeConcession,
+  describeLeftOut,
   describeWindow,
   formatBillions,
   overlapPlan,
@@ -60,7 +61,7 @@ const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / who
  * every needed signer is at least open to, what each side would have to accept (always in pairs,
  * fixed order, then both), and when the blocked pieces could pass.
  */
-export function createDebrief(index: DatasetIndex, p: Politics, actions: DebriefActions) {
+export function createDebrief(index: DatasetIndex, p: Politics, actions: DebriefActions, emptyText: string) {
   const copy = p.content.copy;
   const { nearYear, longYear } = index;
   const el = h('div', { class: 'debrief' });
@@ -68,6 +69,9 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
   const cache = new Map<VehicleChoice, { overlap: OverlapPlan; take: Concession[] }>();
   let restoreIds: string[] | null = null;
   let comparing = false;
+  let showAll = false;
+  /** How many of the plan's option names show before "and N more ▸" (lead decision). */
+  const SHOWN = 8;
 
   const plans = (choice: VehicleChoice) => {
     let hit = cache.get(choice);
@@ -78,16 +82,17 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
     return hit;
   };
 
-  const savesLine = (near: number, long: number) =>
-    `Saves ${formatBillions(near)} in ${nearYear} and ${formatBillions(long)} in ${longYear}: ${pct(long, index.dataset.targets[longYear]!)}% of the ${longYear} gap.`;
+  const savesLine = (near: number, long: number, vehicle?: string) =>
+    `${vehicle ? `On ${vehicle}, it saves` : 'Saves'} ${formatBillions(near)} in ${nearYear} and ${formatBillions(long)} in ${longYear}: ${pct(long, index.dataset.targets[longYear]!)}% of the ${longYear} gap.`;
 
   function render(selection: Selection, totals: Totals, a: Assessment, choice: VehicleChoice) {
     const view = assessmentDisplay(p, index, a);
     const { overlap, take } = plans(choice);
+    const empty = selection.size === 0;
     const sameAsPlan = overlap.ids.length === selection.size && overlap.ids.every((id) => selection.has(id));
 
     // ---- Verdict and why
-    const why = view.reasons.length > 0 && h('section', { class: 'pol-section' }, h('h3', null, copy.debriefWhy), reasonList(view.reasons));
+    const why = !empty && view.reasons.length > 0 && h('section', { class: 'pol-section' }, h('h3', null, copy.debriefWhy), reasonList(view.reasons));
 
     // ---- The overlap plan
     const load = h('button', { type: 'button', class: 'btn btn-primary' }, restoreIds && sameAsPlan ? 'Back to my plan' : 'Load this plan');
@@ -110,6 +115,17 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
       el.querySelector<HTMLButtonElement>('[aria-controls="debrief-compare"]')?.focus();
     });
     const titles = overlap.ids.map((id) => index.optionsById.get(id)?.title ?? id);
+    const planList = (names: string[]) => {
+      if (names.length <= SHOWN + 1 || showAll) return h('p', { class: 'plan-names' }, names.join(' · '));
+      const more = h('button', { type: 'button', class: 'link-btn plan-more', 'aria-expanded': 'false' }, `and ${names.length - SHOWN} more`, h('span', { class: 'caret', 'aria-hidden': 'true' }, ' ▸'));
+      more.addEventListener('click', () => {
+        showAll = true;
+        const full = h('p', { class: 'plan-names', tabindex: '-1' }, names.join(' · '));
+        more.parentElement?.replaceWith(full);
+        full.focus({ preventScroll: true }); // the button is gone: keep focus in place
+      });
+      return h('p', { class: 'plan-names' }, `${names.slice(0, SHOWN).join(' · ')} · `, more);
+    };
     const overlapView = assessmentDisplay(p, index, overlap.assessment);
     const compareTable = h(
       'table',
@@ -127,16 +143,25 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
           h('td', { class: 'n' }, `${pct(totals.byYear[longYear]!.saved, index.dataset.targets[longYear]!)}%`),
           h('td', { class: 'n' }, `${pct(overlap.long, index.dataset.targets[longYear]!)}%`),
         ),
-        h('tr', null, h('th', { scope: 'row' }, copy.viewLaw), h('td', { class: 'n' }, ratingEl(view.overall)), h('td', { class: 'n' }, ratingEl(overlapView.overall))),
+        h('tr', null, h('th', { scope: 'row' }, copy.viewLaw), h('td', { class: 'n' }, empty ? '—' : ratingEl(view.overall)), h('td', { class: 'n' }, ratingEl(overlapView.overall))),
       ),
     );
     const overlapSection = h(
       'section',
       { class: 'pol-section' },
       h('h3', null, copy.debriefOverlap),
-      h('p', { class: 'debrief-figure' }, savesLine(overlap.near, overlap.long)),
-      titles.length > 0 && h('p', null, titles.join(' · ')),
+      h(
+        'p',
+        { class: 'debrief-figure' },
+        // Under "Best available" the overlap plan may ride a different bill than the player's plan: say which.
+        savesLine(overlap.near, overlap.long, overlap.vehicle !== a.vehicle ? p.vehiclesById.get(overlap.vehicle)?.short : undefined),
+      ),
+      titles.length > 0 && planList(titles),
       h('p', { class: 'caption' }, copy.overlapCaption),
+      (() => {
+        const leftOut = describeLeftOut(p, overlap);
+        return leftOut ? h('p', { class: 'caption' }, leftOut) : '';
+      })(),
       h('div', { class: 'pol-actions' }, load, compare),
       compareTable,
     );
@@ -156,7 +181,7 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
             null,
             h('strong', null, d.heading),
             ` → +${formatBillions(c.added.near)} in ${nearYear}, +${formatBillions(c.added.long)} in ${longYear}`,
-            d.asks && h('span', { class: 'reason-sources' }, d.asks),
+            c.asks.length > 0 && h('span', { class: 'reason-sources' }, d.asks),
           );
         }),
       ),
@@ -189,8 +214,8 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
       );
 
     el.replaceChildren(
-      h('p', { class: 'debrief-verdict' }, view.verdict),
-      h('p', { class: view.stale ? 'asof is-stale' : 'asof' }, view.asOf),
+      empty ? h('p', { class: 'debrief-verdict is-empty' }, emptyText) : h('p', { class: 'debrief-verdict' }, view.verdict),
+      empty ? '' : h('p', { class: view.stale ? 'asof is-stale' : 'asof' }, view.asOf),
       why || '',
       overlapSection,
       takeSection,

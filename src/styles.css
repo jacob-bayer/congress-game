@@ -1266,6 +1266,12 @@ a {
 .gate-name {
   color: var(--text);
 }
+.gate-empty {
+  color: var(--muted);
+}
+.gate-strip [hidden] {
+  display: none;
+}
 .gate-overall {
   white-space: nowrap;
 }
@@ -1411,6 +1417,11 @@ a {
 .stance-vehicle {
   margin: 3px 0 0;
   color: var(--text);
+}
+.stance-note {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* An option that can't ride on the chosen vehicle: dimmed, never deselected. */
@@ -1733,6 +1744,9 @@ html.has-sheet {
   left: 0;
   background: var(--surface);
 }
+.stand-th-short {
+  display: none;
+}
 .stand-cell {
   display: inline-flex;
   align-items: center;
@@ -1865,7 +1879,14 @@ html.has-sheet {
     margin: 0 -16px;
     padding: 0 16px;
   }
-  /* Glyphs only on phones; the words stay for screen readers. */
+  .stand-table tbody th {
+    min-width: 7.5em;
+  }
+  .stand-th-short {
+    display: block;
+  }
+  /* Glyphs only on phones; the words (and full headers) stay for screen readers. */
+  .stand-th-full,
   .stand-word {
     position: absolute;
     width: 1px;

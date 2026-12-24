@@ -106,6 +106,103 @@ try {
   const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   check(before !== after, `theme toggle changes the page (${before} → ${after})`);
 
+  // ---- "Could it pass?" (docs/politics/00-synthesis.md §1) ----
+  // On the dev politics fixture (?politics=fixture), whose records ship, so stances and reasons show.
+  // Falls back to the shipped data while that loader is missing.
+  console.log('political layer');
+  let polQuery = '?politics=fixture';
+  await page.goto(`${base}${polQuery}`);
+  await page.waitForSelector('.option');
+  if (!(await page.evaluate(() => document.querySelector('.dev-badge') !== null))) polQuery = '';
+  if (!polQuery) await page.goto(base), await page.waitForSelector('.option');
+  const hasLayer = (await page.$('.view-toggle-btn[data-view="law"]')) !== null;
+  check(hasLayer, `the page offers "Could it pass?"${polQuery ? ` (${polQuery})` : ' (shipped data)'}`);
+  if (hasLayer) {
+    // An empty plan gets a neutral prompt, not a rating, in the strip and the debrief.
+    await page.click('.split-link');
+    await page.waitForTimeout(80);
+    const emptyState = await page.evaluate(() => ({
+      prompt: document.querySelector('.gate-strip .gate-empty:not([hidden])')?.textContent ?? '',
+      gatesShown: !!document.querySelector('.gate-strip .gates')?.offsetParent,
+    }));
+    check(emptyState.prompt.length > 0 && !emptyState.gatesShown, `an empty plan shows a prompt, not a rating: "${emptyState.prompt}"`);
+    await page.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
+    await page.waitForTimeout(120);
+    const emptyVerdict = await page.evaluate(() => document.querySelector('#debrief .debrief-verdict')?.textContent ?? '');
+    same(emptyVerdict, emptyState.prompt, 'the debrief shows the same prompt for an empty plan');
+    const more = page.locator('#debrief .plan-more');
+    if (await more.count()) {
+      await more.click();
+      check((await page.locator('#debrief .plan-more').count()) === 0, '"and N more" expands the plan list');
+    }
+    await page.keyboard.press('Escape');
+    await page.click('.view-toggle-btn[data-view="budget"]');
+    await page.waitForTimeout(80);
+
+    const polIds = await page.evaluate(() => [...document.querySelectorAll('.check')].map((c) => c.id.replace('opt-', '')));
+    for (const id of [polIds[0], polIds[polIds.length - 1]]) await tick(id);
+    const planBefore = await page.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id));
+    check(!(await page.isVisible('.gate-strip')), 'the gate strip is hidden in "Your budget"');
+    await page.click('.split-link');
+    await page.waitForTimeout(80);
+    same(await page.getAttribute('.view-toggle-btn[data-view="law"]', 'aria-pressed'), 'true', 'the split link switches to "Could it pass?"');
+    check((await page.evaluate(() => location.hash)).includes('v=law'), `the share link carries the view: ${await page.evaluate(() => location.hash)}`);
+    const gates = await page.$$eval('.gate-strip .gate', (els) => els.map((e) => e.textContent.trim()));
+    check(gates.length === 3 && (await page.isVisible('.gate-strip .gate-overall')), `the gate strip shows three steps and an overall rating: ${JSON.stringify(gates)}`);
+    same(await page.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id)), planBefore, 'switching views keeps the plan');
+
+    if (polQuery) {
+      // The fixture gives p14 an informational note (on real data: executive action for t3 and x6).
+      const note = await page.evaluate(() => { const n = document.querySelector('.stance[data-id="p14"] .stance-note'); return n && !n.hidden ? n.textContent : ''; });
+      check(note.length > 0, `an option note shows on its row: "${note}"`);
+    }
+    const why = page.locator('.stance .stance-why').first();
+    await why.click();
+    same(await why.getAttribute('aria-expanded'), 'true', 'a stance line\'s "Why" opens');
+    const whyItems = await page.locator('.stance .why-panel').first().locator('.why-item').count();
+    same(whyItems, 5, 'its panel lists the five actors');
+
+    for (const [text, id] of [['Check my plan', 'debrief'], ['Where they stand', 'stand-table'], ['How we rate', 'method']]) {
+      await page.locator('.vehicle-line button', { hasText: text }).first().click();
+      await page.waitForTimeout(120);
+      const open = await page.evaluate((i) => { const d = document.getElementById(i); return !!d?.open && (d.querySelector('.sheet-body')?.textContent ?? '').trim().length > 40; }, id);
+      check(open, `"${text}" opens its panel with content`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(80);
+      check(!(await page.evaluate((i) => document.getElementById(i)?.open, id)), `Escape closes "${text}"`);
+    }
+    const debriefText = await page.evaluate(() => document.querySelector('#debrief .debrief-verdict')?.textContent ?? '');
+    check(debriefText.length > 0, `the debrief has a verdict: "${debriefText}"`);
+
+    // Pick a vehicle, then reload the share link: view, vehicle and plan all come back.
+    const vehicles = await page.$$eval('#vehicle option', (os) => os.map((o) => o.value));
+    const pick = vehicles.find((v) => v !== 'best');
+    await page.selectOption('#vehicle', pick);
+    await page.waitForTimeout(80);
+    const shared = await page.evaluate(() => location.hash);
+    check(shared.includes('v=law') && shared.includes(`veh=${pick}`), `the share link carries the vehicle: ${shared}`);
+    const sharedPlan = await page.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id));
+    const fresh = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    fresh.on('pageerror', (e) => errors.push(e.message));
+    await fresh.goto(`${base}${polQuery}${shared}`);
+    await fresh.waitForSelector('.option');
+    const restored = await fresh.evaluate(() => ({
+      law: document.querySelector('.view-toggle-btn[data-view="law"]')?.getAttribute('aria-pressed'),
+      vehicle: document.querySelector('#vehicle')?.value,
+      plan: [...document.querySelectorAll('.check:checked')].map((c) => c.id),
+      hash: location.hash,
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    }));
+    same([restored.law, restored.vehicle, restored.plan, restored.hash], ['true', pick, sharedPlan, shared], 'the share link round-trips view, vehicle and plan');
+    same(restored.overflow, 0, 'no horizontal scroll at phone width in "Could it pass?"');
+    await fresh.close();
+
+    // Back to "Your budget": the hash drops the view, and an old-style link still opens the budget view.
+    await page.click('.view-toggle-btn[data-view="budget"]');
+    await page.waitForTimeout(80);
+    check(!(await page.evaluate(() => location.hash)).includes('v=law'), 'switching back drops v=law from the link');
+  }
+
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));

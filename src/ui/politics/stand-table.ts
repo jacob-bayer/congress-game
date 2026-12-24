@@ -21,7 +21,8 @@ function cell(c: CellDisplay): HTMLElement {
     'td',
     null,
     h('span', { class: 'stand-cell' }, stanceGlyph(c.stance, { inferred: c.inferred }), label),
-    c.date && h('span', { class: c.stale ? 'stand-date is-stale-text' : 'stand-date' }, c.date),
+    // Keep "Nov 10," together so narrow phone columns wrap a date onto two lines, not three.
+    c.date && h('span', { class: c.stale ? 'stand-date is-stale-text' : 'stand-date' }, c.date.replace(/^(\S+) /, '$1\u00a0')),
   );
 }
 
@@ -41,7 +42,15 @@ export function renderStandTable(d: StandTableDisplay): DocumentFragment {
       h(
         'table',
         { class: 'stand-table' },
-        h('thead', null, h('tr', null, h('th', { scope: 'col' }, d.areaHeading), d.actors.map((a) => h('th', { scope: 'col' }, a.label)))),
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, d.areaHeading), d.actors.map((a) =>
+              h(
+                'th',
+                { scope: 'col' },
+                h('span', { class: 'stand-th-full' }, a.label),
+                // Phones show glyphs only, so the columns can be narrow: "House D" (the full label stays for screen readers).
+                h('span', { class: 'stand-th-short', 'aria-hidden': 'true' }, a.group === a.short ? a.short : `${a.group} ${a.short}`),
+              ),
+            ))),
         h(
           'tbody',
           null,

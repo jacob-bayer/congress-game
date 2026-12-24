@@ -176,6 +176,7 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
   content.windows.forEach((w, i) => {
     if (!claims.has(w.claim)) problems.push(`content.windows[${i}] (${w.id}): claim "${w.claim}" is not in data/facts/context.json`);
   });
+  content.optionNotes?.forEach((n, i) => n.factIds.forEach((f) => knownFact(`content.optionNotes[${i}] (${n.id})`, f)));
   for (const id of content.staleness.deadlines) if (!claims.has(id)) problems.push(`content.staleness.deadlines: claim "${id}" is not in data/facts/context.json`);
 
   if (problems.length) throw new PoliticsError(problems);
@@ -198,6 +199,7 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
       party,
       label: actorLabel(content.actorLabels[role], content, party, chamber),
       shortLabel: actorLabel(content.actorShortLabels[role], content, party, chamber),
+      inlineLabel: actorLabel(content.actorInlineLabels?.[role] ?? content.actorLabels[role], content, party, chamber),
       group: chamber ? content.chambers[chamber] : null,
     };
   });
@@ -234,6 +236,14 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
   const eligibility = new Map<string, Record<Vehicle, EligibilityCell>>();
   for (const o of index.options) eligibility.set(o.id, eligibilityOfFact.get(factIdOf(o)) as Record<Vehicle, EligibilityCell>);
 
+  const optionNotes: Politics['optionNotes'] = new Map();
+  for (const n of content.optionNotes ?? [])
+    for (const f of n.factIds)
+      for (const o of optionsOfFact.get(f) ?? []) {
+        if (!optionNotes.has(o)) optionNotes.set(o, []);
+        optionNotes.get(o)!.push({ id: n.id, text: n.text });
+      }
+
   const verified = [...positions.values()].map((p) => p.verifiedOn).sort();
   return {
     content,
@@ -253,6 +263,7 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
     claims,
     checkedOn: verified.length ? verified[verified.length - 1]! : null,
     today: options.today ?? null,
+    optionNotes,
     cellIndex: buildCellIndex(positions.values()),
   };
 }

@@ -13,9 +13,9 @@ export interface LoadedDataset {
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** The shipped political layer for the 2026 dataset. A bad politics file never takes the game down: it logs and the view is left out. */
-function loadPolitics(dataset: Dataset): Politics | undefined {
+function loadPolitics(dataset: Dataset, includeDrafts = false): Politics | undefined {
   try {
-    return shippedPolitics(indexDataset(dataset), { today: today() }) ?? undefined;
+    return shippedPolitics(indexDataset(dataset), { today: today(), includeDrafts }) ?? undefined;
   } catch (error) {
     console.error(error);
     return undefined;
@@ -24,12 +24,21 @@ function loadPolitics(dataset: Dataset): Politics | undefined {
 
 /**
  * Production always serves the 2026 dataset, compiled from data/facts and data/content. In dev, `?data=2010` loads the 2010 NYT fixture
- * instead. The branch sits behind `import.meta.env.DEV`, which Vite replaces with `false` in
+ * instead, and `?politics=` swaps the political layer:
+ * - `?politics=fixture`: the placeholder dataset with the synthetic politics fixtures (every record reviewed, so stances look shipped);
+ * - `?politics=drafts`: the real data with the one-reviewer draft records included as if they shipped.
+ * Each branch sits behind `import.meta.env.DEV`, which Vite replaces with `false` in
  * production builds, so the fixture is dropped from the bundle (and vite.config.ts fails the build
  * if it ever isn't).
  */
 export async function loadDataset(search: string = window.location.search): Promise<LoadedDataset> {
-  const requested = new URLSearchParams(search).get('data');
+  const params = new URLSearchParams(search);
+  const requested = params.get('data');
+  const politicsMode = params.get('politics');
+  if (import.meta.env.DEV && politicsMode === 'fixture') {
+    const { fixturePolitics } = await import('./politics-fixture');
+    return { ...fixturePolitics(today()), devLabel: 'Dev fixture: synthetic politics on the placeholder dataset (not in production builds)' };
+  }
   if (import.meta.env.DEV && requested === '2010') {
     const raw = (await import('./budget-2010.json')).default;
     return { dataset: parseDataset(raw), devLabel: 'Dev fixture: 2010 NYT data (not in production builds)' };
@@ -38,6 +47,11 @@ export async function loadDataset(search: string = window.location.search): Prom
     console.warn(`Unknown dataset "${requested}"; loading 2026. Use ?data=2010 for the 2010 fixture.`);
   }
   const dataset = shippedDataset();
+  if (import.meta.env.DEV && politicsMode === 'drafts') {
+    const politics = loadPolitics(dataset, true);
+    return { dataset, devLabel: 'Dev: draft positions shown as if reviewed (not in production builds)', ...(politics ? { politics } : {}) };
+  }
+  if (import.meta.env.DEV && politicsMode) console.warn(`Unknown politics mode "${politicsMode}". Use ?politics=fixture or ?politics=drafts.`);
   const politics = loadPolitics(dataset);
   return politics ? { dataset, politics } : { dataset };
 }

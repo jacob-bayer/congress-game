@@ -5,7 +5,7 @@ import rawProcedure from './politics-procedure.fixture.json';
 import rawSources from './politics-sources.fixture.json';
 import { indexPlaceholder as ix, pick } from './fixtures';
 import { compilePolitics, PoliticsError } from './politics-compile';
-import { assessPlan, describeReason, overlapPlan, whatItWouldTake, windowsFor } from './politics';
+import { assessPlan, describeLeftOut, describeReason, optionNotes, overlapPlan, uncodedOptions, whatItWouldTake, windowsFor } from './politics';
 import { bannedWordsIn, contentStrings, validatePoliticsContent, validatePositions, validateProcedure } from './politics-validate';
 import type { PoliticsContent, PoliticsFacts } from './politics-types';
 import { encodeShare, decodeShare, isPlanHash } from './hash';
@@ -83,6 +83,33 @@ describe('rules', () => {
     const texts = a.reasons.map((r) => describeReason(p, ix, r).text);
     expect(texts.length).toBeGreaterThan(2);
     for (const t of texts) expect(t).not.toMatch(/[{}]/);
+  });
+  it('actor labels mid-sentence use the inline form', () => {
+    expect(p.actorsByRole.get('president')!.inlineLabel).toBe('the President');
+    expect(p.actorsByRole.get('house-majority')!.inlineLabel).toBe(p.actorsByRole.get('house-majority')!.label);
+    const text = describeReason(p, ix, { template: 'asks', params: { actor: { type: 'actor', role: 'president' }, options: { type: 'options', ids: ['p1'] } }, sources: [] }).text;
+    expect(text).toMatch(/^Asks of the President in this game: /);
+  });
+  it('the overlap plan leaves out options no role has coded: an unknown is not a path', () => {
+    // a-ladder (p2, p3) and a-mixed (p4, p5, p8) have no record for any role in the fixture.
+    expect(uncodedOptions(p, ix)).toEqual(['p2', 'p3', 'p4', 'p5', 'p8']);
+    const o = overlapPlan(p, ix);
+    expect(o.leftOut).toEqual(['p2', 'p3', 'p4', 'p5', 'p8']);
+    expect(o.ids.filter((id) => o.leftOut.includes(id))).toEqual([]);
+    expect(describeLeftOut(p, o)).toBe('5 options with no public positions on record are left out.');
+    expect(describeLeftOut(p, { ...o, leftOut: ['p2'] })).toBe('1 option with no public positions on record is left out.');
+    expect(describeLeftOut(p, { ...o, leftOut: [] })).toBeNull();
+    // Coding one of them puts it back in play.
+    const f = parts();
+    f.facts.positions.positions.push({ ...f.facts.positions.positions[0]!, id: 'pres-ladder', appliesTo: { area: 'a-ladder' } });
+    expect(uncodedOptions(build(f), ix)).toEqual(['p4', 'p5', 'p8']);
+  });
+  it('option notes come from content, keyed by fact id, and never change a rating', () => {
+    expect(optionNotes(p, 'p14')).toEqual([{ id: 'fx-note', text: 'Fixture note.' }]);
+    expect(optionNotes(p, 'p1')).toEqual([]);
+    const f = parts();
+    f.content.optionNotes![0]!.factIds = ['nope'];
+    expect(() => build(f)).toThrow(/optionNotes\[0\] \(fx-note\): fact "nope"/);
   });
   it('debrief: overlap plan, paired concessions, windows', () => {
     const o = overlapPlan(p, ix);

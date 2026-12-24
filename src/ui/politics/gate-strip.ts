@@ -24,12 +24,15 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
   const why = linkButton(labels.why, onWhy, 'gate-why');
   // The oldest date that bears on the plan (synthesis §5).
   const asOf = h('span', { class: 'asof gate-asof' });
+  // Shown instead of a rating while the plan is empty.
+  const prompt = h('span', { class: 'gate-empty', hidden: true });
   const el = h(
     'div',
     { class: 'gate-strip law-only' },
     h('span', { class: 'pol-label', id: headingId }, labels.heading, labels.beta && h('span', { class: 'beta' }, labels.beta)),
     gates,
     overall,
+    prompt,
     why,
     asOf,
     trailing,
@@ -38,7 +41,15 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
   return {
     el,
     why,
+    /** An empty plan has nothing to rate: say so instead of showing a rating. */
+    empty(text: string) {
+      setText(prompt, text);
+      prompt.hidden = false;
+      gates.hidden = overall.hidden = asOf.hidden = true;
+    },
     update(a: AssessmentDisplay) {
+      prompt.hidden = true;
+      gates.hidden = overall.hidden = asOf.hidden = false;
       gates.replaceChildren(...a.gates.map((g) => h('li', { class: 'gate' }, h('span', { class: 'gate-name' }, `${g.label}: `), ratingEl(g.rating))));
       overall.replaceChildren(
         h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'),
@@ -63,6 +74,10 @@ export function createCompactGates(heading: string, onOpen: () => void) {
   el.addEventListener('click', onOpen);
   return {
     el,
+    empty(text: string) {
+      overall.replaceChildren();
+      steps.textContent = text;
+    },
     update(a: AssessmentDisplay) {
       overall.replaceChildren(ratingEl(a.overall, true));
       steps.textContent = a.gates.map((g) => `${g.label} ${g.rating.short ?? g.rating.label}`).join(' · ');

@@ -58,6 +58,8 @@ export interface OptionDisplay {
   ineligible?: string;
   /** The option's own eligibility reasons on the vehicle (contested or ineligible), with links. */
   notes: ReasonDisplay[];
+  /** Informational notes on the option, e.g. that the President can also act by executive action. */
+  optionNotes: string[];
   /** "Positions on this option alone, as of …" */
   foot?: string;
 }

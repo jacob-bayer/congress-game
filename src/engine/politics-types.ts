@@ -259,6 +259,12 @@ export interface PoliticsCopy {
   debriefWhy: string;
   debriefOverlap: string;
   overlapCaption: string;
+  /** `{count}`: under the overlap plan, the options left out because no role has a coded stance on them. */
+  overlapLeftOut: string;
+  /** The same line when exactly one option is left out. */
+  overlapLeftOutOne: string;
+  /** The politics view with nothing selected. */
+  emptyPlan: string;
   debriefTake: string;
   /** `{party}`, `{areas}` */
   concessionOne: string;
@@ -295,6 +301,13 @@ export interface PoliticsCopy {
   coverageDifference: string;
 }
 
+export interface OptionNoteContent {
+  /** Stable id (lowercase, digits, hyphens). */
+  id: string;
+  factIds: string[];
+  text: string;
+}
+
 export interface PoliticsContent {
   id: string;
   parties: Record<string, PartyLabels>;
@@ -303,6 +316,8 @@ export interface PoliticsContent {
   actorLabels: Record<Role, string>;
   /** Short labels for the stance line, e.g. "House {short}". */
   actorShortLabels: Record<Role, string>;
+  /** In-sentence labels ("the President"), used by `{actor.inline}`; a role left out falls back to `actorLabels`. */
+  actorInlineLabels?: Partial<Record<Role, string>>;
   /** Table order (also the "Best available" tie-break order). */
   vehicles: VehicleContent[];
   bestAvailable: string;
@@ -329,6 +344,8 @@ export interface PoliticsContent {
     /** Set to accept a larger difference; published in the method note. */
     documentedReason?: string;
   };
+  /** Notes shown on options in the politics view, keyed by fact id (e.g. the executive-action note). They never change a rating. */
+  optionNotes?: OptionNoteContent[];
   /** Case-insensitive; matched as words or phrases in every content string, rationale and note. */
   bannedWords: string[];
 }
@@ -352,6 +369,8 @@ export interface Actor {
   label: string;
   /** "D", "President" */
   shortLabel: string;
+  /** The label mid-sentence: "the President", "House Democrats". */
+  inlineLabel: string;
   /** "House", "Senate", or null for the President. */
   group: string | null;
 }
@@ -438,6 +457,8 @@ export interface Politics {
   checkedOn: string | null;
   /** The date staleness is judged against (compile option), or null to skip staleness. */
   today: string | null;
+  /** Option id → notes for the politics view (content.optionNotes), in content order. Absent when an option has none. */
+  optionNotes: Map<string, Array<{ id: string; text: string }>>;
   /** Internal lookup: role → option id → candidate cells, most specific first. */
   cellIndex: Map<Role, Map<string, CompiledPosition[]>>;
 }
@@ -552,6 +573,8 @@ export interface Assessment {
 
 export interface OverlapPlan {
   vehicle: Vehicle;
+  /** Shipped options no role has a coded stance on, page order. They are left out of the search: an unknown is not a path. */
+  leftOut: string[];
   /** Option ids in page order. */
   ids: string[];
   near: number;

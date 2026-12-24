@@ -288,6 +288,7 @@ export const PARAM_FORMS: Partial<Record<ParamKind, readonly string[]>> = {
   party: ['plural', 'adjective', 'short'],
   vehicle: ['name', 'short'],
   rating: ['label', 'short'],
+  actor: ['label', 'inline'],
 };
 
 /** Placeholders each copy string may use (plain strings; filled by the describe* helpers). */
@@ -306,6 +307,9 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   debriefWhy: [],
   debriefOverlap: [],
   overlapCaption: [],
+  overlapLeftOut: ['count'],
+  overlapLeftOutOne: [],
+  emptyPlan: [],
   debriefTake: [],
   concessionOne: ['party', 'areas'],
   concessionBoth: ['areas'],
@@ -374,6 +378,15 @@ export function validatePoliticsContent(raw: unknown): string[] {
     }
   }
   checkLabels('content.chambers', raw.chambers, ['house', 'senate'], problems);
+  if (raw.actorInlineLabels !== undefined) {
+    if (!isObject(raw.actorInlineLabels)) problems.add('content.actorInlineLabels must map roles to labels');
+    else
+      for (const [role, label] of Object.entries(raw.actorInlineLabels)) {
+        if (!(ROLES as readonly string[]).includes(role)) problems.add(`content.actorInlineLabels: "${role}" is not a role`);
+        else if (!isNonEmptyString(label)) problems.add(`content.actorInlineLabels["${role}"] must be a non-empty string`);
+        else checkTemplate(`content.actorInlineLabels["${role}"]`, label, { party: 'party', chamber: 'chamber' }, problems);
+      }
+  }
   for (const key of ['actorLabels', 'actorShortLabels'] as const) {
     checkLabels(`content.${key}`, raw[key], ROLES, problems);
     if (isObject(raw[key])) for (const role of ROLES) checkTemplate(`content.${key}["${role}"]`, raw[key][role], { party: 'party', chamber: 'chamber' }, problems);
@@ -447,6 +460,22 @@ export function validatePoliticsContent(raw: unknown): string[] {
       if (!Array.isArray(w.areas) || w.areas.length === 0) problems.add(`${where}.areas must be a non-empty array of area ids`);
       else for (const a of w.areas) if (typeof a !== 'string' || !(a in areas)) problems.add(`${where}.areas: "${String(a)}" is not in content.areas`);
     });
+  }
+
+  if (raw.optionNotes !== undefined) {
+    if (!Array.isArray(raw.optionNotes)) problems.add('content.optionNotes must be an array of { id, factIds, text }');
+    else {
+      const seen = new Set<string>();
+      raw.optionNotes.forEach((n, i) => {
+        const where = `content.optionNotes[${i}]`;
+        if (!isObject(n)) return problems.add(`${where} must be { id, factIds, text }`);
+        if (!isNonEmptyString(n.id) || !/^[a-z0-9-]+$/.test(n.id)) problems.add(`${where}.id must be lowercase letters, digits and hyphens`);
+        else if (seen.has(n.id)) problems.add(`${where}: duplicate id "${n.id}"`);
+        else seen.add(n.id);
+        if (!Array.isArray(n.factIds) || n.factIds.length === 0 || !n.factIds.every(isNonEmptyString)) problems.add(`${where}.factIds must be a non-empty array of fact ids`);
+        if (!isNonEmptyString(n.text)) problems.add(`${where}.text must be a non-empty string`);
+      });
+    }
   }
 
   if (!isObject(raw.copy)) problems.add('content.copy must be an object');

@@ -422,15 +422,35 @@ const beats = (a: { near: number; long: number }, b: { near: number; long: numbe
 /** §4.5: the most ambitious plan every needed signer is at least open to, via paretoPlans(). Ties: more near-term savings, then table order. */
 export function overlapPlan(p: Politics, index: DatasetIndex, vehicle?: Vehicle | 'best'): OverlapPlan {
   const floor = p.content.rules.overlapFloor;
+  const leftOut = uncodedOptions(p, index);
+  const skip = new Set(leftOut);
   let best: OverlapPlan | null = null;
   for (const v of vehiclesFor(p, vehicle)) {
-    const frontier = paretoPlans(index, (o) => atLeast(assessOn(p, index, [o], v).overall, floor));
+    const frontier = paretoPlans(index, (o) => !skip.has(o.id) && atLeast(assessOn(p, index, [o], v).overall, floor));
     const top = frontier.reduce((b, f) => (beats(f, b) ? f : b));
     if (best && !beats(top, best)) continue;
     const ids = [...top.ids].sort((a, b) => index.order.get(a)! - index.order.get(b)!);
-    best = { vehicle: v, ids, near: top.near, long: top.long, assessment: assessPlan(p, index, new Set(ids), v) };
+    best = { vehicle: v, leftOut, ids, near: top.near, long: top.long, assessment: assessPlan(p, index, new Set(ids), v) };
   }
   return best!;
+}
+
+/** Shipped options with no coded stance (area record or option override) from any role, page order. */
+export function uncodedOptions(p: Politics, index: DatasetIndex): string[] {
+  return index.options.map((o) => o.id).filter((id) => !ROLES.some((role) => (p.cellIndex.get(role)?.get(id)?.length ?? 0) > 0));
+}
+
+/** The line under the overlap plan naming how many options were left out, or null when none were. */
+export function describeLeftOut(p: Politics, plan: OverlapPlan): string | null {
+  const n = plan.leftOut.length;
+  if (n === 0) return null;
+  const { copy } = p.content;
+  return n === 1 ? copy.overlapLeftOutOne : fill(copy.overlapLeftOut, (name) => (name === 'count' ? n.toLocaleString('en-US') : undefined));
+}
+
+/** Notes content attaches to an option for the politics view (e.g. executive action). Empty when it has none. */
+export function optionNotes(p: Politics, optionId: string): Array<{ id: string; text: string }> {
+  return p.optionNotes.get(optionId) ?? [];
 }
 
 /** The two parties in fixed order: the House majority's caucus first (a fact, not a preference). */
@@ -502,7 +522,7 @@ function renderParam(p: Politics, index: DatasetIndex, param: ReasonParam, form?
     case 'areas':
       return areaLabels(p, index, param.ids);
     case 'actor':
-      return p.actorsByRole.get(param.role)!.label;
+      return form === 'inline' ? p.actorsByRole.get(param.role)!.inlineLabel : p.actorsByRole.get(param.role)!.label;
     case 'party': {
       const labels = p.content.parties[param.party];
       return labels ? labels[(form ?? 'plural') as 'plural' | 'adjective' | 'short'] : param.party;

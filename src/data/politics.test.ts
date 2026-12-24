@@ -3,8 +3,9 @@
  * Each file is checked as soon as it exists; the cross-file checks wait until both facts files do.
  */
 import { describe, expect, it } from 'vitest';
-import { bannedWordsIn, compilePolitics, contentStrings, coverageAudit, indexDataset, validatePoliticsContent, validatePositions, validateProcedure, type PositionsFile } from '../engine';
+import { bannedWordsIn, compilePolitics, contentStrings, coverageAudit, indexDataset, VEHICLES, validatePoliticsContent, validatePositions, validateProcedure, type PositionsFile } from '../engine';
 import { content, politicsFacts, positionsRaw, procedureRaw } from './politics';
+import { politicsReport } from './politics-report';
 import { shippedDataset } from './shipped';
 
 const index = indexDataset(shippedDataset());
@@ -37,6 +38,13 @@ describe.skipIf(politicsFacts() === null)('the compiled layer', () => {
     const politics = p();
     expect(index.options.filter((o) => !politics.areaOf.has(o.id)).map((o) => o.id)).toEqual([]);
   });
+  it('every shipped option has an eligibility tag for every vehicle', () => {
+    const politics = p();
+    const missing = index.options.flatMap((o) => VEHICLES.filter((v) => !politics.eligibility.get(o.id)?.[v]?.status).map((v) => `${o.id}/${v}`));
+    expect(missing).toEqual([]);
+  });
+  it('drafts compile too (the ?politics=drafts view and check:politics)', () => expect(() => compilePolitics(politicsFacts()!, content, index, { includeDrafts: true })).not.toThrow());
+  it('the check:politics report runs and finds no validation errors', () => expect(politicsReport('2026-12-24').errors).toEqual([]));
   it('every shipped position has two reviewers (drafts are left out)', () => {
     for (const pos of p().positions.values()) expect(new Set(pos.reviewers).size).toBeGreaterThanOrEqual(2);
   });

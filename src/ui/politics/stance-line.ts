@@ -104,8 +104,9 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
   // "Why" alone is ambiguous in a list of 64 rows; screen readers hear which option it is about.
   why.insertBefore(h('span', { class: 'visually-hidden' }, `: ${optionTitle}`), why.lastChild);
   const vehicle = h('p', { class: 'stance-vehicle', hidden: true });
+  const info = h('p', { class: 'stance-note', hidden: true });
   const panel = h('div', { class: 'why-panel', id: `${base}-why` });
-  const el = h('div', { class: 'stance law-only', 'data-id': optionId }, line, vehicle, panel);
+  const el = h('div', { class: 'stance law-only', 'data-id': optionId }, line, vehicle, info, panel);
 
   let current: OptionDisplay | null = null;
   let glyphs: HTMLElement | null = null;
@@ -136,6 +137,8 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
       if (!why.isConnected) line.append(why);
       vehicle.hidden = !display.ineligible;
       setText(vehicle, display.ineligible ?? '');
+      info.hidden = display.optionNotes.length === 0;
+      setText(info, display.optionNotes.join(' '));
       if (toggle.open) renderPanel();
     },
   };

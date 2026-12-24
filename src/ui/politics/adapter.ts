@@ -3,6 +3,7 @@ import {
   cellsFor,
   describeReason,
   eligibilityFor,
+  optionNotes,
   type Actor,
   type Assessment,
   type Cell,
@@ -101,6 +102,7 @@ export function optionDisplay(p: Politics, index: DatasetIndex, optionId: string
     ownTemplate: p.content.copy.onItsOwn,
     own: ratingDisplay(p, own.overall),
     notes: own.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template)).map((r) => reasonDisplay(p, index, vehicle.name, r)),
+    optionNotes: optionNotes(p, optionId).map((n) => n.text),
     foot: p.content.copy.optionAloneFooter,
   };
   if (choice !== 'best' && eligibilityFor(p, optionId, choice).status === 'ineligible') {
@@ -115,5 +117,5 @@ export function ownAssessment(p: Politics, index: DatasetIndex, optionId: string
 
 /** A cheap fingerprint, so a row's DOM is rebuilt only when what it shows changed. */
 export function optionKey(d: OptionDisplay): string {
-  return JSON.stringify([d.cells.map((c) => [c.stance, c.inferred, c.quote ?? c.reason, c.date, c.stale]), d.own.key, d.ineligible, d.notes.map((n) => n.text)]);
+  return JSON.stringify([d.cells.map((c) => [c.stance, c.inferred, c.quote ?? c.reason, c.date, c.stale]), d.own.key, d.ineligible, d.notes.map((n) => n.text), d.optionNotes]);
 }
