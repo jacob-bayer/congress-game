@@ -34,7 +34,7 @@ An interactive web game, an update of the NYT's 2010 "You Fix the Budget" puzzle
   - Political content describes what each side needs, not who blocks.
   - Never editorialize.
 - **Framing must stay accurate:** funding runs out March 19, 2027. Shutdowns are averted by appropriations or a continuing resolution (CR), not reconciliation. Dated claims live in `data/facts/context.json` with `asOf`.
-- **NYT material:** the 2010 data and the reference spec contain NYT text. They are a dev-only fixture, kept out of production builds by a build guard. The repo is private; scrub them before it ever goes public.
+- **NYT material:** the repo is public, so it holds no NYT text. `src/data/budget-2010.json` is a numbers-only, dev-only fixture (neutral labels), kept out of production builds by a build guard. The full 2010 reference spec (`docs/01`) is kept locally in `.scratches/nyt-reference/`, untracked. Never commit NYT wording.
 - **Live preview:** the user often watches from an iPad over Tailscale, via a dev server bound to `100.89.234.33:5173`. If that server is running, don't stop or restart it, and keep the page working while you edit; test on another port. Give the user IP URLs, not the MagicDNS name (Vite's allowed-hosts check).
 - Scratch scripts and screenshots go in `.work/` (gitignored).
 - Commit only when asked. Run `pnpm test`, `pnpm typecheck`, `pnpm build` and `pnpm smoke` first.
