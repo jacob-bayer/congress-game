@@ -5,7 +5,23 @@ import rawProcedure from './politics-procedure.fixture.json';
 import rawSources from './politics-sources.fixture.json';
 import { indexPlaceholder as ix, pick } from './fixtures';
 import { compilePolitics, PoliticsError } from './politics-compile';
-import { assessPlan, describeLeftOut, describeReason, optionNotes, overlapPlan, uncodedOptions, whatItWouldTake, windowsFor } from './politics';
+import {
+  assessPlan,
+  chamberSeats,
+  describeBalance,
+  describeLedgerRow,
+  describeLeftOut,
+  describeReason,
+  describeSeatThreshold,
+  optionNotes,
+  overlapPlan,
+  partyBalance,
+  tradeLedger,
+  uncodedOptions,
+  wantedBy,
+  whatItWouldTake,
+  windowsFor,
+} from './politics';
 import { bannedWordsIn, contentStrings, validatePoliticsContent, validatePositions, validateProcedure } from './politics-validate';
 import type { PoliticsContent, PoliticsFacts } from './politics-types';
 import { encodeShare, decodeShare, isPlanHash } from './hash';
@@ -59,6 +75,11 @@ describe('thresholds are computed from seats', () => {
 describe('rules', () => {
   const p = build();
   it('an empty plan has a path', () => expect(assessPlan(p, ix, pick([], ix)).overall).toBe('path'));
+  it('the positions dates span oldest to newest record bearing on the plan', () => {
+    const a = assessPlan(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill');
+    expect([a.asOf, a.asOfNewest]).toEqual(['2026-05-30', '2026-12-01']);
+    expect(assessPlan(p, ix, pick([], ix)).asOfNewest).toBeNull();
+  });
   it('a net tax increase fires the scoped rules-out; the override caps at Long shot', () => {
     const a = assessPlan(p, ix, pick(['p9'], ix), 'sixty-vote-bill');
     const pres = a.gates[2]!;
@@ -127,6 +148,67 @@ describe('rules', () => {
   });
 });
 
+describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
+  const p = build();
+  const row = (rows: ReturnType<typeof tradeLedger>, role: string) => rows.find((r) => r.role === role)!;
+  it('lists every role in party order, marking the ones the vehicle needs', () => {
+    const rows = tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
+    expect(rows.map((r) => r.role)).toEqual(['house-majority', 'senate-majority', 'president', 'house-minority', 'senate-minority']);
+    expect(rows.filter((r) => r.needed).map((r) => r.role)).toEqual(['house-majority', 'senate-majority', 'president', 'senate-minority']);
+  });
+  it('applies the trade rule: one wanted item offsets one opposed area', () => {
+    const short = row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority');
+    expect(short).toMatchObject({ standing: 'opposed', opposedAreas: ['a-spending'], wanted: [], shortfall: 1, ruledOut: [] });
+    expect(short.suggestions).toEqual(['p16']);
+    const even = row(tradeLedger(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill'), 'house-majority');
+    expect(even).toMatchObject({ standing: 'offset', wanted: ['p16'], shortfall: 0, suggestions: [] });
+    // The ledger agrees with assessPlan's standings.
+    const a = assessPlan(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
+    expect(a.gates[0]!.steps[0]!.standing.standing).toBe(short.standing);
+  });
+  it('a rules-out is not offsettable: no suggestions', () => {
+    const pres = row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president');
+    expect(pres).toMatchObject({ standing: 'ruled-out', ruledOut: ['p9'], suggestions: [] });
+  });
+  it('suggestions skip options the vehicle cannot carry', () => {
+    // p16 is ineligible on the funding bill.
+    expect(row(tradeLedger(p, ix, pick(['p1'], ix), 'funding-bill'), 'house-majority').suggestions).toEqual([]);
+  });
+  it('party balance: counts over needed roles, President with his party', () => {
+    const b = partyBalance(p, tradeLedger(p, ix, pick(['p1', 'p9'], ix), 'sixty-vote-bill'));
+    expect(b).toEqual([
+      { party: 'D', roles: ['house-majority', 'senate-majority'], opposed: 1, wanted: 0, shortfall: 1, ruledOut: 0 },
+      { party: 'R', roles: ['president', 'senate-minority'], opposed: 0, wanted: 1, shortfall: 0, ruledOut: 1 },
+    ]);
+    expect(b.map((x) => describeBalance(p, x))).toEqual([expect.stringMatching(/1 more ask needed$/), expect.stringMatching(/no more asks needed$/)]);
+  });
+  it('describes ledger rows from content', () => {
+    const d = describeLedgerRow(p, ix, row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority'));
+    expect(d.shortfall).toBe('1 more ask needed');
+    expect(d.wanted).toBeNull();
+    expect(d.opposed).toBe('Opposes: fixture spending');
+    const r = describeLedgerRow(p, ix, row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president'));
+    expect(r.rulesOut).toMatch(/^the President has ruled out /);
+  });
+  it('seat charts: seats from procedure, the vehicle threshold, each caucus shaded by its standing', () => {
+    const [house, senate] = chamberSeats(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
+    expect(house).toMatchObject({ chamber: 'house', size: 435, vacancies: 1, threshold: 218, rule: 'majority' });
+    expect(house!.parties.map((s) => [s.party, s.seats, s.role, s.standing])).toEqual([
+      ['D', 259, 'house-majority', 'opposed'],
+      ['R', 175, 'house-minority', 'divided'],
+    ]);
+    expect(senate!.threshold).toBe(60);
+    expect(senate!.parties.find((s) => s.party === 'I')).toMatchObject({ caucus: 'D', role: 'senate-majority' });
+    expect(describeSeatThreshold(p, senate!)).toBe('60 needed');
+    expect(chamberSeats(p, ix, pick([], ix), 'reconciliation')[1]!.threshold).toBe(51);
+  });
+  it('wantedBy: roles that want or are open to an option', () => {
+    expect(wantedBy(p, 'p16')).toEqual([{ role: 'house-majority', stance: 'wants' }]);
+    expect(wantedBy(p, 'p1')).toEqual([{ role: 'president', stance: 'wants' }]);
+    expect(wantedBy(p, 'p2')).toEqual([]);
+  });
+});
+
 describe('symmetry (§4.6): swap the parties and every rating and reason mirrors', () => {
   const swap = (s: string) => (s === 'D' ? 'R' : s === 'R' ? 'D' : s);
   const mirrored = () => {
@@ -163,6 +245,17 @@ describe('symmetry (§4.6): swap the parties and every rating and reason mirrors
       const textA = a.reasons.map((r) => describeReason(p, ix, r).text);
       const textB = b.reasons.map((r) => describeReason(m, ix, r).text.replace(/Democrats|Republicans|Democratic|Republican/g, (w) => WORDS[w]!));
       expect(textB).toEqual(textA);
+    }
+  });
+  it.each(plans)('trade ledger and party balance mirror, plan %j', (...ids) => {
+    for (const v of ['funding-bill', 'reconciliation', 'sixty-vote-bill'] as const) {
+      const sel = pick(ids, ix);
+      const a = tradeLedger(p, ix, sel, v);
+      const b = tradeLedger(m, ix, sel, v);
+      expect(swapDeep(b)).toEqual(a);
+      expect(swapDeep(partyBalance(m, b))).toEqual(partyBalance(p, a));
+      const seats = (x: ReturnType<typeof chamberSeats>) => x.map((c) => c.parties.map((s) => [s.role, s.standing, s.seats]));
+      expect(seats(chamberSeats(m, ix, sel, v))).toEqual(seats(chamberSeats(p, ix, sel, v)));
     }
   });
   it('concession rows mirror', () => {

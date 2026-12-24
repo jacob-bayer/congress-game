@@ -65,78 +65,30 @@
   ],
   "bestAvailable": "Best available",
   "areas": {
-    "nondefense-discretionary": {
-      "label": "Domestic agency budgets"
-    },
-    "foreign-aid": {
-      "label": "Foreign aid and diplomacy"
-    },
-    "farm-subsidies": {
-      "label": "Farm subsidies"
-    },
-    "veterans-disability": {
-      "label": "Veterans' disability payments"
-    },
-    "defense-budget": {
-      "label": "Defense budget"
-    },
-    "weapons-programs": {
-      "label": "Weapons programs"
-    },
-    "medicaid": {
-      "label": "Medicaid financing"
-    },
-    "medicare-payments": {
-      "label": "Medicare payments to providers and plans"
-    },
-    "medicare-beneficiaries": {
-      "label": "Medicare premiums and cost-sharing"
-    },
-    "health-tax-exclusion": {
-      "label": "Tax break for employer health plans"
-    },
-    "payroll-tax-cap": {
-      "label": "Social Security payroll tax cap"
-    },
-    "social-security-benefits": {
-      "label": "Social Security benefits"
-    },
-    "income-tax-rates": {
-      "label": "Income tax rates and surtaxes"
-    },
-    "investment-income": {
-      "label": "Carried interest and inherited gains"
-    },
-    "itemized-deductions": {
-      "label": "Itemized deductions"
-    },
-    "business-taxes": {
-      "label": "Corporate and business taxes"
-    },
-    "energy-taxes": {
-      "label": "Fuel and carbon taxes"
-    },
-    "new-taxes": {
-      "label": "New broad taxes (VAT, payroll)"
-    },
-    "tariffs": {
-      "label": "Tariffs in law"
-    },
-    "health-coverage": {
-      "label": "Health coverage restorations"
-    },
-    "food-assistance": {
-      "label": "Food assistance (SNAP)"
-    },
-    "tax-extension": {
-      "label": "Extending the 2025 law's temporary tax cuts"
-    },
-    "defense-increase": {
-      "label": "Defense at the requested level"
-    },
-    "tariff-repeal": {
-      "label": "Repealing the replacement tariffs"
-    }
+    "nondefense-discretionary": { "label": "Domestic agency budgets", "inline": "domestic agency budgets" },
+    "foreign-aid": { "label": "Foreign aid and diplomacy", "inline": "foreign aid and diplomacy" },
+    "farm-subsidies": { "label": "Farm subsidies", "inline": "farm subsidies" },
+    "veterans-disability": { "label": "Veterans' disability payments", "inline": "veterans' disability payments" },
+    "defense-budget": { "label": "Defense budget", "inline": "the defense budget" },
+    "weapons-programs": { "label": "Weapons programs", "inline": "weapons programs" },
+    "medicaid": { "label": "Medicaid financing", "inline": "Medicaid financing" },
+    "medicare-payments": { "label": "Medicare payments to providers and plans", "inline": "Medicare payments to providers and plans" },
+    "medicare-beneficiaries": { "label": "Medicare premiums and cost-sharing", "inline": "Medicare premiums and cost-sharing" },
+    "health-tax-exclusion": { "label": "Tax break for employer health plans", "inline": "the tax break for employer health plans" },
+    "payroll-tax-cap": { "label": "Social Security payroll tax cap", "inline": "the Social Security payroll tax cap" },
+    "social-security-benefits": { "label": "Social Security benefits", "inline": "Social Security benefits" },
+    "income-tax-rates": { "label": "Income tax rates and surtaxes", "inline": "income tax rates and surtaxes" },
+    "investment-income": { "label": "Carried interest and inherited gains", "inline": "carried interest and inherited gains" },
+    "itemized-deductions": { "label": "Itemized deductions", "inline": "itemized deductions" },
+    "business-taxes": { "label": "Corporate and business taxes", "inline": "corporate and business taxes" },
+    "energy-taxes": { "label": "Fuel and carbon taxes", "inline": "fuel and carbon taxes" },
+    "new-taxes": { "label": "New broad taxes (VAT, payroll)", "inline": "new broad taxes (VAT, payroll)" },
+    "tariffs": { "label": "Tariffs in law", "inline": "tariffs in law" },
+    "health-coverage": { "label": "Health coverage restorations", "inline": "health coverage restorations" },
+    "food-assistance": { "label": "Food assistance (SNAP)", "inline": "food assistance (SNAP)" },
+    "tax-extension": { "label": "Extending the 2025 law's temporary tax cuts", "inline": "extending the 2025 law's temporary tax cuts" },
+    "defense-increase": { "label": "Defense at the requested level", "inline": "defense at the requested level" },
+    "tariff-repeal": { "label": "Repealing the replacement tariffs", "inline": "repealing the replacement tariffs" }
   },
   "stances": {
     "wants": {
@@ -367,6 +319,26 @@
     "overlapLeftOut": "{count} options with no public positions on record are left out.",
     "overlapLeftOutOne": "1 option with no public positions on record is left out.",
     "emptyPlan": "Pick some options to see if your plan could pass",
+    "positionsRange": "Positions from {from} to {to}",
+    "balanceKey": "= one more ask that side needs",
+    "balanceKeyRuledOut": "= a ruled-out item, which a trade can't offset",
+    "ledgerTitle": "What each side needs",
+    "ledgerOpposed": "Opposes: {areas}",
+    "ledgerWanted": "Gets {options} they want",
+    "ledgerShortfall": "{count} more asks needed",
+    "ledgerShortfallOne": "1 more ask needed",
+    "ledgerSettled": "No more asks needed",
+    "ledgerRulesOut": "{actor} has ruled out {options}, which a trade can't offset",
+    "ledgerSuggest": "Add:",
+    "balanceTitle": "Asks still needed, by party",
+    "balanceLabel": "{party}: {count} more asks needed",
+    "balanceLabelOne": "{party}: 1 more ask needed",
+    "balanceSettled": "{party}: no more asks needed",
+    "wantedBy": "Wanted by",
+    "wantedFilter": "Show options wanted by",
+    "filterAll": "Everyone",
+    "seatCaption": "Each dot is a seat, shaded by its party's stance on your plan. It isn't a prediction of how each member votes.",
+    "seatThreshold": "{count} needed",
     "debriefTake": "What it would take",
     "concessionOne": "If {party} accepted {areas}",
     "concessionBoth": "If both parties accepted {areas}",

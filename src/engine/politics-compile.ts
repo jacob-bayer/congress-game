@@ -222,7 +222,7 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
     const factIds = positionsFile.areas[id]!;
     const optionIds = pageOrder(factIds.flatMap((f) => optionsOfFact.get(f) ?? []));
     for (const o of optionIds) areaOf.set(o, id);
-    return { id, label: content.areas[id]!.label, factIds, optionIds };
+    return { id, label: content.areas[id]!.label, inlineLabel: content.areas[id]!.inline ?? content.areas[id]!.label, factIds, optionIds };
   });
   const areasById = new Map(areas.map((a) => [a.id, a]));
 

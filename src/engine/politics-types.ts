@@ -265,6 +265,38 @@ export interface PoliticsCopy {
   overlapLeftOutOne: string;
   /** The politics view with nothing selected. */
   emptyPlan: string;
+  /** `{from}`, `{to}`: the range of statement dates bearing on the plan. */
+  positionsRange: string;
+  /** The balance bar's key; the UI draws the box before it. */
+  balanceKey: string;
+  /** The key for the ruled-out box. */
+  balanceKeyRuledOut: string;
+  // Trade help: the ledger, the balance bar, tags and the seat charts.
+  ledgerTitle: string;
+  /** `{areas}` */
+  ledgerOpposed: string;
+  /** `{options}` */
+  ledgerWanted: string;
+  /** `{count}` */
+  ledgerShortfall: string;
+  ledgerShortfallOne: string;
+  ledgerSettled: string;
+  /** `{actor}` (in-sentence label), `{options}` */
+  ledgerRulesOut: string;
+  ledgerSuggest: string;
+  balanceTitle: string;
+  /** `{party}`, `{count}` */
+  balanceLabel: string;
+  /** `{party}` */
+  balanceLabelOne: string;
+  /** `{party}` */
+  balanceSettled: string;
+  wantedBy: string;
+  wantedFilter: string;
+  filterAll: string;
+  seatCaption: string;
+  /** `{count}` */
+  seatThreshold: string;
   debriefTake: string;
   /** `{party}`, `{areas}` */
   concessionOne: string;
@@ -324,7 +356,7 @@ export interface PoliticsContent {
   vehicles: VehicleContent[];
   bestAvailable: string;
   /** Must match the areas in positions.json exactly. */
-  areas: Record<string, { label: string }>;
+  areas: Record<string, { label: string; /** In-sentence form ("tariffs in law"); defaults to `label`. */ inline?: string }>;
   stances: Record<Stance, { label: string; glyph: string }>;
   evidence: Record<Evidence, string>;
   fits: Record<Fit, string>;
@@ -419,6 +451,8 @@ export interface VehicleInfo extends VehicleContent {
 export interface AreaInfo {
   id: string;
   label: string;
+  /** The label mid-sentence ("tariffs in law"). */
+  inlineLabel: string;
   factIds: string[];
   /** Shipped option ids in page order. */
   optionIds: string[];
@@ -565,6 +599,8 @@ export interface Assessment {
   reasons: Reason[];
   /** Areas with a selected option that a `rules-out` cell blocks (input for windowsFor). */
   ruledOutAreas: string[];
+  /** The newest `asOf` among the positions that bear on the plan, or null. With `asOf`, the strip can show a range. */
+  asOfNewest: string | null;
   /** The oldest `asOf` among the positions that bear on the plan, or null. */
   asOf: string | null;
   /** Some position that bears on the plan is stale (never changes a rating; the UI says so). */
@@ -636,4 +672,58 @@ export interface StaleCell {
 export interface Described {
   text: string;
   sources: ResolvedSource[];
+}
+
+// ---- Trade help (Dec 24, user request) ---------------------------------------------------------------
+
+/** One needed role's side of the trade rule on a plan (§4.2): counts only, no weights. */
+export interface LedgerRow {
+  role: Role;
+  party: string;
+  /** The vehicle's gates count this role (the President, each majority, a minority when its votes are needed). */
+  needed: boolean;
+  standing: Standing;
+  /** Area ids holding an `opposes` cell for this role, table order. */
+  opposedAreas: string[];
+  /** Selected option ids this role wants (each offsets one opposed area). */
+  wanted: string[];
+  /** max(0, opposedAreas − wanted): wanted items still missing. A rules-out can't be offset, whatever this says. */
+  shortfall: number;
+  /** Selected option ids whose fired rules-out cell decides this role's standing. */
+  ruledOut: string[];
+  /** Up to 3 option ids that would cut the shortfall (empty when it's 0, something is ruled out, or the role isn't needed). */
+  suggestions: string[];
+}
+
+export interface PartyBalance {
+  party: string;
+  roles: Role[];
+  /** Sum of opposed areas over the party's needed roles. */
+  opposed: number;
+  /** Sum of wanted items in the plan over those roles. */
+  wanted: number;
+  shortfall: number;
+  /** Roles with a fired rules-out. */
+  ruledOut: number;
+}
+
+export interface SeatBlock {
+  /** The seat holders' party (e.g. "I"). */
+  party: string;
+  /** The caucus the seats count with. */
+  caucus: string;
+  seats: number;
+  role: Role;
+  /** That role's standing on the plan. Shading by party standing, not a vote prediction. */
+  standing: Standing;
+}
+
+export interface ChamberSeats {
+  chamber: Chamber;
+  size: number;
+  vacancies: number;
+  /** Votes needed on the vehicle (same arithmetic as the gates). */
+  threshold: number;
+  rule: VoteRule;
+  parties: SeatBlock[];
 }

@@ -197,6 +197,36 @@ try {
     same(restored.overflow, 0, 'no horizontal scroll at phone width in "Could it pass?"');
     await fresh.close();
 
+    // Trades: "What each side needs", a suggestion chip, "wanted by" tags and filter, the seat chart.
+    const tp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    tp.on('pageerror', (e) => errors.push(e.message));
+    await tp.goto(`${base}${polQuery}#s=${polQuery ? 'p1' : 'd1'}&v=law`);
+    await tp.waitForSelector('.stance');
+    const ledgerBefore = await tp.$$eval('.trades .ledger-row', (rs) => rs.map((r) => r.textContent));
+    check(ledgerBefore.length > 0 && (await tp.isVisible('.trades')), `"What each side needs" lists ${ledgerBefore.length} actors`);
+    const chip = tp.locator('.trades .chip').first();
+    if (await chip.count()) {
+      const id = await chip.getAttribute('data-option');
+      await chip.click();
+      await tp.waitForTimeout(100);
+      const after = await tp.evaluate(() => ({ hash: location.hash, rows: [...document.querySelectorAll('.trades .ledger-row')].map((r) => r.textContent) }));
+      check(after.hash.includes(id) && (await tp.isChecked(`#opt-${id}`)), `a suggestion chip adds ${id} to the plan: ${after.hash}`);
+      check(JSON.stringify(after.rows) !== JSON.stringify(ledgerBefore), 'adding it changes the ledger');
+    } else check(false, 'the ledger offers a suggestion chip for this plan');
+    const tagged = await tp.$$eval('.wanted-tags', (ts) => ts.length);
+    check(tagged > 0, `"Wanted by" tags show on ${tagged} rows`);
+    const role = await tp.$eval('#wanted-filter option:nth-child(2)', (o) => o.value);
+    await tp.selectOption('#wanted-filter', role);
+    const shownRows = await tp.$$eval('.option', (os) => os.filter((o) => o.offsetParent !== null).length);
+    const allRows = await tp.$$eval('.option', (os) => os.length);
+    check(shownRows < allRows, `the "wanted by" filter narrows the list (${shownRows} of ${allRows})`);
+    await tp.selectOption('#wanted-filter', '');
+    await tp.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
+    await tp.waitForTimeout(150);
+    const seatCounts = await tp.$$eval('#debrief .seat-chamber', (fs) => fs.map((f) => f.querySelectorAll('circle.seat').length));
+    same(seatCounts, [435, 100], 'the seat chart draws every House and Senate seat');
+    await tp.close();
+
     // A rating capped below every step (o2 on reconciliation, shipped data) names the cap under the strip.
     const capPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     capPage.on('pageerror', (e) => errors.push(e.message));

@@ -4,13 +4,16 @@
  * copy: reasons are structured, and the describe* helpers fill content templates.
  */
 import type { DatasetIndex } from './dataset';
-import { select, selectedOptions, taxFraction, type Selection } from './engine';
+import { select, selectedOptions, selectWithChanges, taxFraction, type Selection } from './engine';
 import type { FactSource } from './facts';
 import { paretoPlans } from './feasibility';
 import { buildCellIndex } from './politics-compile';
 import {
   RATINGS,
   ROLES,
+  type ChamberSeats,
+  type LedgerRow,
+  type PartyBalance,
   type Assessment,
   type Cell,
   type ChamberNeed,
@@ -395,6 +398,7 @@ function assessOn(p: Politics, index: DatasetIndex, plan: readonly Option[], veh
     reasons,
     ruledOutAreas: p.areas.map((a) => a.id).filter((a) => ruledOut.has(a)),
     asOf: dates[0] ?? null,
+    asOfNewest: dates[dates.length - 1] ?? null,
     stale: bearingPositions.some((pos) => isStale(p, pos)),
   };
 }
@@ -515,7 +519,7 @@ function list(items: string[]): string {
 }
 
 const titles = (index: DatasetIndex, ids: string[]) => list(ids.map((id) => `“${index.optionsById.get(id)?.title ?? id}”`));
-const areaLabels = (p: Politics, index: DatasetIndex, ids: string[]) => list(ids.map((id) => p.areasById.get(id)?.label ?? `“${index.optionsById.get(id)?.title ?? id}”`));
+const areaLabels = (p: Politics, index: DatasetIndex, ids: string[]) => list(ids.map((id) => p.areasById.get(id)?.inlineLabel ?? `“${index.optionsById.get(id)?.title ?? id}”`));
 
 function renderParam(p: Politics, index: DatasetIndex, param: ReasonParam, form?: string): string {
   switch (param.type) {
@@ -616,4 +620,154 @@ export function staleCells(p: Politics, today: string): StaleCell[] {
     .map((pos) => staleInfo(p, pos, today))
     .filter((c): c is StaleCell => c !== null)
     .sort((a, b) => b.ageDays - a.ageDays);
+}
+
+// ---- Trade help (Dec 24, user request) ---------------------------------------------------------------
+
+/** Each role's standing on a plan over the options the vehicle can carry, exactly as assessPlan computes it. */
+function standingsFor(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): Map<Role, RoleStanding> {
+  const riding = selectedOptions(index, selection).filter((o) => eligibilityFor(p, o.id, vehicle).status !== 'ineligible');
+  const fires = netTaxIncrease(index, riding);
+  return new Map(ROLES.map((role) => [role, standingOf(p, role, riding, fires).standing]));
+}
+
+/** Roles whose votes the vehicle needs: the President, each chamber's majority, and a minority when the majority alone is short. */
+function neededRoles(p: Politics, vehicle: Vehicle): Set<Role> {
+  const v = p.vehiclesById.get(vehicle)!;
+  const roles = new Set<Role>(['president', 'house-majority', 'senate-majority']);
+  if (v.house.need > 0) roles.add('house-minority');
+  if (v.senate.need > 0) roles.add('senate-minority');
+  return roles;
+}
+
+/** Party order (House majority's party first), then President, House, Senate within a party. */
+function ledgerOrder(p: Politics): Role[] {
+  const [a, b] = partyOrder(p);
+  const within: Role[] = ['president', 'house-majority', 'house-minority', 'senate-majority', 'senate-minority'];
+  return [a, b].flatMap((party) => within.filter((r) => partyOfRole(p, r) === party));
+}
+
+/** How a needed role's standing rates at a whole-share step; a worse rating is what "makes a role worse" means. */
+const standingRank = (p: Politics, s: RoleStanding) => rank(p.content.rules.gate.whole[s.standing]);
+
+/**
+ * The trade rule as a ledger, one row per role (`needed` marks the roles the vehicle's gates count): opposed areas, wanted items in the
+ * plan, the shortfall, any fired rules-out, and up to three suggestions. A suggestion is an option the
+ * role wants that isn't selected, can ride the vehicle and can be added without dropping a selected
+ * option; ones that leave every other role's standing no worse come first, then larger FY2036 savings.
+ */
+export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): LedgerRow[] {
+  const before = standingsFor(p, index, selection, vehicle);
+  const needed = neededRoles(p, vehicle);
+  const plan = selectedOptions(index, selection);
+  const fires = netTaxIncrease(index, plan.filter((o) => eligibilityFor(p, o.id, vehicle).status !== 'ineligible'));
+  const long = (id: string) => index.optionsById.get(id)!.savings[index.longYear] ?? 0;
+  return ledgerOrder(p).map((role) => {
+    const s = before.get(role)!;
+    const shortfall = Math.max(0, s.opposedAreas.length - s.wanted.length);
+    let suggestions: string[] = [];
+    if (needed.has(role) && shortfall > 0 && !s.ruledOut.length) {
+      suggestions = index.options
+        .filter((o) => !selection.has(o.id) && eligibilityFor(p, o.id, vehicle).status !== 'ineligible')
+        .filter((o) => resolve(p, role, o.id, fires)?.stance === 'wants')
+        .filter((o) => selectWithChanges(index, selection, o.id).deselected.length === 0)
+        .map((o) => {
+          const after = standingsFor(p, index, select(index, selection, o.id), vehicle);
+          const worsens = ROLES.some((r) => r !== role && needed.has(r) && standingRank(p, after.get(r)!) > standingRank(p, before.get(r)!));
+          const helps = after.get(role)!.standing !== 'ruled-out';
+          return { id: o.id, worsens, helps };
+        })
+        .filter((c) => c.helps)
+        .sort((a, b) => Number(a.worsens) - Number(b.worsens) || long(b.id) - long(a.id) || index.order.get(a.id)! - index.order.get(b.id)!)
+        .slice(0, 3)
+        .map((c) => c.id);
+    }
+    return {
+      role,
+      party: partyOfRole(p, role),
+      needed: needed.has(role),
+      standing: s.standing,
+      opposedAreas: p.areas.map((a) => a.id).filter((a) => s.opposedAreas.includes(a)),
+      wanted: [...s.wanted],
+      shortfall,
+      ruledOut: [...s.ruledOut],
+      suggestions,
+    };
+  });
+}
+
+/** One balance row per party over its needed roles (the President counts with his party), in party order. Counts only. */
+export function partyBalance(p: Politics, ledger: readonly LedgerRow[]): PartyBalance[] {
+  return partyOrder(p).map((party) => {
+    const rows = ledger.filter((r) => r.party === party && r.needed);
+    return {
+      party,
+      roles: rows.map((r) => r.role),
+      opposed: rows.reduce((n, r) => n + r.opposedAreas.length, 0),
+      wanted: rows.reduce((n, r) => n + r.wanted.length, 0),
+      shortfall: rows.reduce((n, r) => n + r.shortfall, 0),
+      ruledOut: rows.filter((r) => r.ruledOut.length > 0).length,
+    };
+  });
+}
+
+/** Seats by party per chamber (procedure.json, vacancies counted), the vehicle's threshold, and each caucus's standing on the plan. */
+export function chamberSeats(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): ChamberSeats[] {
+  const standings = standingsFor(p, index, selection, vehicle);
+  const v = p.vehiclesById.get(vehicle)!;
+  return (['house', 'senate'] as const).map((chamber) => {
+    const rec = p.procedure[chamber];
+    const need = v[chamber];
+    return {
+      chamber,
+      size: rec.size,
+      vacancies: rec.vacancies.length,
+      threshold: need.threshold,
+      rule: need.rule,
+      parties: rec.seats.map((seat) => {
+        const caucus = seat.caucusesWith ?? seat.party;
+        const role: Role = caucus === rec.majority ? `${chamber}-majority` : `${chamber}-minority`;
+        return { party: seat.party, caucus, seats: seat.seats, role, standing: standings.get(role)!.standing };
+      }),
+    };
+  });
+}
+
+/** Roles that want or are open to an option (its shown cell, no plan), actor order: for tags and filters. */
+export function wantedBy(p: Politics, optionId: string): Array<{ role: Role; stance: 'wants' | 'open' }> {
+  return ROLES.flatMap((role) => {
+    const stance = shown(p, role, optionId)?.stance;
+    return stance === 'wants' || stance === 'open' ? [{ role, stance }] : [];
+  });
+}
+
+const countText = (template: string, n: number) => fill(template, (name) => (name === 'count' ? n.toLocaleString('en-US') : undefined));
+
+/** A ledger row's lines, filled from content. */
+export function describeLedgerRow(
+  p: Politics,
+  index: DatasetIndex,
+  row: LedgerRow,
+): { opposed: string | null; wanted: string | null; shortfall: string; rulesOut: string | null } {
+  const { copy } = p.content;
+  const actor = p.actorsByRole.get(row.role)!;
+  return {
+    opposed: row.opposedAreas.length ? fill(copy.ledgerOpposed, (n) => (n === 'areas' ? areaLabels(p, index, row.opposedAreas) : undefined)) : null,
+    wanted: row.wanted.length ? fill(copy.ledgerWanted, (n) => (n === 'options' ? titles(index, row.wanted) : undefined)) : null,
+    shortfall: row.shortfall === 0 ? copy.ledgerSettled : row.shortfall === 1 ? copy.ledgerShortfallOne : countText(copy.ledgerShortfall, row.shortfall),
+    rulesOut: row.ruledOut.length ? fill(copy.ledgerRulesOut, (n) => (n === 'actor' ? actor.inlineLabel : n === 'options' ? titles(index, row.ruledOut) : undefined)) : null,
+  };
+}
+
+/** The balance bar's label for one party. */
+export function describeBalance(p: Politics, b: PartyBalance): string {
+  const { copy, parties } = p.content;
+  const name = parties[b.party]?.plural ?? b.party;
+  const t = b.shortfall === 0 ? copy.balanceSettled : b.shortfall === 1 ? copy.balanceLabelOne : copy.balanceLabel;
+  return fill(t, (n) => (n === 'party' ? name : n === 'count' ? b.shortfall.toLocaleString('en-US') : undefined));
+}
+
+/** "218 needed" under a chamber chart. */
+export function describeSeatThreshold(p: Politics, seats: ChamberSeats): string {
+  return countText(p.content.copy.seatThreshold, seats.threshold);
 }

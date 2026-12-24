@@ -157,32 +157,38 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
           const copy = politics.content.copy;
           announce(`${kind === 'overlap' ? `Loaded: ${copy.debriefOverlap}.` : 'Your plan is back.'} ${progress()} ${layer?.verdict ?? ''}`.trim());
         },
+        onAdd(id) {
+          if (!selection.has(id)) handleToggle(id);
+        },
       })
     : null;
 
-  const sections = createSections(index, {
-    onToggle(id) {
-      const wasDone = totals.done;
-      const change = toggleWithChanges(index, selection, id);
-      setSelection(change.selection);
+  /** A tick (or a suggestion chip in "What each side needs"): change the plan and say what changed. */
+  function handleToggle(id: string) {
+    const wasDone = totals.done;
+    const change = toggleWithChanges(index, selection, id);
+    setSelection(change.selection);
 
-      const parts: string[] = [];
-      if (change.selected.length) parts.push(`Selected ${change.selected.map((o) => o.title).join(', ')}.`);
-      const swapped = change.deselected.filter((d) => d.reason.type === 'group');
-      if (swapped.length) parts.push(`Replaced ${swapped.map((d) => d.option.title).join(', ')}.`);
-      if (change.deselected.some((d) => d.reason.type === 'toggled')) parts.push(`Removed ${change.deselected[0]!.option.title}.`);
-      // Overlap deselections can happen far from the click: say so here and show it on screen.
-      const overlaps = describeDeselections(change.deselected);
-      if (overlaps.length) {
-        parts.push(...overlaps);
-        showNotice(overlaps.join(' '));
-      }
-      parts.push(progress());
-      if (totals.done && !wasDone) parts.push('You closed both gaps. Your plan summary is at the end of the page.');
-      if (layer && view === 'law') parts.push(layer.verdict);
-      layer?.planEdited();
-      announce(parts.join(' '));
-    },
+    const parts: string[] = [];
+    if (change.selected.length) parts.push(`Selected ${change.selected.map((o) => o.title).join(', ')}.`);
+    const swapped = change.deselected.filter((d) => d.reason.type === 'group');
+    if (swapped.length) parts.push(`Replaced ${swapped.map((d) => d.option.title).join(', ')}.`);
+    if (change.deselected.some((d) => d.reason.type === 'toggled')) parts.push(`Removed ${change.deselected[0]!.option.title}.`);
+    // Overlap deselections can happen far from the click: say so here and show it on screen.
+    const overlaps = describeDeselections(change.deselected);
+    if (overlaps.length) {
+      parts.push(...overlaps);
+      showNotice(overlaps.join(' '));
+    }
+    parts.push(progress());
+    if (totals.done && !wasDone) parts.push('You closed both gaps. Your plan summary is at the end of the page.');
+    if (layer && view === 'law') parts.push(layer.verdict);
+    layer?.planEdited();
+    announce(parts.join(' '));
+  }
+
+  const sections = createSections(index, {
+    onToggle: handleToggle,
     decorate: (option, row) => layer?.decorate(option, row) ?? null,
   });
   const completion = createCompletion(index, { onCopyLink: copyLink });
@@ -244,6 +250,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       h('header', { class: 'masthead' }, placeholderBanner, h('h1', null, dataset.title), h('p', { class: 'intro' }, dataset.intro)),
       scoreboard.el,
       scoreboard.compact,
+      layer?.trades,
       layer?.vehicleLine,
       optionsEl,
       h('div', { class: 'bottom-actions' }, bottomReset, bottomCopy),

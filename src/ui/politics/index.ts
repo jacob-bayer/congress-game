@@ -13,7 +13,7 @@ import {
   type View,
 } from '../../engine';
 import { h } from '../dom';
-import { assessmentDisplay, cellDisplay, optionDisplay, optionKey, ownAssessment, vehicleInfo } from './adapter';
+import { assessmentDisplay, cellDisplay, ledgerDisplay, optionDisplay, optionKey, ownAssessment, seatsDisplay, vehicleInfo, wantedTags } from './adapter';
 import { createViewToggle, linkButton } from './controls';
 import { createDebrief } from './debrief';
 import type { AssessmentDisplay } from './display';
@@ -23,6 +23,7 @@ import { createSheet } from './sheet';
 import { createStanceBlock } from './stance-line';
 import { renderStandTable, type StandTableDisplay } from './stand-table';
 import { fill, formatDate } from './text';
+import { createLedger, createSeatChart } from './trades';
 import { createVehicleLine } from './vehicle-line';
 
 export interface PoliticsLayerActions {
@@ -31,6 +32,8 @@ export interface PoliticsLayerActions {
   onVehicle(choice: VehicleChoice): void;
   /** Replace the plan (Load in the debrief). */
   onLoad(ids: string[], kind: 'overlap' | 'restore'): void;
+  /** Add one option to the plan (a suggestion chip in "What each side needs"). */
+  onAdd(id: string): void;
 }
 
 /**
@@ -49,6 +52,27 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   const methodSheet = createSheet({ id: 'method', title: copy.methodTitle, wide: true });
   const debrief = createDebrief(index, p, { onLoad: actions.onLoad }, emptyText);
   debriefSheet.body.append(debrief.el);
+
+  // ---- Trades: "What each side needs" under the gate strip and in the debrief, seats in the debrief
+  const ledger = createLedger((id) => actions.onAdd(id), { id: 'ledger-main', compact: true });
+  const trades = h('section', { class: 'trades law-only', 'aria-label': copy.ledgerTitle }, ledger.el);
+  const debriefLedger = createLedger((id) => actions.onAdd(id), { id: 'ledger-debrief' });
+  const seatChart = createSeatChart();
+  const debriefTrades = h('div', { class: 'debrief-trades' }, debriefLedger.el, seatChart.el);
+  debriefSheet.body.append(debriefTrades);
+  const renderTrades = () => {
+    if (!assessment) return;
+    const empty = selection.size === 0;
+    trades.hidden = empty;
+    debriefTrades.hidden = empty;
+    if (empty) return;
+    const d = ledgerDisplay(p, index, selection, assessment.vehicle);
+    ledger.update(d);
+    if (debriefSheet.isOpen) {
+      debriefLedger.update(d);
+      seatChart.update(seatsDisplay(p, index, selection, assessment.vehicle), copy.seatCaption);
+    }
+  };
 
   let tableBuilt = false;
   let methodBuilt = false;
@@ -84,6 +108,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     methodSheet.close();
     debrief.render(selection, totals, assessment, choice);
     debriefSheet.open(from);
+    renderTrades();
   };
 
   // ---- Scoreboard: the gate strip (with the view toggle) and the compact bar's third row
@@ -115,11 +140,33 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
   // ---- One stance block per option, placed by sections.ts after the option's label
   const blocks = new Map<string, { block: ReturnType<typeof createStanceBlock>; row: HTMLElement; key: string }>();
+  const tagsById = new Map(index.options.map((o) => [o.id, wantedTags(p, o.id)]));
   const decorate = (option: Option, row: HTMLElement) => {
     const block = createStanceBlock(option.id, option.title, { heading: copy.tableTitle, why: 'Why', method: copy.methodTitle }, (b) => openMethod(b));
     blocks.set(option.id, { block, row, key: '' });
+    const tags = tagsById.get(option.id) ?? [];
+    if (tags.length) {
+      block.el.insertBefore(
+        h('p', { class: 'wanted-tags' }, h('span', { class: 'pol-label' }, copy.wantedBy), tags.map((t) => h('span', { class: 'tag' }, t.short))),
+        block.el.children[1] ?? null,
+      );
+    }
     return block.el;
   };
+
+  // "Show options wanted by: [actor]": hides the other rows in this view only (the plan never changes).
+  const filter = h(
+    'select',
+    { id: 'wanted-filter', class: 'select' },
+    h('option', { value: '' }, copy.filterAll),
+    p.actors.map((a) => h('option', { value: a.role }, a.label)),
+  );
+  const applyFilter = () => {
+    const role = filter.value;
+    for (const [id, entry] of blocks) entry.row.classList.toggle('is-filtered', !!role && !(tagsById.get(id) ?? []).some((t) => t.role === role));
+  };
+  filter.addEventListener('change', applyFilter);
+  vehicleLine.el.append(h('div', { class: 'vehicle-field wanted-field' }, h('label', { for: 'wanted-filter' }, copy.wantedFilter), filter));
 
   // Own ratings depend only on the vehicle choice.
   const ownCache = new Map<VehicleChoice, Map<string, Assessment>>();
@@ -157,6 +204,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     strip: strip.el,
     compactRow: compact.el,
     vehicleLine: vehicleLine.el,
+    trades,
     splitLink,
     completionLinks: [completionLink, completionCheck],
     sheets: [debriefSheet.el, tableSheet.el, methodSheet.el],
@@ -210,6 +258,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       }
 
       if (debriefSheet.isOpen) debrief.render(selection, totals, assessment, choice);
+      renderTrades();
     },
   };
 }

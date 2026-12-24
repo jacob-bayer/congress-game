@@ -66,7 +66,8 @@
   "bestAvailable": "Best available",
   "areas": {
     "a-spending": {
-      "label": "Fixture spending"
+      "label": "Fixture spending",
+      "inline": "fixture spending"
     },
     "a-ladder": {
       "label": "Fixture ladder"
@@ -232,6 +233,26 @@
     "overlapLeftOut": "{count} options with no public positions on record are left out.",
     "overlapLeftOutOne": "1 option with no public positions on record is left out.",
     "emptyPlan": "Pick some options to see if your plan could pass",
+    "positionsRange": "Positions from {from} to {to}",
+    "balanceKey": "= one more ask that side needs",
+    "balanceKeyRuledOut": "= a ruled-out item, which a trade can't offset",
+    "ledgerTitle": "What each side needs",
+    "ledgerOpposed": "Opposes: {areas}",
+    "ledgerWanted": "Gets {options} they want",
+    "ledgerShortfall": "{count} more asks needed",
+    "ledgerShortfallOne": "1 more ask needed",
+    "ledgerSettled": "No more asks needed",
+    "ledgerRulesOut": "{actor} has ruled out {options}, which a trade can't offset",
+    "ledgerSuggest": "Add:",
+    "balanceTitle": "Asks still needed, by party",
+    "balanceLabel": "{party}: {count} more asks needed",
+    "balanceLabelOne": "{party}: 1 more ask needed",
+    "balanceSettled": "{party}: no more asks needed",
+    "wantedBy": "Wanted by",
+    "wantedFilter": "Show options wanted by",
+    "filterAll": "Everyone",
+    "seatCaption": "Each dot is a seat, shaded by its party's stance on your plan. It isn't a prediction of how each member votes.",
+    "seatThreshold": "{count} needed",
     "debriefTake": "What it would take",
     "concessionOne": "If {party} accepted {areas}",
     "concessionBoth": "If both parties accepted {areas}",

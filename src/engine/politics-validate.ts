@@ -310,6 +310,26 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   overlapLeftOut: ['count'],
   overlapLeftOutOne: [],
   emptyPlan: [],
+  positionsRange: ['from', 'to'],
+  balanceKey: [],
+  balanceKeyRuledOut: [],
+  ledgerTitle: [],
+  ledgerOpposed: ['areas'],
+  ledgerWanted: ['options'],
+  ledgerShortfall: ['count'],
+  ledgerShortfallOne: [],
+  ledgerSettled: [],
+  ledgerRulesOut: ['actor', 'options'],
+  ledgerSuggest: [],
+  balanceTitle: [],
+  balanceLabel: ['party', 'count'],
+  balanceLabelOne: ['party'],
+  balanceSettled: ['party'],
+  wantedBy: [],
+  wantedFilter: [],
+  filterAll: [],
+  seatCaption: [],
+  seatThreshold: ['count'],
   debriefTake: [],
   concessionOne: ['party', 'areas'],
   concessionBoth: ['areas'],
@@ -409,7 +429,11 @@ export function validatePoliticsContent(raw: unknown): string[] {
   if (!isNonEmptyString(raw.bestAvailable)) problems.add('content.bestAvailable must be a non-empty string');
 
   if (!isObject(raw.areas)) problems.add('content.areas must be an object: area id → { label }');
-  else for (const [id, a] of Object.entries(raw.areas)) if (!isObject(a) || !isNonEmptyString(a.label)) problems.add(`content.areas["${id}"] must be { label }`);
+  else
+    for (const [id, a] of Object.entries(raw.areas)) {
+      if (!isObject(a) || !isNonEmptyString(a.label)) problems.add(`content.areas["${id}"] must be { label, inline? }`);
+      else if (a.inline !== undefined && !isNonEmptyString(a.inline)) problems.add(`content.areas["${id}"].inline must be a non-empty string`);
+    }
 
   checkLabels('content.stances', raw.stances, STANCES, problems, ['label', 'glyph']);
   checkLabels('content.evidence', raw.evidence, EVIDENCE, problems);

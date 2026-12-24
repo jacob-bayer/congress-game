@@ -108,6 +108,7 @@ src/ui/politics/                the toggle, gate strip, stance lines, debrief, "
 
 ### Unknowns and notes
 - The debrief's most ambitious plan (`overlapPlan`, and the plans behind "what it would take") leaves out every option no role has a coded stance on: an unknown is not a path. `OverlapPlan.leftOut` lists them and the debrief says how many, neutrally (`copy.overlapLeftOut`).
+- Trade help (`tradeLedger`, `partyBalance`, `chamberSeats`, `wantedBy`, plus `describe*` helpers) restates the §4.2 trade rule per role as counts. The seat charts shade seats by party standing and are not a vote prediction (00-synthesis §10).
 - `content.optionNotes` attaches notes to fact ids for the politics view (`optionNotes(p, id)`), e.g. that the President can act on t3 and x6 by executive action. Notes never change a gate or a rating.
 
 ### The two-reviewer ship rule
