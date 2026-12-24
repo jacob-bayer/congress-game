@@ -233,8 +233,21 @@
     "debriefWhen": "When the rest could pass",
     "noWindow": "{area}: no forcing event in view",
     "tableTitle": "Where they stand",
+    "tableArea": "Policy area",
+    "tableOverride": "{option}: specific to this option",
     "methodTitle": "How we rate",
-    "methodNote": "Each plan is judged by the bill it rides on, then at three steps: the House, the Senate and the President, with a veto override as the fallback. Each step is rated from a sourced, dated table of where five actors stand on each policy area. The same rules apply to every actor and both parties. Dollars are shown but never change a rating. A side's opposition in one area can be offset by one item it asks for. Positions are quoted, dated and linked; where none is found we say so rather than guess. These are paths, not predictions."
+    "methodNote": "Each plan is judged by the bill it rides on, then at three steps: the House, the Senate and the President, with a veto override as the fallback. Each step is rated from a sourced, dated table of where five actors stand on each policy area. The same rules apply to every actor and both parties. Dollars are shown but never change a rating. A side's opposition in one area can be offset by one item it asks for. Positions are quoted, dated and linked; where none is found we say so rather than guess. These are paths, not predictions.",
+    "methodVehicles": "Which bill, and who has to sign",
+    "methodCanCarry": "Can carry",
+    "methodOverride": "Or a veto override: {house} House votes and {senate} Senate votes",
+    "methodRatings": "From where a side stands to a rating",
+    "shareWhole": "Needs the side nearly united",
+    "sharePart": "Needs only some of its members",
+    "methodTrade": "Each item a side asks for can offset its opposition in one policy area, so one ask can't carry a whole package.",
+    "methodEvidence": "Evidence, strongest first",
+    "methodCoverage": "How much we found for each side",
+    "coverageNoPosition": "No public position found: {share}",
+    "coverageDifference": "Difference between the parties: {diff} (tolerance {tolerance})"
   },
   "staleness": {
     "days": 90,

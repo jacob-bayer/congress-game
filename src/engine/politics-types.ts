@@ -270,8 +270,29 @@ export interface PoliticsCopy {
   /** `{area}`: an area with no mapped window. */
   noWindow: string;
   tableTitle: string;
+  /** The area column header. */
+  tableArea: string;
+  /** `{option}`: the sub-row prefix for an option override. */
+  tableOverride: string;
   methodTitle: string;
   methodNote: string;
+  /** Heading for the vehicles × steps table, and its "can carry" column header. */
+  methodVehicles: string;
+  methodCanCarry: string;
+  /** `{house}`, `{senate}`: the override thresholds. */
+  methodOverride: string;
+  /** Heading for the standing → rating table, and its two column headers. */
+  methodRatings: string;
+  shareWhole: string;
+  sharePart: string;
+  methodTrade: string;
+  /** Heading for the evidence ladder (strongest first). */
+  methodEvidence: string;
+  methodCoverage: string;
+  /** `{share}` */
+  coverageNoPosition: string;
+  /** `{diff}`, `{tolerance}` */
+  coverageDifference: string;
 }
 
 export interface PoliticsContent {
