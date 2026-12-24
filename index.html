@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Close the federal budget gap by choosing your own mix of spending cuts and tax increases." />
     <title>Fix the Budget</title>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" data-default="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1a18" data-default="#1b1a18" />
+    <script>
+      // Apply a remembered light/dark choice before first paint (no flash of the wrong theme).
+      // Keep the key in sync with THEME_STORAGE_KEY in src/ui/theme.ts (a test checks).
+      (function () {
+        try {
+          var theme = localStorage.getItem('budget-puzzle-theme');
+          if (theme !== 'light' && theme !== 'dark') return;
+          document.documentElement.setAttribute('data-theme', theme);
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          var color;
+          metas.forEach(function (m) { if (m.media.indexOf(theme) > -1) color = m.getAttribute('data-default'); });
+          metas.forEach(function (m) { m.content = color; });
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='6' fill='%23a85600'/%3E%3Crect x='9' y='1' width='6' height='6' fill='%2324578a'/%3E%3Crect x='1' y='9' width='6' height='6' fill='%2324578a'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%23dcdcdc'/%3E%3C/svg%3E" />
   </head>
   <body>

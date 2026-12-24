@@ -16,6 +16,7 @@ import { createCompletion } from './completion';
 import { h } from './dom';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
+import { createThemeToggle } from './theme-toggle';
 
 export interface AppOptions {
   /** Shown as a small badge, e.g. when a dev-only dataset is loaded. */
@@ -192,6 +193,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
 
   root.replaceChildren(
     skipLink,
+    createThemeToggle(),
     ...(options.devLabel ? [h('p', { class: 'dev-badge' }, options.devLabel)] : []),
     h(
       'main',
