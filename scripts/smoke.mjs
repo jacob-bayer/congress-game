@@ -225,6 +225,14 @@ try {
     await tp.waitForTimeout(150);
     const seatCounts = await tp.$$eval('#debrief .seat-chamber', (fs) => fs.map((f) => f.querySelectorAll('circle.seat').length));
     same(seatCounts, [435, 100], 'the seat chart draws every House and Senate seat');
+    // At phone width, with the debrief open (ledger, chips, seat chart): nothing scrolls sideways.
+    await tp.setViewportSize({ width: 390, height: 844 });
+    await tp.locator('#debrief .seat-chart').scrollIntoViewIfNeeded();
+    const sheetOverflow = await tp.evaluate(() => {
+      const body = document.querySelector('#debrief .sheet-body');
+      return { page: document.documentElement.scrollWidth - innerWidth, scrollX, sheet: body.scrollWidth - body.clientWidth, sheetLeft: body.scrollLeft };
+    });
+    same(sheetOverflow, { page: 0, scrollX: 0, sheet: 0, sheetLeft: 0 }, 'no horizontal scroll at phone width with the debrief open');
     await tp.close();
 
     // A rating capped below every step (o2 on reconciliation, shipped data) names the cap under the strip.
