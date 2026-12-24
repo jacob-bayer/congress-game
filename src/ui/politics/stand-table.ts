@@ -9,12 +9,14 @@ export interface StandTableDisplay {
   /** Column header for the area column, e.g. "Policy area". */
   areaHeading: string;
   actors: ActorDisplay[];
-  rows: { area: string; cells: CellDisplay[]; notes?: string[] }[];
+  /** `sub` rows are option-level overrides shown under their area. */
+  rows: { area: string; cells: CellDisplay[]; notes?: string[]; sub?: boolean }[];
 }
 
 function cell(c: CellDisplay): HTMLElement {
   const word = h('span', { class: 'stand-word' }, c.stanceLabel);
-  const label = c.source?.url ? h('a', { href: c.source.url, target: '_blank', rel: 'noopener noreferrer', title: c.source.text }, word) : word;
+  const source = c.sources.find((s) => s.url);
+  const label = source ? h('a', { href: source.url!, target: '_blank', rel: 'noopener noreferrer', title: source.text }, word) : word;
   return h(
     'td',
     null,
@@ -46,7 +48,7 @@ export function renderStandTable(d: StandTableDisplay): DocumentFragment {
           d.rows.map((row) =>
             h(
               'tr',
-              null,
+              row.sub ? { class: 'is-sub' } : null,
               h('th', { scope: 'row' }, row.area, (row.notes ?? []).map((n) => h('span', { class: 'stand-date' }, n))),
               row.cells.map(cell),
             ),

@@ -1,7 +1,7 @@
 import { h, setText } from '../dom';
 import { linkButton } from './controls';
 
-export interface VehicleChoice {
+export interface VehicleOption {
   /** 'best' or an engine vehicle id. */
   key: string;
   label: string;
@@ -25,8 +25,11 @@ export interface VehicleLineDisplay {
   description?: string;
   /** e.g. the funding-bill note: "sets fiscal 2027 only; counts in 2030/2036 only with caps". */
   note?: string;
-  asOf: string;
-  stale: boolean;
+  /** Positions date, if shown here. */
+  asOf?: string;
+  stale?: boolean;
+  /** Each vehicle's overall rating for the current plan, appended to its name in the picker. */
+  ratings?: Record<string, string>;
 }
 
 export interface VehicleLineActions {
@@ -41,12 +44,13 @@ export interface VehicleLineActions {
  * what that vehicle can carry, the positions date, and links to the table, the rules and the debrief.
  * Changing the vehicle never changes the plan.
  */
-export function createVehicleLine(choices: VehicleChoice[], labels: VehicleLineLabels, actions: VehicleLineActions) {
+export function createVehicleLine(choices: VehicleOption[], labels: VehicleLineLabels, actions: VehicleLineActions) {
   const select = h(
     'select',
     { id: 'vehicle', class: 'select' },
     choices.map((c) => h('option', { value: c.key }, c.label)),
   );
+  const optionEls = [...select.options];
   select.addEventListener('change', () => actions.onVehicle(select.value));
   const picked = h('span', { class: 'vehicle-pick' });
   const description = h('p', { class: 'vehicle-desc' });
@@ -83,8 +87,13 @@ export function createVehicleLine(choices: VehicleChoice[], labels: VehicleLineL
       description.hidden = !d.description;
       setText(note, d.note ?? '');
       note.hidden = !d.note;
-      setText(asOf, d.asOf);
-      asOf.classList.toggle('is-stale', d.stale);
+      setText(asOf, d.asOf ?? '');
+      asOf.hidden = !d.asOf;
+      asOf.classList.toggle('is-stale', !!d.stale);
+      choices.forEach((c, i) => {
+        const rating = d.ratings?.[c.key];
+        setText(optionEls[i]!, rating ? `${c.label}: ${rating}` : c.label);
+      });
     },
   };
 }

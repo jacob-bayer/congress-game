@@ -1800,6 +1800,9 @@ html.has-sheet {
   .stance {
     padding: 0 4px 12px 44px;
   }
+  .option.is-selected + .stance {
+    background-image: none;
+  }
   .stance-why {
     padding: 10px 6px;
     margin-top: -10px;

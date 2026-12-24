@@ -1,7 +1,8 @@
 import { h, setText } from '../dom';
 import { disclosure, linkButton } from './controls';
-import type { CellDisplay, LinkDisplay, OptionDisplay, RatingDisplay } from './display';
+import type { CellDisplay, LinkDisplay, OptionDisplay, RatingDisplay, ReasonDisplay } from './display';
 import { stanceGlyph } from './glyphs';
+import { fillNodes } from './text';
 
 export interface StanceLabels {
   /** "Where they stand" */
@@ -18,6 +19,21 @@ export function ratingEl(rating: RatingDisplay, short = false): HTMLElement {
 
 export function sourceLink(source: LinkDisplay): Node {
   return source.url ? h('a', { class: 'source-link', href: source.url, target: '_blank', rel: 'noopener noreferrer' }, source.text) : document.createTextNode(source.text);
+}
+
+/** "Source A; Source B", or nothing. */
+export function sourceList(sources: LinkDisplay[]): Node[] {
+  return sources.flatMap((source, i) => (i ? [document.createTextNode('; '), sourceLink(source)] : [sourceLink(source)]));
+}
+
+/** A finished reason sentence with its links underneath. */
+export function reasonEl(tag: 'p' | 'li', reason: ReasonDisplay, extraClass = ''): HTMLElement {
+  return h(
+    tag,
+    extraClass ? { class: extraClass } : null,
+    reason.text,
+    reason.sources.length > 0 && h('span', { class: 'reason-sources' }, sourceList(reason.sources)),
+  );
 }
 
 /**
@@ -62,7 +78,7 @@ function whyItem(cell: CellDisplay): HTMLElement {
   };
   push(cell.evidence);
   push(cell.date);
-  if (cell.source) push(sourceLink(cell.source));
+  for (const source of cell.sources) push(sourceLink(source));
   return h(
     'li',
     { class: 'why-item' },
@@ -100,8 +116,8 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
     panelDirty = false;
     const method = linkButton(labels.method, (b) => onMethod(b));
     panel.replaceChildren(
-      h('p', { class: 'why-own' }, `${current.ownLabel}: `, ratingEl(current.own)),
-      ...(current.contested ? [h('p', { class: 'why-own' }, current.contested)] : []),
+      h('p', { class: 'why-own' }, fillNodes(current.ownTemplate, { rating: ratingEl(current.own) })),
+      ...current.notes.map((note) => reasonEl('p', note, 'why-own')),
       h('ul', { class: 'why-list' }, current.cells.map(whyItem)),
       h('p', { class: 'why-foot' }, current.foot ? `${current.foot} ` : '', method),
     );

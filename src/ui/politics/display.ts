@@ -45,19 +45,19 @@ export interface CellDisplay {
   date?: string;
   /** "Last confirmed Feb 2025": set only when the cell is older than the staleness threshold. */
   stale?: string;
-  source?: LinkDisplay;
+  sources: LinkDisplay[];
   notes?: string[];
 }
 
 export interface OptionDisplay {
   cells: CellDisplay[];
-  /** "On its own" */
-  ownLabel: string;
+  /** "On its own: {rating}" (content copy; the rating is filled in as an element). */
+  ownTemplate: string;
   own: RatingDisplay;
   /** Set when the option can't ride on the chosen vehicle (dimmed, never deselected). */
   ineligible?: string;
-  /** Set when eligibility is contested (caps the rating). */
-  contested?: string;
+  /** The option's own eligibility reasons on the vehicle (contested or ineligible), with links. */
+  notes: ReasonDisplay[];
   /** "Positions on this option alone, as of …" */
   foot?: string;
 }
@@ -82,4 +82,6 @@ export interface AssessmentDisplay {
   /** "Positions as of Dec 24, 2026" */
   asOf: string;
   stale: boolean;
+  /** "Your plan: Long shot (a bipartisan bill)" */
+  verdict: string;
 }

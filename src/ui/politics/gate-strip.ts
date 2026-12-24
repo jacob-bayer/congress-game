@@ -1,4 +1,4 @@
-import { h } from '../dom';
+import { h, setText } from '../dom';
 import { linkButton } from './controls';
 import type { AssessmentDisplay } from './display';
 import { ratingEl } from './stance-line';
@@ -22,6 +22,8 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
   const gates = h('ol', { class: 'gates', 'aria-labelledby': headingId });
   const overall = h('span', { class: 'gate-overall' });
   const why = linkButton(labels.why, onWhy, 'gate-why');
+  // The oldest date that bears on the plan (synthesis §5).
+  const asOf = h('span', { class: 'asof gate-asof' });
   const el = h(
     'div',
     { class: 'gate-strip law-only' },
@@ -29,6 +31,7 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
     gates,
     overall,
     why,
+    asOf,
     trailing,
   );
 
@@ -42,6 +45,8 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
         h('span', { class: 'visually-hidden' }, 'Overall: '),
         ratingEl(a.overall),
       );
+      setText(asOf, a.asOf);
+      asOf.classList.toggle('is-stale', a.stale);
     },
   };
 }
