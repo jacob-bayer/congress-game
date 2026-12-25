@@ -258,7 +258,7 @@ export function validateProcedure(raw: unknown): string[] {
 // ---- politics-2026.json -----------------------------------------------------------------------------
 
 /** What each reason template is given, and of what type (forms such as `.adjective` depend on it). */
-export type ParamKind = 'number' | 'options' | 'areas' | 'actor' | 'party' | 'chamber' | 'vehicle' | 'rating';
+export type ParamKind = 'number' | 'options' | 'areas' | 'actor' | 'party' | 'chamber' | 'vehicle' | 'rating' | 'date';
 export const TEMPLATE_PARAMS: Record<ReasonTemplate, Record<string, ParamKind>> = {
   ineligible: { vehicle: 'vehicle', options: 'options' },
   contested: { vehicle: 'vehicle', options: 'options' },
@@ -289,6 +289,7 @@ export const PARAM_FORMS: Partial<Record<ParamKind, readonly string[]>> = {
   vehicle: ['name', 'short'],
   rating: ['label', 'short'],
   actor: ['label', 'inline'],
+  date: ['full', 'short'],
 };
 
 /** Placeholders each copy string may use (plain strings; filled by the describe* helpers). */
@@ -421,8 +422,10 @@ export function validatePoliticsContent(raw: unknown): string[] {
       if (!oneOf(VEHICLES, v.id)) problems.add(`${where}.id must be one of ${listOf(VEHICLES)}`);
       else if (seen.has(v.id)) problems.add(`${where}: vehicle "${v.id}" is listed twice`);
       else seen.add(v.id);
-      for (const f of ['name', 'short', 'description', 'canCarry'] as const) if (!isNonEmptyString(v[f])) problems.add(`${where}.${f} must be a non-empty string`);
-      if (v.note !== undefined && !isNonEmptyString(v.note)) problems.add(`${where}.note must be a non-empty string`);
+      if (v.deadline !== undefined && !isNonEmptyString(v.deadline)) problems.add(`${where}.deadline must be a claim id`);
+      const allowed: Record<string, ParamKind> = v.deadline !== undefined ? { deadline: 'date' } : {};
+      for (const f of ['name', 'short', 'description', 'canCarry'] as const) checkTemplate(`${where}.${f}`, v[f], allowed, problems);
+      if (v.note !== undefined) checkTemplate(`${where}.note`, v.note, allowed, problems);
     });
     for (const v of VEHICLES) if (!seen.has(v)) problems.add(`content.vehicles is missing "${v}"`);
   }

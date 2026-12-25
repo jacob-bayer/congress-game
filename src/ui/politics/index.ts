@@ -163,7 +163,11 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   );
   const applyFilter = () => {
     const role = filter.value;
-    for (const [id, entry] of blocks) entry.row.classList.toggle('is-filtered', !!role && !(tagsById.get(id) ?? []).some((t) => t.role === role));
+    for (const [id, entry] of blocks) {
+      const hidden = !!role && !(tagsById.get(id) ?? []).some((t) => t.role === role);
+      entry.row.classList.toggle('is-filtered', hidden);
+      entry.block.el.classList.toggle('is-filtered', hidden);
+    }
   };
   filter.addEventListener('change', applyFilter);
   vehicleLine.el.append(h('div', { class: 'vehicle-field wanted-field' }, h('label', { for: 'wanted-filter' }, copy.wantedFilter), filter));
@@ -248,8 +252,10 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
         ratings: Object.fromEntries(assessment.byVehicle.map((b) => [b.vehicle, p.content.ratings[b.overall].label])),
       });
 
+      // The bill in use: the one picked, or the plan's best one (none yet for an empty plan).
+      const inUse = choice !== 'best' ? choice : selection.size > 0 ? assessment.vehicle : undefined;
       for (const [id, entry] of blocks) {
-        const d = optionDisplay(p, index, id, selection, choice, own(id));
+        const d = optionDisplay(p, index, id, selection, choice, own(id), inUse);
         const key = optionKey(d);
         entry.row.classList.toggle('is-ineligible', !!d.ineligible);
         if (key === entry.key) continue;

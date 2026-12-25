@@ -122,11 +122,20 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
 /**
  * One option's stance block. With "Best available" nothing is dimmed and the own rating is on the
  * option's best vehicle; with a vehicle the player picked, options that can't ride it are dimmed.
+ * `inUse` is the bill the plan is rated on; the glyphs count only the options that can go on it.
  */
-export function optionDisplay(p: Politics, index: DatasetIndex, optionId: string, selection: Selection, choice: VehicleChoice, own: Assessment): OptionDisplay {
+export function optionDisplay(
+  p: Politics,
+  index: DatasetIndex,
+  optionId: string,
+  selection: Selection,
+  choice: VehicleChoice,
+  own: Assessment,
+  inUse?: Vehicle,
+): OptionDisplay {
   const vehicle = vehicleInfo(p, own.vehicle);
   const display: OptionDisplay = {
-    cells: cellsFor(p, index, optionId, selection).map((c) => cellDisplay(p, c)),
+    cells: cellsFor(p, index, optionId, selection, inUse).map((c) => cellDisplay(p, c)),
     ownTemplate: p.content.copy.onItsOwn,
     own: ratingDisplay(p, own.overall),
     notes: own.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template)).map((r) => reasonDisplay(p, index, vehicle.name, r)),

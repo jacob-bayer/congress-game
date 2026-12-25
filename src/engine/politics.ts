@@ -133,9 +133,14 @@ function cellFrom(p: Politics, role: Role, pos: CompiledPosition | null): Cell {
   };
 }
 
-/** Each actor's cell for one option, in actor order. Scoped cells are evaluated on `selection` plus the option. */
-export function cellsFor(p: Politics, index: DatasetIndex, optionId: string, selection: Selection = new Set()): Cell[] {
-  const fires = netTaxIncrease(index, selectedOptions(index, select(index, selection, optionId)));
+/**
+ * Each actor's cell for one option, in actor order. Scoped cells are evaluated on `selection` plus the
+ * option; with `vehicle` (the bill in use), only over the options that can go on it, as assessPlan counts them.
+ */
+export function cellsFor(p: Politics, index: DatasetIndex, optionId: string, selection: Selection = new Set(), vehicle?: Vehicle): Cell[] {
+  const plan = selectedOptions(index, select(index, selection, optionId));
+  const riding = vehicle ? plan.filter((o) => eligibilityFor(p, o.id, vehicle).status !== 'ineligible') : plan;
+  const fires = netTaxIncrease(index, riding);
   return ROLES.map((role) => cellFrom(p, role, resolve(p, role, optionId, fires)));
 }
 

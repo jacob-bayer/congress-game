@@ -66,6 +66,11 @@ function unknownIdsMessage(count: number): string {
     : `This link included ${count} options that no longer exist; they were skipped.`;
 }
 
+/** A `veh=` value the game doesn't know: the page falls back to "Best available". */
+function unknownVehicleMessage(fallback: string): string {
+  return `This link named a bill that isn't in the game; showing "${fallback}" instead.`;
+}
+
 export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOptions = {}) {
   const index = indexDataset(dataset);
   document.title = dataset.title;
@@ -84,6 +89,12 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   // Switching views or vehicles never changes the plan.
   let view: View = politics ? initial.view : 'budget';
   let vehicle: VehicleChoice = politics ? initial.vehicle : 'best';
+
+  /** What a link got wrong: options that no longer exist, and (with the political layer) an unknown bill. */
+  const linkNotices = (decoded: { unknown: readonly string[]; unknownVehicle?: string }): string[] => [
+    ...(decoded.unknown.length ? [unknownIdsMessage(decoded.unknown.length)] : []),
+    ...(politics && decoded.unknownVehicle ? [unknownVehicleMessage(politics.content.bestAvailable)] : []),
+  ];
 
   /** The share link's hash: the plan, plus the view and vehicle when the political layer is on. */
   const currentHash = () => encodeShare(index, selection, politics ? { view, vehicle } : {});
@@ -316,12 +327,12 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     const hash = window.location.hash;
     if (!isPlanHash(hash)) return;
     const decoded = decodeShare(index, hash);
-    const parts: string[] = [];
-    if (decoded.unknown.length) {
-      parts.push(unknownIdsMessage(decoded.unknown.length));
-      showNotice(parts[0]!);
-    }
+    const notices = linkNotices(decoded);
+    if (notices.length) showNotice(notices.join(' '));
+    const parts = [...notices];
     const planChanged = encodeShare(index, decoded.selection) !== encodeShare(index, selection);
+    const viewChanged = !!layer && decoded.view !== view;
+    const vehicleChanged = !!layer && decoded.vehicle !== vehicle;
     if (layer) {
       if (decoded.view === 'budget') layer.closeAll();
       view = decoded.view;
@@ -334,6 +345,13 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     } else {
       setSelection(selection); // view or vehicle only
     }
+    // Announce a view or bill switch the way setView and setVehicle do.
+    if (layer && (viewChanged || ((vehicleChanged || planChanged) && view === 'law'))) {
+      const copy = politics!.content.copy;
+      if (view === 'law') parts.push(viewChanged ? `${copy.viewLaw} ${layer.verdict}` : layer.verdict);
+      else parts.push(copy.viewBudget);
+    }
+    if (viewChanged) syncStickyOffset();
     if (parts.length) announce(parts.join(' '));
   });
 
@@ -390,9 +408,10 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   scoreboard.layout();
   syncStickyOffset();
 
-  if (initial.unknown.length) {
-    const message = unknownIdsMessage(initial.unknown.length);
-    console.warn(`${message} Unknown ids: ${initial.unknown.join(', ')}`);
+  const initialNotices = linkNotices(initial);
+  if (initialNotices.length) {
+    const message = initialNotices.join(' ');
+    if (initial.unknown.length) console.warn(`Unknown ids: ${initial.unknown.join(', ')}`);
     showNotice(message);
     announce(message);
   }

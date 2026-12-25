@@ -173,7 +173,12 @@ export interface PartyLabels {
 
 export interface VehicleContent {
   id: Vehicle;
-  /** "March 19 funding bill" */
+  /**
+   * A claim id in data/facts/context.json whose value is a date (YYYY-MM-DD). This vehicle's strings
+   * may then use `{deadline}` ("March 19, 2027") and `{deadline.short}` ("March 19"), filled at compile time.
+   */
+  deadline?: string;
+  /** "{deadline.short} funding bill" */
   name: string;
   /** Short form for the gate strip, e.g. "a 60-vote bill". */
   short: string;

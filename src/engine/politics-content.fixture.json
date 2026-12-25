@@ -42,9 +42,10 @@
   "vehicles": [
     {
       "id": "funding-bill",
-      "name": "March 19 funding bill",
+      "deadline": "fx-deadline",
+      "name": "{deadline.short} funding bill",
       "short": "the funding bill",
-      "description": "Appropriations or a continuing resolution (CR): the bills that avert a shutdown when funding runs out on March 19, 2027.",
+      "description": "Appropriations or a continuing resolution (CR): the bills that avert a shutdown when funding runs out on {deadline}.",
       "canCarry": "Discretionary spending only.",
       "note": "Sets fiscal 2027 only. Its savings count in 2030 and 2036 only if later laws cap spending at the same level."
     },

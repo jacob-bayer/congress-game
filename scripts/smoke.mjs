@@ -182,6 +182,19 @@ try {
     const shared = await page.evaluate(() => location.hash);
     check(shared.includes('v=law') && shared.includes(`veh=${pick}`), `the share link carries the vehicle: ${shared}`);
     const sharedPlan = await page.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id));
+    // Dimming for options the picked bill can't carry belongs to "Could it pass?" only.
+    const titleColor = () => page.evaluate(() => [...document.querySelectorAll('.option .title')].map((t) => getComputedStyle(t).color));
+    const lawColors = await titleColor();
+    await page.click('.view-toggle-btn[data-view="budget"]');
+    await page.waitForTimeout(80);
+    const budgetColors = await titleColor();
+    const ineligibleCount = (await page.$$('.option.is-ineligible')).length;
+    check(
+      new Set(lawColors).size > 1 && new Set(budgetColors).size === 1,
+      `options ${pick} can't carry (${ineligibleCount}) are dimmed in "Could it pass?" only (title colors: ${new Set(lawColors).size} there, ${new Set(budgetColors).size} in "Your budget")`,
+    );
+    await page.click('.split-link');
+    await page.waitForTimeout(80);
     const fresh = await browser.newPage({ viewport: { width: 390, height: 844 } });
     fresh.on('pageerror', (e) => errors.push(e.message));
     await fresh.goto(`${base}${polQuery}${shared}`);
@@ -220,6 +233,11 @@ try {
     const shownRows = await tp.$$eval('.option', (os) => os.filter((o) => o.offsetParent !== null).length);
     const allRows = await tp.$$eval('.option', (os) => os.length);
     check(shownRows < allRows, `the "wanted by" filter narrows the list (${shownRows} of ${allRows})`);
+    // Each stance block sits next to its row, not inside it: a hidden row must take its block with it.
+    const strayStances = await tp.$$eval('.stance', (ss) =>
+      ss.filter((s) => s.offsetParent !== null && document.getElementById(`opt-${s.dataset.id}`)?.closest('.option')?.offsetParent === null).map((s) => s.dataset.id),
+    );
+    same(strayStances, [], 'options the filter hides show no stance block');
     await tp.selectOption('#wanted-filter', '');
     await tp.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
     await tp.waitForTimeout(150);
@@ -255,6 +273,20 @@ try {
     await page.click('.view-toggle-btn[data-view="budget"]');
     await page.waitForTimeout(80);
     check(!(await page.evaluate(() => location.hash)).includes('v=law'), 'switching back drops v=law from the link');
+
+    // A hash change (Back/Forward, an edited link) that switches the view is announced, and a bad bill gets a notice.
+    const liveText = () => page.evaluate(() => document.querySelector('[role="status"]')?.textContent ?? '');
+    const planPart = (await page.evaluate(() => location.hash)).replace(/^#/, '').split('&').filter((x) => x.startsWith('s=')).join('&');
+    await page.evaluate((h) => (location.hash = h), `${planPart}&v=law`);
+    await page.waitForTimeout(150);
+    check((await liveText()).startsWith('Could it pass?'), `a hash change into "Could it pass?" is announced: "${await liveText()}"`);
+    await page.evaluate((h) => (location.hash = h), `${planPart}&v=law&veh=reconcilation`);
+    await page.waitForTimeout(150);
+    const badVehicle = await page.evaluate(() => document.querySelector('.notice')?.textContent ?? '');
+    check(/isn't in the game/.test(badVehicle) && (await liveText()).includes(badVehicle), `an unknown bill in the link shows a notice: "${badVehicle}"`);
+    await page.evaluate((h) => (location.hash = h), planPart);
+    await page.waitForTimeout(150);
+    same(await liveText(), 'Your budget', 'a hash change back to "Your budget" is announced');
   }
 
   same(errors, [], 'no page errors');

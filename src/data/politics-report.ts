@@ -20,6 +20,7 @@ import {
   type CoverageAudit,
   type Politics,
   type PositionsFile,
+  type StaleCell,
 } from '../engine';
 import { content, politicsFacts, positionsRaw, procedureRaw } from './politics';
 import { shippedDataset } from './shipped';
@@ -64,13 +65,18 @@ function uncodedAreas(p: Politics): string[] {
   return p.areas.filter((a) => !ROLES.some((role) => a.optionIds.some((o) => (p.cellIndex.get(role)?.get(o)?.length ?? 0) > 0))).map((a) => `${a.id} (${a.label})`);
 }
 
-function staleLines(p: Politics, today: string): string[] {
-  const stale = staleCells(p, today);
+function staleLines(p: Politics, today: string, keep: (s: StaleCell) => boolean = () => true): string[] {
+  const stale = staleCells(p, today).filter(keep);
   if (!stale.length) return ['  none'];
   return stale.map((s) => `  ${s.position.padEnd(30)} ${s.role.padEnd(16)} asOf ${s.asOf}  ${s.ageDays}d > ${s.limitDays}d${s.deadline ? ` (near deadline ${s.deadline})` : ''}`);
 }
 
-export function politicsReport(today: string = new Date().toISOString().slice(0, 10)): PoliticsReport {
+const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+export function politicsReport(today: string = localToday()): PoliticsReport {
   const out: string[] = [`Political layer check, ${today}`, ''];
   const errors: string[] = [];
 
@@ -113,7 +119,7 @@ export function politicsReport(today: string = new Date().toISOString().slice(0,
       out.push(`## Uncoded areas (no record for any role, drafts included): ${uncoded.length} of ${all.areas.length}`, ...uncoded.map((a) => `  ${a}`), '');
 
       out.push(`## Stale cells, shipped (limit ${content.staleness.days}d, ${content.staleness.nearDeadlineDays}d within ${content.staleness.deadlineWithinDays}d of a deadline)`, ...staleLines(shipped, today), '');
-      out.push('## Stale cells among drafts (would be stale if they shipped today)', ...staleLines(all, today).filter((l) => !shipped!.positions.has(l.trim().split(/\s+/)[0]!)), '');
+      out.push('## Stale cells among drafts (would be stale if they shipped today)', ...staleLines(all, today, (c) => !shipped!.positions.has(c.position)), '');
     }
   }
 

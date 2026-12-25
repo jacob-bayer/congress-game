@@ -20,6 +20,7 @@ import {
   type PoliticsFacts,
   type Role,
   type Vehicle,
+  type VehicleContent,
   type VehicleInfo,
   type VoteRule,
 } from './politics-types';
@@ -77,6 +78,20 @@ function actorLabel(template: string, content: PoliticsContent, party: string, c
   return template.replace(/\{(party|chamber)(?:\.(plural|adjective|short))?\}/g, (_, name: string, form?: 'plural' | 'adjective' | 'short') =>
     name === 'chamber' ? (chamber ? content.chambers[chamber] : '') : (content.parties[party]?.[form ?? 'plural'] ?? party),
   );
+}
+
+const LONG_DATE = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const MONTH_DAY = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+/** Fills `{deadline}` ("March 19, 2027") and `{deadline.short}` ("March 19") from the vehicle's deadline claim. */
+function withDeadline(v: VehicleContent, iso: string | undefined): VehicleContent {
+  if (!iso) return v;
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(Date.UTC(y!, m! - 1, d!));
+  const fillIn = (s: string) => s.replace(/\{deadline(?:\.(full|short))?\}/g, (_, form?: string) => (form === 'short' ? MONTH_DAY : LONG_DATE).format(date));
+  const out: VehicleContent = { ...v, name: fillIn(v.name), short: fillIn(v.short), description: fillIn(v.description), canCarry: fillIn(v.canCarry) };
+  if (v.note !== undefined) out.note = fillIn(v.note);
+  return out;
 }
 
 export function roleChamber(role: Role): Chamber | null {
@@ -181,6 +196,12 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
     n.factIds.forEach((f) => knownFact(where, f));
     for (const ids of Object.values(n.claims)) for (const id of ids) if (!claims.has(id)) problems.push(`${where}: claim "${id}" is not in data/facts/context.json`);
   });
+  content.vehicles.forEach((v, i) => {
+    if (v.deadline === undefined) return;
+    const value = claims.get(v.deadline)?.value;
+    if (!claims.has(v.deadline)) problems.push(`content.vehicles[${i}] (${v.id}): claim "${v.deadline}" is not in data/facts/context.json`);
+    else if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) problems.push(`content.vehicles[${i}] (${v.id}): claim "${v.deadline}" has no YYYY-MM-DD value`);
+  });
   for (const id of content.staleness.deadlines) if (!claims.has(id)) problems.push(`content.staleness.deadlines: claim "${id}" is not in data/facts/context.json`);
 
   if (problems.length) throw new PoliticsError(problems);
@@ -209,7 +230,8 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
   });
 
   const houseNeed = chamberNeed('house', procedure.house, 'majority', vp);
-  const vehicles: VehicleInfo[] = content.vehicles.map((v) => {
+  const vehicles: VehicleInfo[] = content.vehicles.map((raw) => {
+    const v = withDeadline(raw, raw.deadline ? (claims.get(raw.deadline)!.value as string) : undefined);
     const rule = procedure.vehicles[v.id];
     const senateRule: VoteRule = rule.senate === 'cloture' && procedure.filibuster.inEffect ? 'cloture' : 'majority';
     return { ...v, senateRule, citations: rule.citations, house: houseNeed, senate: chamberNeed('senate', procedure.senate, senateRule, vp) };

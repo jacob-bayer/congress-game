@@ -1429,14 +1429,14 @@ a {
   color: var(--muted);
 }
 
-/* An option that can't ride on the chosen vehicle: dimmed, never deselected. */
-.option.is-ineligible .title {
+/* An option that can't ride on the chosen vehicle: dimmed (in this view only), never deselected. */
+.view-law .option.is-ineligible .title {
   color: var(--muted);
 }
-.option.is-ineligible .desc {
+.view-law .option.is-ineligible .desc {
   color: var(--faint);
 }
-.option.is-ineligible:not(.is-selected) .num {
+.view-law .option.is-ineligible:not(.is-selected) .num {
   color: var(--tick);
 }
 
@@ -1911,7 +1911,9 @@ html.has-sheet {
 
 /* ---------- Trades: "What each side needs", the balance, the seat chart ---------- */
 
-.view-law .option.is-filtered {
+/* The filter hides the option row and its stance block (a sibling, not a child, of the row). */
+.view-law .option.is-filtered,
+.view-law .stance.is-filtered {
   display: none;
 }
 .wanted-field {

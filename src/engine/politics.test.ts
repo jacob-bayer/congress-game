@@ -7,6 +7,7 @@ import { indexPlaceholder as ix, pick } from './fixtures';
 import { compilePolitics, PoliticsError } from './politics-compile';
 import {
   assessPlan,
+  cellsFor,
   chamberSeats,
   describeBalance,
   describeLedgerRow,
@@ -86,6 +87,27 @@ describe('rules', () => {
     expect(pres.steps[0]!.standing.standing).toBe('ruled-out');
     expect(pres.override!.rating).toBe('long-shot');
     expect(a.overall).toBe('long-shot');
+  });
+  it('row cells count only the options the bill in use can carry, as the plan rating does', () => {
+    // p9 (a tax increase) can't go on the funding bill, so the scoped rules-out doesn't fire there.
+    const stance = (vehicle?: 'funding-bill' | 'sixty-vote-bill') => cellsFor(p, ix, 'p9', pick(['p9'], ix), vehicle).find((c) => c.role === 'president')!.stance;
+    expect(stance()).toBe('rules-out');
+    expect(stance('sixty-vote-bill')).toBe('rules-out');
+    expect(stance('funding-bill')).not.toBe('rules-out');
+    expect(assessPlan(p, ix, pick(['p9'], ix), 'funding-bill').gates[2]!.steps[0]!.standing.standing).not.toBe('ruled-out');
+  });
+  it("a vehicle's {deadline} is filled from its context claim", () => {
+    const v = p.vehiclesById.get('funding-bill')!;
+    expect(v.name).toBe('March 19 funding bill');
+    expect(v.description).toMatch(/runs out on March 19, 2027\.$/);
+    const f = parts();
+    f.facts.context.claims.find((c) => c.id === 'fx-deadline')!.value = '2027-04-30';
+    expect(build(f).vehiclesById.get('funding-bill')!.name).toBe('April 30 funding bill');
+    f.content.vehicles[0]!.deadline = 'no-such-claim';
+    expect(() => build(f)).toThrow(/claim "no-such-claim" is not in/);
+    const g = parts();
+    delete g.content.vehicles[0]!.deadline;
+    expect(validatePoliticsContent(g.content).join('\n')).toMatch(/unknown placeholder \{deadline\}/);
   });
   it('the trade rule: one wanted item offsets one opposed area', () => {
     const offset = assessPlan(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill');

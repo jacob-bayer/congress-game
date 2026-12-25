@@ -10,7 +10,11 @@ export interface LoadedDataset {
   politics?: Politics;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** The player's local date as YYYY-MM-DD (toISOString is UTC, already tomorrow by evening in US time zones). */
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 /** The shipped political layer for the 2026 dataset. A bad politics file never takes the game down: it logs and the view is left out. */
 function loadPolitics(dataset: Dataset, includeDrafts = false): Politics | undefined {
