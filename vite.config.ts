@@ -24,9 +24,34 @@ function forbidDevFixtures(): Plugin {
   };
 }
 
+/**
+ * Cloudflare Web Analytics (cookieless, no personal data). The site is registered in Cloudflare for
+ * the live host; the token is public by design (it ships in every page). Added to production builds
+ * only, and the loader runs only on the live host, so dev servers, `pnpm preview` and the smoke test
+ * never send beacons.
+ */
+export const ANALYTICS_HOST = 'jacobbayer.dev';
+export const ANALYTICS_TOKEN = '1938cc6b7a9345d9934e977026881bc4';
+
+function webAnalytics(): Plugin {
+  return {
+    name: 'web-analytics',
+    apply: 'build',
+    transformIndexHtml() {
+      const loader =
+        `if (location.hostname === ${JSON.stringify(ANALYTICS_HOST)}) {` +
+        `var s = document.createElement('script');` +
+        `s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';` +
+        `s.setAttribute('data-cf-beacon', ${JSON.stringify(JSON.stringify({ token: ANALYTICS_TOKEN }))});` +
+        `document.head.appendChild(s); }`;
+      return [{ tag: 'script', children: loader, injectTo: 'body' }];
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [forbidDevFixtures()],
+  plugins: [forbidDevFixtures(), webAnalytics()],
   build: {
     target: 'es2022',
   },
