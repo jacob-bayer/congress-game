@@ -1,0 +1,78 @@
+name: Deploy to GitHub Pages
+
+# One Pages site, two builds: main at the site root, and the politics-mvp branch as a public preview
+# under preview/ (production build, noindex, with a preview label). Every run builds the current
+# head of both branches, so it doesn't matter which push started it.
+#
+# The github-pages environment only accepts deployments from main, so a push to politics-mvp
+# doesn't deploy from its own ref: politics-mvp's .github/workflows/preview-trigger.yml dispatches
+# this workflow on main instead.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never cancel a deploy in flight. A run that is still waiting is replaced by a newer one, and every
+# run builds both branch heads, so the newest run always deploys the newest code.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          ref: politics-mvp
+          path: preview-src
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            preview-src/pnpm-lock.yaml
+
+      - name: Main site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
+
+      # A broken preview must never block the main site: on failure, main deploys without preview/.
+      - name: Preview (politics-mvp)
+        continue-on-error: true
+        working-directory: preview-src
+        env:
+          VITE_PREVIEW: '1'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build --base /congress-game/preview/
+          rm -rf ../dist/preview
+          cp -R dist ../dist/preview
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

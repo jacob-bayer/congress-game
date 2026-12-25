@@ -49,7 +49,7 @@ Source of truth for the numbers: `data/facts/` (see `05`). `02-fiscal-context-la
 - **Size:** curate to about **45–55 options**, keeping the political balance in `02` §4.9.
 - **Numbers status:** most single-year values are estimates from CBO's 10-year totals. Each option carries a `confidence` field. They will be verified against the CBO *Options for Reducing the Deficit: 2027 to 2036* PDF before anything ships.
 - **Framing (user decision, Dec 2026): the March 19, 2027 funding deadline.** The intro, in the NYT's plain voice, says:
-  - Government funding runs out March 19, 2027.
+  - Funding for most of the government runs out March 19, 2027 (lead decision, Dec 24: VA, military construction and Congress are funded for the full year).
   - Democrats take both chambers Jan 3, and President Trump holds the veto.
   - The debt limit returns later in 2027.
   - Deficits are above 6% of GDP.
