@@ -60,6 +60,7 @@ function compileOption(o: ContentOption, fact: OptionFact, years: readonly strin
     kind: fact.kind,
     confidence: fact.confidence,
   };
+  if (o.factId !== o.id) option.factId = o.factId; // omitted when equal: factId defaults to id
   if (o.description !== undefined) option.description = o.description;
   if (fact.taxShare !== undefined) option.taxShare = fact.taxShare;
   if (o.excludes !== undefined) option.excludes = o.excludes;

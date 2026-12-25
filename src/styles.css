@@ -44,6 +44,7 @@
   --badge-text: #fff;
   --shadow: rgba(0, 0, 0, 0.2);
   --shadow-soft: rgba(0, 0, 0, 0.06);
+  --backdrop: rgba(0, 0, 0, 0.4); /* behind the drawer / bottom sheet */
   --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --serif: Georgia, 'Times New Roman', Times, serif;
   --sans: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
@@ -102,6 +103,7 @@
     --badge-text: #f4f1ec;
     --shadow: rgba(0, 0, 0, 0.5);
     --shadow-soft: rgba(0, 0, 0, 0.3);
+    --backdrop: rgba(0, 0, 0, 0.6);
     --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%231b1a18' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
@@ -143,6 +145,7 @@
   --badge-text: #f4f1ec;
   --shadow: rgba(0, 0, 0, 0.5);
   --shadow-soft: rgba(0, 0, 0, 0.3);
+  --backdrop: rgba(0, 0, 0, 0.6);
   --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%231b1a18' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
@@ -828,7 +831,7 @@ a {
   padding-top: 10px;
   padding-bottom: 10px;
 }
-.group .option:last-child {
+.group .option:last-of-type {
   padding-bottom: 16px;
 }
 
@@ -1098,5 +1101,1050 @@ a {
   }
   .share-row {
     flex-direction: column;
+  }
+}
+
+/* ======================================================================================
+ * Political layer: the opt-in "Could it pass?" view (docs/politics/00-synthesis.md §1, §4.6).
+ * Display rules: no party colors (ink shapes only), fixed actor order, every failing step listed.
+ * Everything here is hidden in "Your budget", which stays exactly as it was.
+ * ====================================================================================== */
+
+.view-budget .law-only,
+.view-law .budget-only {
+  display: none;
+}
+
+/* A button that reads as a quiet text link: "Could this pass? ▸", "Why ▸". */
+.link-btn {
+  padding: 0;
+  font: inherit;
+  color: var(--link);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.link-btn:hover {
+  text-decoration-thickness: 2px;
+}
+.link-btn .caret {
+  display: inline-block;
+  text-decoration: none;
+}
+.link-btn[aria-expanded='true'] .caret {
+  transform: rotate(90deg);
+}
+
+/* The entry point in "Your budget": one quiet line under the split, and the same in the completion panel. */
+.view-link {
+  font-size: 12.5px;
+}
+.split .view-link {
+  margin-top: 2px;
+}
+.completion .view-link {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+/* Two-way switch: ( Your budget | Could it pass? ) */
+.view-toggle {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--btn-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.view-toggle-btn {
+  padding: 4px 10px;
+  font: 600 12.5px var(--sans);
+  color: var(--btn-text);
+  background: var(--btn-bg);
+  border: 0;
+  cursor: pointer;
+}
+.view-toggle-btn + .view-toggle-btn {
+  border-left: 1px solid var(--btn-border);
+}
+.view-toggle-btn:hover {
+  background: var(--btn-hover);
+}
+.view-toggle-btn[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.view-toggle-btn:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Small-caps labels shared by the strip, the stance lines and the panels. */
+.pol-label {
+  font: 400 11px/1.3 var(--sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+.beta {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  font: 700 9.5px/1.5 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  vertical-align: 1px;
+}
+
+/* Ratings: the four path steps. Text, not color, carries the meaning; only "Has a path" takes the
+   accent, as a closed gap does. */
+.rating {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.rating.is-path {
+  color: var(--accent);
+}
+
+/* Stance glyphs (src/ui/politics/glyphs.ts) */
+.glyph {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--ink);
+  vertical-align: -2px;
+}
+.glyph-fill {
+  fill: currentColor;
+}
+.glyph-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.glyph-q {
+  stroke-width: 1.7;
+}
+.glyph.is-inferred .glyph-ring {
+  stroke-dasharray: 2.2 1.7;
+}
+
+/* ---------- Gate strip (in the sticky scoreboard) ---------- */
+
+.gate-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 13px;
+}
+.gates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gate {
+  white-space: nowrap;
+}
+.gate + .gate::before {
+  content: '·';
+  margin: 0 8px;
+  color: var(--faint);
+}
+.gate-name {
+  color: var(--text);
+}
+.gate-empty {
+  color: var(--muted);
+}
+.gate-cap {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+.gate-strip [hidden] {
+  display: none;
+}
+.gate-overall {
+  white-space: nowrap;
+}
+.gate-overall .arrow {
+  margin-right: 6px;
+  color: var(--faint);
+}
+.gate-strip .view-toggle {
+  margin-left: auto;
+}
+
+/* ---------- Vehicle line (above the first section) ---------- */
+
+.vehicle-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: start;
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 13px;
+}
+.vehicle-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.vehicle-field label {
+  font-weight: 700;
+  color: var(--ink);
+}
+.select {
+  max-width: 100%;
+  padding: 4px 8px;
+  font: 13px var(--sans);
+  color: var(--btn-text);
+  background: var(--btn-bg);
+  border: 1px solid var(--control-border);
+  border-radius: 3px;
+}
+.vehicle-pick {
+  color: var(--text);
+}
+.vehicle-desc,
+.vehicle-note {
+  margin: 6px 0 0;
+  max-width: 46em;
+  color: var(--muted);
+}
+.vehicle-note {
+  font-style: italic;
+}
+.vehicle-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+.vehicle-meta .btn {
+  margin-top: 4px;
+}
+.asof {
+  color: var(--muted);
+}
+.asof.is-stale {
+  color: var(--text);
+  font-style: italic;
+}
+
+/* ---------- Stance line under each option (a sibling of the option's <label>) ---------- */
+
+.view-law .option {
+  padding-bottom: 6px;
+}
+.category-items > .stance {
+  border-top: 0;
+}
+.stance {
+  /* Lines up with the option's text column and stays clear of the two number columns. */
+  padding: 0 calc(var(--col) * 2 + 12px) 14px 60px;
+  font-size: 12px;
+}
+.group .stance:last-child {
+  padding-bottom: 16px;
+}
+.option.is-selected + .stance {
+  background-color: var(--row-selected);
+  background-image: repeating-linear-gradient(to bottom, var(--rule) 0 3px, transparent 3px 6px);
+  background-size: 1px 100%;
+  background-repeat: no-repeat;
+  background-position: right var(--col) top 0;
+}
+.stance-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+.stance-actors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+}
+.stance-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.stance-group + .stance-group::before {
+  content: '·';
+  margin: 0 7px;
+  color: var(--faint);
+}
+.stance-chamber {
+  margin-right: 2px;
+  color: var(--muted);
+}
+.stance-actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.stance-actor + .stance-actor {
+  margin-left: 5px;
+}
+.stance-why {
+  margin-left: auto;
+  /* A larger touch target without moving the line. */
+  padding: 6px 4px;
+  margin-top: -6px;
+  margin-bottom: -6px;
+  font-size: 12.5px;
+}
+.stance-vehicle {
+  margin: 3px 0 0;
+  color: var(--text);
+}
+.stance-note {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* An option that can't ride on the chosen vehicle: dimmed (in this view only), never deselected. */
+.view-law .option.is-ineligible .title {
+  color: var(--muted);
+}
+.view-law .option.is-ineligible .desc {
+  color: var(--faint);
+}
+.view-law .option.is-ineligible:not(.is-selected) .num {
+  color: var(--tick);
+}
+
+/* "Why ▸" expands one row per actor, in place. */
+.why-panel {
+  margin-top: 8px;
+  padding: 8px 0 4px 12px;
+  border-left: 3px solid var(--rule);
+  font-size: 13px;
+}
+.why-own {
+  margin: 0 0 8px;
+}
+.why-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.why-item {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  gap: 1px 12px;
+}
+.why-actor {
+  font-weight: 700;
+  color: var(--ink);
+}
+.why-stance {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+}
+.why-reason,
+.why-meta {
+  grid-column: 2;
+  margin: 0;
+}
+.why-reason {
+  color: var(--text);
+}
+.why-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.why-note {
+  grid-column: 2;
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.why-foot {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.is-stale-text {
+  font-style: italic;
+  color: var(--text);
+}
+
+/* ---------- Compact bar: a third row, only in "Could it pass?" (phones and short screens) ---------- */
+
+.compact-law {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding-top: 3px;
+  border-top: 1px solid var(--rule-soft);
+  cursor: pointer;
+}
+.compact-law .compact-gates {
+  color: var(--muted);
+}
+.compact-law .caret {
+  margin-left: auto;
+  color: var(--link);
+}
+
+/* ---------- Drawer (desktop, iPad) / bottom sheet (phone) ---------- */
+
+html.has-sheet {
+  overflow: hidden;
+}
+.sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(580px, 100vw);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-left: 1px solid var(--rule);
+  box-shadow: -6px 0 24px var(--shadow);
+}
+.sheet.is-wide {
+  width: min(940px, 100vw);
+}
+.sheet[open] {
+  animation: sheet-in-side 0.18s ease-out;
+}
+.sheet::backdrop {
+  background: var(--backdrop, rgba(0, 0, 0, 0.45));
+}
+@keyframes sheet-in-side {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+@keyframes sheet-in-up {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+.sheet-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.sheet-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 10px 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.sheet-grip {
+  display: none;
+}
+.sheet-title {
+  flex: 1;
+  margin: 0;
+  font: 400 22px/1.2 var(--serif);
+  color: var(--ink);
+}
+.sheet-title:focus {
+  outline: none;
+}
+.sheet-title:focus-visible {
+  outline: 3px solid var(--accent);
+}
+.sheet-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: 400 26px/1 var(--sans);
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.sheet-close:hover {
+  color: var(--ink);
+  background: var(--row-hover);
+  border-color: var(--rule);
+}
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 22px 32px;
+  font-size: 14px;
+}
+.sheet-body > :first-child {
+  margin-top: 0;
+}
+
+/* Shared inside the panels */
+.pol-section {
+  margin-top: 22px;
+}
+.pol-section > h3 {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  font: 400 13px/1.3 var(--serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--heading);
+  border-bottom: 2px solid var(--ink);
+}
+.pol-section p {
+  margin: 0 0 8px;
+}
+.caption {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--muted);
+}
+.source-link {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pol-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.sheet .plan-table {
+  margin: 8px 0 12px;
+}
+
+/* ---------- Debrief ---------- */
+
+.debrief-verdict {
+  margin: 0 0 4px;
+  font: 400 19px/1.4 var(--serif);
+  color: var(--ink);
+}
+.debrief-reasons {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.5em;
+}
+.debrief-reasons li::marker {
+  font-weight: 700;
+  color: var(--heading);
+}
+.reason-gate {
+  font-weight: 700;
+  color: var(--ink);
+}
+.reason-sources {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.debrief-figure {
+  font-size: 15px;
+}
+.windows {
+  display: grid;
+  grid-template-columns: minmax(8em, max-content) minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+.windows dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+.windows dd {
+  margin: 0;
+}
+
+/* ---------- "Where they stand": area × actor ---------- */
+
+.stand-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.stand-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.stand-wrap {
+  overflow-x: auto;
+  margin: 0 -22px;
+  padding: 0 22px;
+}
+.stand-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.stand-table th,
+.stand-table td {
+  padding: 6px 8px 6px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.stand-table thead th {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  vertical-align: bottom;
+  border-bottom: 2px solid var(--ink);
+}
+.stand-table tbody th {
+  min-width: 9em;
+  font-weight: 400;
+  color: var(--ink);
+}
+.stand-table th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+}
+.stand-th-short {
+  display: none;
+}
+.stand-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.stand-date {
+  display: block;
+  font-size: 11px;
+  color: var(--faint);
+}
+.stand-cell a {
+  color: var(--link);
+}
+
+/* ---------- "How we rate" ---------- */
+
+.method p,
+.method li {
+  max-width: 44em;
+}
+.method ol,
+.method ul {
+  margin: 0 0 8px;
+  padding-left: 1.4em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .view-toggle-btn[aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 719.98px) {
+  .gate-strip {
+    font-size: 12.5px;
+  }
+  .gate-strip .view-toggle {
+    margin-left: 0;
+  }
+  .view-toggle-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  .vehicle-line {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+  .vehicle-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .select {
+    min-height: 44px;
+    font-size: 16px; /* 16px stops iOS zooming in on focus */
+  }
+
+  .stance {
+    padding: 0 4px 12px 44px;
+  }
+  .option.is-selected + .stance {
+    background-image: none;
+  }
+  .stance-why {
+    padding: 10px 6px;
+    margin-top: -10px;
+    margin-bottom: -10px;
+  }
+  .why-panel {
+    padding-left: 10px;
+  }
+  .why-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .why-reason,
+  .why-meta,
+  .why-note {
+    grid-column: 1;
+  }
+
+  /* Bottom sheet */
+  .sheet,
+  .sheet.is-wide {
+    inset: auto 0 0 0;
+    width: 100%;
+    height: auto;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -6px 24px var(--shadow);
+  }
+  .sheet[open] {
+    animation-name: sheet-in-up;
+  }
+  .sheet-panel {
+    height: auto;
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+  .sheet-head {
+    padding: 16px 8px 8px 16px;
+  }
+  .sheet-grip {
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: var(--rule);
+  }
+  .sheet-title {
+    font-size: 20px;
+  }
+  .sheet-body {
+    padding: 12px 16px 28px;
+  }
+  .stand-wrap {
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+  .stand-table tbody th {
+    min-width: 7.5em;
+  }
+  .stand-th-short {
+    display: block;
+  }
+  /* Glyphs only on phones; the words (and full headers) stay for screen readers. */
+  .stand-th-full,
+  .stand-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .windows {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .windows dd {
+    margin-bottom: 8px;
+  }
+}
+
+/* ---------- Trades: "What each side needs", the balance, the seat chart ---------- */
+
+/* The filter hides the option row and its stance block (a sibling, not a child, of the row). */
+.view-law .option.is-filtered,
+.view-law .stance.is-filtered {
+  display: none;
+}
+.wanted-field {
+  grid-column: 1 / -1;
+}
+.wanted-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+.tag {
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.trades {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  font-size: 13px;
+}
+.trades[hidden],
+.debrief-trades[hidden] {
+  display: none;
+}
+.ledger-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ledger-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ledger-row {
+  padding: 5px 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.ledger-line {
+  margin: 0;
+}
+.ledger-actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 4px;
+}
+.ledger-parts {
+  color: var(--text);
+}
+.ledger-row.is-settled .ledger-parts {
+  color: var(--muted);
+}
+.ledger-rulesout {
+  margin: 2px 0 0 18px;
+  color: var(--text);
+}
+.ledger-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 4px 0 0 18px;
+}
+.ledger-suggest-label {
+  color: var(--muted);
+}
+.chip {
+  max-width: 100%;
+  padding: 2px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--bg, transparent);
+  color: var(--link);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--link);
+}
+.chip:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+
+.balance {
+  margin: 0 0 8px;
+}
+.balance-title {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+.balance-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 4px;
+  min-height: 16px;
+}
+.balance-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.balance-side.is-left {
+  justify-content: flex-end;
+}
+.balance-mid {
+  align-self: stretch;
+  background: var(--ink);
+}
+.balance-box {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+}
+.balance-box.is-ruled {
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+}
+.balance-box.is-ruled .glyph {
+  width: 13px;
+  height: 13px;
+}
+.balance-labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+  margin: 3px 0 0;
+}
+.balance-labels .is-left {
+  text-align: right;
+}
+.balance-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 16px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.balance-key .balance-box {
+  width: 10px;
+  height: 10px;
+  vertical-align: -1px;
+}
+
+.debrief-trades {
+  margin-top: 20px;
+}
+.seat-chambers {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+.seat-chamber {
+  margin: 0;
+}
+.seat-chamber figcaption {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.seat-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  color: var(--ink);
+}
+.seat {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.seat-filled {
+  fill: currentColor;
+}
+.seat-fill {
+  fill: currentColor;
+}
+.seat-slash {
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.seat-unknown,
+.seat-vacant {
+  stroke-dasharray: 1.5 1.5;
+  opacity: 0.6;
+}
+.seat-threshold {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 2;
+}
+.seat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.seat-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.seat-vacant-key {
+  width: 9px;
+  height: 9px;
+  border: 1px dashed currentColor;
+  border-radius: 50%;
+}
+@media (max-width: 719.98px) {
+  .trades {
+    padding: 8px 12px;
   }
 }

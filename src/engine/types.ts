@@ -19,6 +19,8 @@ export interface Option {
   type: 'option';
   /** Short, stable id (lowercase letters, digits, hyphens). It is what share links encode. */
   id: string;
+  /** The fact (data/facts/options.json) this option presents; the political layer keys on it. Defaults to `id`. */
+  factId?: string;
   title: string;
   description?: string;
   /**

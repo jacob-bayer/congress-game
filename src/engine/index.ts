@@ -11,3 +11,7 @@ export * from './format';
 export * from './facts';
 export * from './content';
 export * from './compile';
+export * from './politics-types';
+export * from './politics';
+export { compilePolitics, PoliticsError, type CompileOptions } from './politics-compile';
+export { validatePositions, validateProcedure, validatePoliticsContent, bannedWordsIn, contentStrings } from './politics-validate';

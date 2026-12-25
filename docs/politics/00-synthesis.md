@@ -1,6 +1,6 @@
 # Political layer: proposed MVP
 
-Owner: synthesizer. Date: Dec 24, 2026. **Status: a proposal for the user to approve or amend.** Nothing here is built.
+Owner: synthesizer. Date: Dec 24, 2026. **Status: approved Dec 24, 2026, with every §8 recommendation accepted.** Being built on branch `politics-mvp`.
 Inputs: `vote-modeler.md`, `game-designer.md`, `hill-insider.md` (this folder), `docs/03`, `docs/05`. Seed data: `scout-2026-12.md` (due; not yet landed when this was written).
 fact-checker's Dec 24 corrections (seats, overrides, the President's statements, historical tallies and deal sizes, recomputed sums) are folded in. Items still marked **(pending …)** await a source.
 
@@ -181,7 +181,7 @@ Reasons are structured as `{ template, params, sources }`. The wording comes fro
   - About Feb 2027: the President's FY2028 budget, the first `formal` source for most of his column (pending), and CBO's new baseline.
   - March 19: SAPs.
   - The debt-limit run-up.
-- **Staleness.** Every cell shows its date. `check:politics` flags cells older than the content threshold: proposed 30 days while a mapped deadline is within 60 days, 90 days otherwise (vote-modeler §8.2 proposes 30). A stale cell's rating is **never changed silently**. The Why row says "Last confirmed [date]", and the scoreboard shows the oldest date that bears on the plan. Release builds run the check. Example: the President called for ending the carried-interest treatment in Feb and May 2025, and no 2026 statement has been found, so that cell starts stale and is a priority for the scout.
+- **Staleness.** Every cell shows its date. `check:politics` flags cells older than the content threshold: proposed 30 days while a mapped deadline is within 60 days, 90 days otherwise (vote-modeler §8.2 proposes 30). A stale cell's rating is **never changed silently**. The Why row says "Last confirmed [date]", and the scoreboard shows the range of statement dates that bear on the plan, oldest to newest, so the oldest date stays visible (lead decision, Dec 24). Release builds run the check. Example: the President called for ending the carried-interest treatment in Feb and May 2025, and no 2026 statement has been found, so that cell starts stale and is a priority for the scout.
 - **Weekly scout.** It opens two kinds of PR to `data/`. Neither merges automatically; the user merges per CLAUDE.md.
   1. **Mechanical:** seats, vacancies, roles, calendar dates, X-date updates, new SAP and CBO links. Mergeable once tests pass.
   2. **Judgment:** new or changed stances. Each comes with the quote, the archive link, the hash, the quote check, the mirror note, and a **rating diff** on reference plans ("the overlap plan's Senate step moved from Needs a trade to Long shot because …").
@@ -240,3 +240,13 @@ GD = game-designer, VM = vote-modeler, HI = hill-insider.
 | 3. UI | Toggle, stance lines, gate strip, vehicle line, debrief, the table, "How we rate"; phone layout and bottom sheets; smoke-test additions. | M (1–2 weeks) |
 | 4. Hardening | Vocabulary lint, the scout PR workflow (quote check, rating diffs), both-sides reader test, backtest-lite. Fold in the fact-checker's corrections. | S–M |
 | v2 (later) | Bloc wings, the 60th-vote hints, real-plan presets, yardsticks of past deals, durability tags, a commission card, search with trades. Member-level only behind replays. | M–L |
+
+## 10. Trade help (Dec 24, user request)
+
+The user asked for more help with trades: a balance indicator and a member-by-member breakdown. The MVP adds the parts that follow from the §4.2 rule as it stands, with no new rule and no weights.
+- **Ledger** (`tradeLedger`): for each role, its opposed areas, the wanted items in the plan, the shortfall (opposed areas minus wanted items, floored at 0), and any fired rules-out (never offsettable). Rows are marked `needed` when the vehicle's gates count that role.
+- **Suggestions:** up to three options per role with a shortfall. Each is one the role wants, that the vehicle can carry, and that can be added without dropping a selected option. Options that leave no other needed role worse off (by gate rating) come first, then the largest FY2036 savings.
+- **Balance bar** (`partyBalance`): per party, over its needed roles, with the President counted with his party as in the coverage audit. It holds counts only: opposed areas, wanted items, the shortfall, and roles with a rules-out.
+- **Tags** (`wantedBy`): the roles that want or are open to an option.
+- **Seat charts** (`chamberSeats`): seats by party per chamber from `procedure.json` (vacancies counted), the vehicle's threshold computed as for the gates, and each caucus's standing on the plan. Independents count with the caucus they sit with. **The chart shades seats by party standing. It is not a vote prediction:** every seat of a caucus gets the same shade. Member-level modeling stays deferred (§2, v2).
+- A party-mirror symmetry test covers the ledger, the balance and the seat shading.

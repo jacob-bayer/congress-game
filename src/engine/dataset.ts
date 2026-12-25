@@ -174,6 +174,7 @@ export function parseDataset(raw: unknown): Dataset {
     claimId(option.id, where);
     const label = `${where} (${String(option.id)})`;
     if (!isNonEmptyString(option.title)) fail(`${label}: "title" must be a non-empty string`);
+    if (option.factId !== undefined && !isNonEmptyString(option.factId)) fail(`${label}: "factId" must be a non-empty string`);
     if (option.description !== undefined && typeof option.description !== 'string') {
       fail(`${label}: "description" must be a string`);
     }

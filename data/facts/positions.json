@@ -1,0 +1,1409 @@
+{
+  "$comment": "Where each role stands, by area (docs/politics/00-synthesis.md §3–4). Roles are coded for the 120th Congress (from Jan. 3, 2027, Democrats hold both majorities). Reviewed by scout; fact-checker's mirror-question pass done Dec 24, 2026 (records without \"fact-checker\" are held for a decision). Research notes: docs/politics/scout-2026-12.md and scout-notes-wip.md.",
+  "areas": {
+    "nondefense-discretionary": [
+      "o1",
+      "o2",
+      "o3",
+      "o7"
+    ],
+    "foreign-aid": [
+      "i1"
+    ],
+    "farm-subsidies": [
+      "o4"
+    ],
+    "veterans-disability": [
+      "o5"
+    ],
+    "defense-budget": [
+      "d1",
+      "d2"
+    ],
+    "weapons-programs": [
+      "d3",
+      "d4",
+      "d5"
+    ],
+    "medicaid": [
+      "h1",
+      "h2",
+      "h4",
+      "h5",
+      "h18"
+    ],
+    "medicare-payments": [
+      "h7",
+      "h8",
+      "h15",
+      "h9",
+      "h12",
+      "h13",
+      "h17",
+      "h19",
+      "h16"
+    ],
+    "medicare-beneficiaries": [
+      "h6",
+      "h14"
+    ],
+    "health-tax-exclusion": [
+      "h10",
+      "h11"
+    ],
+    "payroll-tax-cap": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "social-security-benefits": [
+      "s4",
+      "s5",
+      "s7",
+      "s8",
+      "s10",
+      "s11"
+    ],
+    "income-tax-rates": [
+      "r1",
+      "r2",
+      "r4",
+      "r5"
+    ],
+    "investment-income": [
+      "r7",
+      "r9"
+    ],
+    "itemized-deductions": [
+      "r13",
+      "r14"
+    ],
+    "business-taxes": [
+      "r10",
+      "r11",
+      "r21"
+    ],
+    "energy-taxes": [
+      "r19",
+      "r17"
+    ],
+    "new-taxes": [
+      "r15",
+      "r16",
+      "r18"
+    ],
+    "tariffs": [
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "health-coverage": [
+      "x1",
+      "x2"
+    ],
+    "food-assistance": [
+      "x3"
+    ],
+    "tax-extension": [
+      "x4"
+    ],
+    "defense-increase": [
+      "x5"
+    ],
+    "tariff-repeal": [
+      "x6"
+    ]
+  },
+  "positions": [
+    {
+      "id": "pres-defense-budget",
+      "actor": "president",
+      "appliesTo": {
+        "area": "defense-budget"
+      },
+      "stance": "opposes",
+      "evidence": "formal",
+      "fit": "directional",
+      "quote": "requests $1.5 trillion in total budgetary resources for 2027",
+      "source": {
+        "sourceId": "omb-fy27-topline-2026-04",
+        "locator": "p. 1, \"Reinvigorate our Nation's Military\""
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "The FY2027 budget asks for a 42 percent increase over 2026; these options cut or freeze defense."
+    },
+    {
+      "id": "pres-defense-increase",
+      "actor": "president",
+      "appliesTo": {
+        "area": "defense-increase"
+      },
+      "stance": "wants",
+      "evidence": "formal",
+      "fit": "exact",
+      "quote": "requests $1.5 trillion in total budgetary resources for 2027",
+      "source": {
+        "sourceId": "omb-fy27-topline-2026-04",
+        "locator": "p. 1"
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "pres-golden-dome",
+      "actor": "president",
+      "appliesTo": {
+        "factIds": [
+          "d3"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "formal",
+      "fit": "similar",
+      "quote": "continuing to invest in innovative programs such as the Golden Dome for America",
+      "source": {
+        "sourceId": "omb-fy27-topline-2026-04",
+        "locator": "p. 1"
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "pres-nondefense-cuts",
+      "actor": "president",
+      "appliesTo": {
+        "factIds": [
+          "o1"
+        ]
+      },
+      "stance": "wants",
+      "evidence": "formal",
+      "fit": "exact",
+      "quote": "Nondefense spending is reduced by $73 billion, or 10 percent",
+      "source": {
+        "sourceId": "omb-fy27-topline-2026-04",
+        "locator": "p. 1"
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "pres-overcapacity-tariffs",
+      "actor": "president",
+      "appliesTo": {
+        "factIds": [
+          "t3"
+        ]
+      },
+      "stance": "wants",
+      "evidence": "official",
+      "fit": "exact",
+      "quote": "Trade Representative has proposed additional tariffs on the following investigated economies",
+      "source": {
+        "sourceId": "ustr-301-overcapacity-2026-11"
+      },
+      "asOf": "2026-11-25",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "USTR proposal for comment; comments due Jan. 5, 2027, hearings from Jan. 25, 2027."
+    },
+    {
+      "id": "pres-income-tax-rates",
+      "actor": "president",
+      "appliesTo": {
+        "area": "income-tax-rates"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law, and the White House describes its lower tax rates as made permanent. We found no proposal from him since to raise rates broadly.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Coded per 00-synthesis Q4 (accepted)."
+    },
+    {
+      "id": "pres-top-rates",
+      "actor": "president",
+      "appliesTo": {
+        "factIds": [
+          "r2",
+          "r5"
+        ]
+      },
+      "stance": "open",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "In any event, Republicans should probably not do it, but I'm OK if they do!!!",
+      "source": {
+        "sourceId": "wtimes-trump-top-rate-2025-05"
+      },
+      "asOf": "2025-05-09",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "His post on a higher rate for incomes above about $2.5 million during the 2025 tax bill. The same report notes he had called a tax on millionaires \"very disruptive\" the month before. Not repeated since, so stale."
+    },
+    {
+      "id": "pres-carried-interest",
+      "actor": "president",
+      "appliesTo": {
+        "factIds": [
+          "r7"
+        ]
+      },
+      "stance": "wants",
+      "evidence": "official",
+      "fit": "exact",
+      "quote": "the president also wants to abolish the \"carried interest tax deduction loophole.\"",
+      "source": {
+        "sourceId": "cbs-carried-interest-2025-02"
+      },
+      "asOf": "2025-01-06",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "The press secretary's Jan. 6, 2025 statement, reported by CBS News. The 2025 law did not include it, and we found no 2026 statement, so stale."
+    },
+    {
+      "id": "pres-ss-benefits",
+      "actor": "president",
+      "appliesTo": {
+        "area": "social-security-benefits"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "President Donald J. Trump repeatedly promised to preserve and protect Social Security for every eligible American",
+      "source": {
+        "sourceId": "wh-social-security-2025-08"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "politifact-ss-medicare-2026-02"
+        }
+      ],
+      "asOf": "2025-08-14",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "PolitiFact (Feb. 19, 2026) quotes his 2023 promise, \"I will not lay a finger on Medicare or Social Security,\" and finds no direct benefit cuts so far. Repeated official statements could support rules-out; coded opposes until a formal document states it."
+    },
+    {
+      "id": "pres-medicaid-restoration",
+      "actor": "president",
+      "appliesTo": {
+        "factIds": [
+          "x2"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would reverse that law's Medicaid and coverage changes.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "vamercury-kaine-2026-11"
+        }
+      ],
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Counter-signal: CMS let states delay complying with some of those changes by six months (Nov. 13, 2026, as described by Sen. Kaine)."
+    },
+    {
+      "id": "pres-snap-restoration",
+      "actor": "president",
+      "appliesTo": {
+        "area": "food-assistance"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would reverse that law's SNAP changes.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "hmaj-aca-credits",
+      "actor": "house-majority",
+      "appliesTo": {
+        "factIds": [
+          "x1"
+        ]
+      },
+      "stance": "wants",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "reinstating the tax credits that many people use to help buy insurance under the Affordable Care Act",
+      "source": {
+        "sourceId": "ap-jeffries-agenda-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "tnd-jeffries-agenda-2026-12"
+        }
+      ],
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "First-month item in the House Democratic leader's agenda."
+    },
+    {
+      "id": "hmaj-medicaid-restoration",
+      "actor": "house-majority",
+      "appliesTo": {
+        "factIds": [
+          "x2"
+        ]
+      },
+      "stance": "wants",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "reversing the Republican cuts to the Medicaid healthcare program",
+      "source": {
+        "sourceId": "ap-jeffries-agenda-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "tnd-jeffries-agenda-2026-12"
+        }
+      ],
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "hmaj-snap-restoration",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "food-assistance"
+      },
+      "stance": "wants",
+      "evidence": "reported",
+      "fit": "exact",
+      "quote": "fully repeal the GOP cuts to the Supplemental Nutrition Assistance Program and food aid",
+      "source": {
+        "sourceId": "ap-jeffries-agenda-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "dailycaller-house-chairs-2026-12"
+        }
+      ],
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "First-100-days item. The incoming Agriculture chair introduced a bill to reverse the SNAP cuts in March 2026 (Daily Caller)."
+    },
+    {
+      "id": "hmaj-tariff-repeal",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "tariff-repeal"
+      },
+      "stance": "wants",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "repealing President Donald Trump's tariffs",
+      "source": {
+        "sourceId": "ap-jeffries-agenda-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "tnd-jeffries-agenda-2026-12"
+        }
+      ],
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "hmaj-tariffs",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "tariffs"
+      },
+      "stance": "opposes",
+      "evidence": "reported",
+      "fit": "directional",
+      "quote": "repealing President Donald Trump's tariffs",
+      "source": {
+        "sourceId": "ap-jeffries-agenda-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "tnd-jeffries-agenda-2026-12"
+        }
+      ],
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "These options raise tariffs; the stated aim is to repeal the President's tariffs."
+    },
+    {
+      "id": "hmaj-nondefense-cuts",
+      "actor": "house-majority",
+      "appliesTo": {
+        "factIds": [
+          "o1"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "exact",
+      "quote": "just slashing domestic investments",
+      "source": {
+        "sourceId": "hbc-dems-fy27-budget-2026-04",
+        "locator": "closing paragraph (\"Wrong on Policies\")"
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "House Budget Committee Democrats' fact sheet on the FY2027 request."
+    },
+    {
+      "id": "hmaj-tax-extension",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "tax-extension"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would extend that law's temporary provisions.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "The option also covers provisions such as the deductions for tips and overtime; we found no 2027 Democratic statement on those."
+    },
+    {
+      "id": "hmaj-medicaid-cuts",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "medicaid"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the leader's first stated priority is reversing the 2025 law's Medicaid cuts; these options would cut federal Medicaid spending further.",
+      "source": {
+        "sourceId": "ap-jeffries-agenda-2026-12"
+      },
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "hmin-defense-budget",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "defense-budget"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "provides a total discretionary allocation of $1.072 trillion",
+      "source": {
+        "sourceId": "hac-defense-fy27-2026-06"
+      },
+      "asOf": "2026-06-24",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "The House Appropriations Committee's FY2027 defense bill, written by its Republican majority, 27.8 percent above FY2026 (AAF)."
+    },
+    {
+      "id": "hmin-income-tax-rates",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "income-tax-rates"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. These options would raise income tax rates above that law's levels.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "hmin-medicaid-restoration",
+      "actor": "house-minority",
+      "appliesTo": {
+        "factIds": [
+          "x2"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would reverse that law's Medicaid and coverage changes.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "hmin-snap-restoration",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "food-assistance"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would reverse that law's SNAP changes.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "The House passed the farm bill with the two-year cost-share delay 376 to 43 (Dec. 11, 2026)."
+    },
+    {
+      "id": "smaj-aca-credits",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "factIds": [
+          "x1"
+        ]
+      },
+      "stance": "wants",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "restoration of tax credits for Affordable Care Act insurance plans",
+      "source": {
+        "sourceId": "ap-schumer-agenda-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "opb-wyden-2026-11"
+        }
+      ],
+      "asOf": "2026-12-07",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "smaj-medicaid-restoration",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "factIds": [
+          "x2"
+        ]
+      },
+      "stance": "wants",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "reversing the cuts Republicans made to Medicaid",
+      "source": {
+        "sourceId": "opb-wyden-2026-11"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "vamercury-kaine-2026-11"
+        }
+      ],
+      "asOf": "2026-11-09",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Kaine, the incoming Budget chair, says these items \"will be in a reconciliation bill\" in spring 2027."
+    },
+    {
+      "id": "smaj-snap-restoration",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "food-assistance"
+      },
+      "stance": "wants",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "promises to reverse Republican-led changes to Medicaid and food assistance",
+      "source": {
+        "sourceId": "vamercury-kaine-2026-11"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "npr-farm-bill-2026-12"
+        }
+      ],
+      "asOf": "2026-11-27",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout"
+      ]
+    },
+    {
+      "id": "smaj-tariff-repeal",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "tariff-repeal"
+      },
+      "stance": "wants",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "a repeal of President Donald Trump's tariff hikes",
+      "source": {
+        "sourceId": "ap-schumer-agenda-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "opb-wyden-2026-11"
+        }
+      ],
+      "asOf": "2026-12-07",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Wyden, the incoming Finance chair, names the Canada tariffs first."
+    },
+    {
+      "id": "smaj-tariffs",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "tariffs"
+      },
+      "stance": "opposes",
+      "evidence": "reported",
+      "fit": "directional",
+      "quote": "a repeal of President Donald Trump's tariff hikes",
+      "source": {
+        "sourceId": "ap-schumer-agenda-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "opb-wyden-2026-11"
+        }
+      ],
+      "asOf": "2026-12-07",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "These options raise tariffs; the stated aim is to repeal the President's tariff increases."
+    },
+    {
+      "id": "smaj-defense-increase",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "defense-increase"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "exact",
+      "quote": "instead of giving the Pentagon more money than they can even figure out what to do with",
+      "source": {
+        "sourceId": "sac-murray-fy27-request-2026-04"
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Murray, then Vice Chair and from Jan. 3 chair of Senate Appropriations. Sen. Gallego (Dec. 5, 2026) called a $1.5 trillion deal \"not realistic\" (Breaking Defense).",
+      "additionalSources": [
+        {
+          "sourceId": "bd-vought-defense-2026-12"
+        }
+      ]
+    },
+    {
+      "id": "smaj-nondefense-cuts",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "factIds": [
+          "o1"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "exact",
+      "quote": "I'd rip up President Trump's budget and make sure Congress wrote a new one instead",
+      "source": {
+        "sourceId": "sac-murray-fy27-request-2026-04"
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "smaj-top-rates",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "factIds": [
+          "r2",
+          "r5"
+        ]
+      },
+      "stance": "open",
+      "evidence": "reported",
+      "fit": "directional",
+      "quote": "floated the idea of increasing the effective tax rate for ultra-wealthy individuals",
+      "source": {
+        "sourceId": "opb-wyden-2026-11"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "ap-social-security-2026-12"
+        }
+      ],
+      "asOf": "2026-11-09",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Wyden; AP (Dec. 15) reports he has suggested a billionaires' income tax. No specific rate proposal found."
+    },
+    {
+      "id": "smaj-ss-benefits",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "social-security-benefits"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "without cutting benefits",
+      "source": {
+        "sourceId": "ap-social-security-2026-12"
+      },
+      "asOf": "2026-12-15",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Wyden's spokesperson: he will work with every member who wants to address solvency without cutting benefits."
+    },
+    {
+      "id": "smaj-tax-extension",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "tax-extension"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would extend that law's temporary provisions.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "The option also covers provisions such as the deductions for tips and overtime; we found no 2027 Democratic statement on those."
+    },
+    {
+      "id": "smaj-medicaid-cuts",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "medicaid"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the incoming Finance chair's first stated priority is reversing the 2025 law's Medicaid cuts; these options would cut federal Medicaid spending further.",
+      "source": {
+        "sourceId": "opb-wyden-2026-11"
+      },
+      "asOf": "2026-11-09",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "smin-defense-budget",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "defense-budget"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "provides nearly $1.1 trillion in discretionary funding",
+      "source": {
+        "sourceId": "sac-defense-fy27-summary"
+      },
+      "asOf": "2026-11-16",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Senate Republican appropriators' FY2027 defense bill (released, not marked up)."
+    },
+    {
+      "id": "smin-golden-dome",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "factIds": [
+          "d3"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "$9.4 billion in discretionary funds for Golden Dome initiatives",
+      "source": {
+        "sourceId": "sac-defense-fy27-summary"
+      },
+      "asOf": "2026-11-16",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "smin-defense-increase",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "defense-increase"
+      },
+      "stance": "divided",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "persuade enough Republicans to get to 50",
+      "source": {
+        "sourceId": "cbs-thune-defense-2026-11"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "bd-senate-defense-2026-11"
+        }
+      ],
+      "asOf": "2026-11-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Thune on the $350 billion defense reconciliation request. Senate Republican appropriators moved about $69 billion of it into their regular bill."
+    },
+    {
+      "id": "smin-snap-restoration",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "food-assistance"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "This measure gives states more time to implement that provision, it is not a repeal",
+      "source": {
+        "sourceId": "npr-farm-bill-2026-12"
+      },
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Senate Agriculture Committee Republicans on the farm bill's two-year delay of the SNAP state cost-share (Senate 88 to 9)."
+    },
+    {
+      "id": "smin-medicaid-restoration",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "factIds": [
+          "x2"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would reverse that law's Medicaid and coverage changes.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "smin-income-tax-rates",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "income-tax-rates"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. These options would raise income tax rates above that law's levels.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "pres-farm-subsidies",
+      "actor": "president",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "A strong Bipartisan Victory - Hopefully the first of many I look forward to signing into Law.",
+      "source": {
+        "sourceId": "jtn-trump-farm-bill-2026-12",
+        "locator": "quoting the President on Truth Social"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "cbs-trump-farm-bill-2026-12"
+        },
+        {
+          "sourceId": "rollcall-farm-bill-house-2026-12"
+        }
+      ],
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "On the 2026 farm bill, which would \"increase the amount of 'base acres' eligible for commodity support payments\" (Roll Call, Dec 11); this option eliminates those programs. Directional, as for the other roles: the post praises the whole bill, which also delayed the SNAP cost-share. CBS (Dec 22) reported he would sign it Dec 23. No archived source confirms the signing yet; once one does, the evidence becomes formal (a signed law)."
+    },
+    {
+      "id": "hmaj-farm-subsidies",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "reported",
+      "fit": "directional",
+      "quote": "Democrats were united in support of the bipartisan, bicameral bill",
+      "source": {
+        "sourceId": "rollcall-farm-bill-house-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "cbs-trump-farm-bill-2026-12"
+        }
+      ],
+      "asOf": "2026-12-11",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "House passage 376-43 (Dec 11); Roll Call reports that every no vote on final passage came from Republicans. CBS: \"The farm bill won widespread support from Democrats.\" Directional: the vote was on the whole bill, which also delayed the SNAP cost-share."
+    },
+    {
+      "id": "hmin-farm-subsidies",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. Roll Call reports that the major updates to commodity programs became law in that 2025 law; this option would eliminate those programs. Rep. Jordan, elected minority leader for the 120th Congress, voted for the 2026 farm bill.",
+      "source": {
+        "sourceId": "rollcall-farm-bill-house-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "wh-wftc-2026-03"
+        }
+      ],
+      "asOf": "2026-12-11",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "43 House Republicans voted against the farm bill (Roll Call), several over the year-round E15 provision; no Republican statement against commodity programs found."
+    },
+    {
+      "id": "smaj-farm-subsidies",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "reported",
+      "fit": "directional",
+      "quote": "Senate Minority Leader Charles E. Schumer, D-N.Y. also signaled support for the bill",
+      "source": {
+        "sourceId": "rollcall-farm-bill-house-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "senate-vote-119-2-317"
+        },
+        {
+          "sourceId": "ap-senate-farm-bill-2026-12"
+        }
+      ],
+      "asOf": "2026-12-18",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Senate passage 88-9 (Dec 18): every Democrat voting voted yea, Schumer included (Senate roll call 317). Sen. Klobuchar, the Agriculture ranking Democrat, said the vote showed that \"you can still get things done\" in a \"crazy political environment\" (AP, Dec 18). Directional, as for the House."
+    },
+    {
+      "id": "smin-farm-subsidies",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "farm-subsidies"
+      },
+      "stance": "opposes",
+      "evidence": "reported",
+      "fit": "directional",
+      "quote": "At long last we have a bipartisan, bicameral bill ready to go",
+      "source": {
+        "sourceId": "rollcall-farm-bill-house-2026-12"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "kota-thune-farm-bill-2026-12"
+        },
+        {
+          "sourceId": "senate-vote-119-2-317"
+        },
+        {
+          "sourceId": "ap-senate-farm-bill-2026-12"
+        }
+      ],
+      "asOf": "2026-12-11",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Thune (leader of Senate Republicans). In Senate floor remarks (KOTA, Dec 18) he said of farmers and ranchers: \"The programs that support their operations shouldn’t be one of them.\" Nine Republicans voted no (Barrasso, Johnson, Kennedy, Lee, Lummis, Moody, Paul, Schmitt, Scott of Florida); Barrasso cited the E15 provision. No bloc statement against commodity programs found, so not divided."
+    },
+    {
+      "id": "pres-foreign-aid",
+      "actor": "president",
+      "appliesTo": {
+        "area": "foreign-aid"
+      },
+      "stance": "wants",
+      "evidence": "formal",
+      "fit": "similar",
+      "quote": "a $15.5 billion or 30-percent decrease from the 2026 enacted level",
+      "source": {
+        "sourceId": "omb-fy27-state-2026-04",
+        "locator": "Budget of the U.S. Government FY2027, \"Department of State and Other International Programs\""
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "The request covers State and other international programs; this option cuts international affairs by 25 percent."
+    },
+    {
+      "id": "hmaj-foreign-aid",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "foreign-aid"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "The Trump administration is failing to adequately invest in American diplomacy",
+      "source": {
+        "sourceId": "hacd-sfops-fy27-2026-04"
+      },
+      "asOf": "2026-04-22",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Rep. DeLauro (top Appropriations Democrat, chair from Jan 3) on the House Republicans' FY2027 bill, which the release describes as \"a 6 percent cut\"."
+    },
+    {
+      "id": "hmin-foreign-aid",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "foreign-aid"
+      },
+      "stance": "open",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "$2.69 billion (6%) below the Fiscal Year 2026 enacted level",
+      "source": {
+        "sourceId": "hac-nsrp-fy27-2026-04"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "crfb-approps-watch-fy27"
+        }
+      ],
+      "asOf": "2026-04-28",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "House Appropriations Republicans' FY2027 National Security-State bill (committee 35-27; House passed it 217-209 on Jul 15, per CRFB). Rep. Cole, now the ranking Republican: \"By cutting wasteful programs and demanding accountability from our partners, this legislation ensures every investment is used with purpose.\" A 6 percent cut, not this option's 25 percent, so open (directional), not wants."
+    },
+    {
+      "id": "smaj-foreign-aid",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "foreign-aid"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "The proposal calls for steep cuts to lifesaving assistance and critical efforts that advance American interests around the world. That’s not going to happen.",
+      "source": {
+        "sourceId": "schatz-fy27-budget-2026-04"
+      },
+      "asOf": "2026-04-03",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Schatz, top Democrat on the State-Foreign Operations appropriations subcommittee, on the President's FY2027 request. Coded opposes, not rules-out: rules-out needs explicit language, repeated, from the role's leader or from a caucus or official document, and this is one statement from a subcommittee's top Democrat."
+    },
+    {
+      "id": "pres-medicare-beneficiaries",
+      "actor": "president",
+      "appliesTo": {
+        "area": "medicare-beneficiaries"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "we will always protect Social Security and Medicare",
+      "source": {
+        "sourceId": "npr-sotu-2026-02",
+        "locator": "State of the Union, Feb. 24, 2026 (NPR transcript)"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "politifact-ss-medicare-2026-02"
+        }
+      ],
+      "asOf": "2026-02-24",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "A general pledge; it doesn't name premiums or cost-sharing. Not applied to medicare-payments (provider and plan payments)."
+    },
+    {
+      "id": "smaj-payroll-tax-cap",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "payroll-tax-cap"
+      },
+      "stance": "open",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "ask billionaires to pay their fair share through the payroll and income tax",
+      "source": {
+        "sourceId": "sfc-wyden-ss-2026-08",
+        "locator": "p. 1"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "ap-social-security-2026-12"
+        }
+      ],
+      "asOf": "2026-08-05",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ],
+      "notes": "Sen. Wyden, Finance chair from Jan 3. AP (Dec 15): he \"has suggested passing a billionaires’ income tax and eliminating the payroll tax cap\"; his office: solvency \"without cutting benefits\". No statement from Sen. Schumer found."
+    },
+    {
+      "id": "pres-expensing",
+      "actor": "president",
+      "appliesTo": {
+        "factIds": [
+          "r21"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "exact",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would repeal that law's permanent 100 percent expensing of equipment.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "hmin-expensing",
+      "actor": "house-minority",
+      "appliesTo": {
+        "factIds": [
+          "r21"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "exact",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would repeal that law's permanent 100 percent expensing of equipment.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "smin-expensing",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "factIds": [
+          "r21"
+        ]
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "exact",
+      "rationale": "Our read: the President signed the 2025 tax-and-spending law and Republicans in Congress passed it; the White House says every Democrat in Congress voted against it. This option would repeal that law's permanent 100 percent expensing of equipment.",
+      "source": {
+        "sourceId": "wh-wftc-2026-03"
+      },
+      "asOf": "2026-03-31",
+      "verifiedOn": "2026-12-24",
+      "reviewers": [
+        "scout",
+        "fact-checker"
+      ]
+    }
+  ]
+}

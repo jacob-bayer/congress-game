@@ -71,6 +71,7 @@ Changing the target years or the goal (e.g. to 3% of GDP) becomes a one-line con
 | Compile: the gaps computed from the baseline match the published targets; the feasibility rule holds | design-rule regressions |
 | Engine: fixtures only | logic regressions |
 | UI import boundary: `src/ui/**` imports only `src/engine/index.ts` | UI coupling to data or internals |
+| Politics guards (`src/data/politics.test.ts`, `dev-only.test.ts`): see "Political layer" below | unreviewed or inconsistent political records; dev fixtures in the bundle |
 | Smoke (optional, `pnpm smoke`, not in `pnpm test`): headless Chrome loads the page, ticks options, and checks the scoreboard totals | UI wiring broken by redesigns |
 
 ## Workflows
@@ -84,3 +85,48 @@ Changing the target years or the goal (e.g. to 3% of GDP) becomes a one-line con
 
 ## Docs vs. data
 `docs/02` and `docs/04` are narrative and history. Once migrated, **`data/` is the source of truth for every number and claim**. Docs may summarize it but must not be the only home of a fact.
+
+## Political layer ("Could it pass?")
+Spec: `docs/politics/00-synthesis.md`. It uses the same layers as the game and never changes a number; it rates a plan's path through Congress. Politics keys on **fact ids**, so rewording or re-sectioning an option never orphans its politics.
+
+```
+data/facts/positions.json       areas (area id → fact ids) and stance records (actor, stance, evidence, fit, quote, source, asOf, reviewers)
+data/facts/procedure.json       seats, vacancies, roles, filibuster and budget-resolution status, vehicle rules, eligibility (fact × vehicle)
+data/facts/context.json         forcing-event dates (deadlines, expirations), as dated claims
+data/content/politics-2026.json labels, rating rule tables, reason templates, windows, staleness thresholds, coverage tolerance, banned words
+        │  compilePolitics(facts, content, index) — pure, validated, throws PoliticsError with every problem
+        ▼
+src/engine/politics*.ts         assessPlan, overlapPlan, whatItWouldTake, windowsFor, coverageAudit, staleCells (fixtures only)
+        ▼
+src/ui/politics/                the toggle, gate strip, stance lines, debrief, "Where they stand", "How we rate"
+```
+
+### Files
+- **Engine:** `politics-types.ts` (types and the closed vocabularies: roles, stances, evidence, vehicles, ratings), `politics-validate.ts` (one validator per file, plus the vocabulary lint), `politics-compile.ts` (cross-file checks; areas, overrides, eligibility; vote thresholds computed from seats, vacancies and the VP, never typed in), `politics.ts` (the rules and the audits). Tested in `politics.test.ts` on `politics-*.fixture.json`, keyed to the placeholder dataset (p1–p16), including the party-mirror symmetry test.
+- **Data:** `src/data/politics.ts` loads the files through `import.meta.glob`, so the game builds and runs unchanged while `positions.json` or `procedure.json` is missing. `src/data/load.ts` compiles the layer at startup; a bad politics file logs and drops the view, never the game.
+- **Guards** (`src/data/politics.test.ts`, on the real files): each file validates; seats sum to chamber sizes; every shipped option has an area and an eligibility tag for each vehicle; every shipped record has two reviewers; the coverage audit is within tolerance; content, rationales and notes pass the vocabulary lint; the drafts compile; the `check:politics` report has no validation errors.
+
+### Unknowns and notes
+- The debrief's most ambitious plan (`overlapPlan`, and the plans behind "what it would take") leaves out every option no role has a coded stance on: an unknown is not a path. `OverlapPlan.leftOut` lists them and the debrief says how many, neutrally (`copy.overlapLeftOut`).
+- Trade help (`tradeLedger`, `partyBalance`, `chamberSeats`, `wantedBy`, plus `describe*` helpers) restates the §4.2 trade rule per role as counts. The seat charts shade seats by party standing and are not a vote prediction (00-synthesis §10).
+- `content.optionNotes` attaches notes to fact ids for the politics view (`optionNotes(p, id)`), e.g. that the President can act on t3 and x6 by executive action. Notes never change a gate or a rating.
+
+### The two-reviewer ship rule
+A record ships only when `reviewers` lists **two distinct reviewers**. Records with fewer validate (so a draft is checked as soon as it's written) but `compilePolitics` leaves them out and lists them in `Politics.drafts`. Their cells show "No public position found" until a second reviewer signs off. `includeDrafts: true` keeps them, for dev views and the report only.
+
+### Share codec
+The hash gains `v=law` (the political view) and `veh=<vehicle id>` (`funding-bill`, `reconciliation`, `sixty-vote-bill`), e.g. `s=d1.m7&v=law&veh=reconciliation`. Both are omitted at their defaults (budget view, best available vehicle), so a budget-view link is byte-for-byte what it was, and old links open in the budget view. An unknown `veh` falls back to best available. Vehicle ids are a public contract like option ids.
+
+### `pnpm check:politics [YYYY-MM-DD]`
+Prints, for today (or the given date): what ships, by role; the coverage audit (stance × evidence counts per role, each party's "no public position" share against the tolerance); the drafts held for reviewers, and the audit as it would be if they all shipped; areas no role has coded, drafts included; stale cells, shipped and among drafts. It exits 1 only on validation or compile errors, never on coverage gaps, drafts or staleness. It isn't part of `pnpm test`, because staleness depends on the date. It loads `src/data/politics-report.ts` through Vite (`scripts/check-politics.mjs`, no port opened).
+
+### Dev-only views
+- `?politics=fixture`: the placeholder dataset with the politics fixtures plus `src/data/politics-dev.fixture.json` (synthetic, all reviewed), so the view can be seen with shipped-looking stances.
+- `?politics=drafts`: the real data with drafts included, as if reviewed.
+
+Both sit behind `import.meta.env.DEV`. `vite.config.ts` fails the build if a module matching `DEV_ONLY_MODULES` (`budget-2010`, `*.fixture.json`, `politics-fixture.ts`) reaches the bundle, and `src/data/dev-only.test.ts` checks that the pattern covers every fixture and that the loader reaches them only through guarded dynamic imports.
+
+### Workflows
+- **Add or change a stance:** edit `positions.json` (quote checked against the archived source, `asOf`, `verifiedOn`, add the source to the manifest), then a second reviewer adds their name. Run `pnpm test` and `pnpm check:politics`.
+- **Seats, vacancies, roles change:** edit `procedure.json`; thresholds follow.
+- **Wording, rules tables, thresholds:** `politics-2026.json` only.

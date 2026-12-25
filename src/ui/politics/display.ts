@@ -1,0 +1,91 @@
+/**
+ * What the political-layer components render: plain, already-worded values. `adapter.ts` builds
+ * them from the engine's structured output and the content wording, so these components never
+ * compose political copy themselves (synthesis §3 "UI", §4.6 copy rules).
+ */
+
+export type RatingKey = 'path' | 'trade' | 'long-shot' | 'no-path';
+
+export interface RatingDisplay {
+  key: RatingKey;
+  label: string;
+  /** Shorter form for the phone bar, if content has one. */
+  short?: string;
+}
+
+export interface LinkDisplay {
+  text: string;
+  url?: string;
+}
+
+/** One of the five roles, in the fixed order: President; House majority, minority; Senate majority, minority. */
+export interface ActorDisplay {
+  role: string;
+  /** "House Democrats" */
+  label: string;
+  /** "House"; the President's group is the President alone. */
+  group: string;
+  /** "D", or "President" for the President. */
+  short: string;
+}
+
+export interface CellDisplay {
+  actor: ActorDisplay;
+  /** The engine's stance value: wants | open | divided | opposes | rules-out | none. */
+  stance: string;
+  /** "Opposes" */
+  stanceLabel: string;
+  inferred: boolean;
+  /** One line in that side's own framing, or a verbatim quote. */
+  reason?: string;
+  quote?: string;
+  /** "Statement", "Our read" */
+  evidence?: string;
+  /** Formatted date of the statement. */
+  date?: string;
+  /** "Last confirmed Feb 2025": set only when the cell is older than the staleness threshold. */
+  stale?: string;
+  sources: LinkDisplay[];
+  notes?: string[];
+}
+
+export interface OptionDisplay {
+  cells: CellDisplay[];
+  /** "On its own: {rating}" (content copy; the rating is filled in as an element). */
+  ownTemplate: string;
+  own: RatingDisplay;
+  /** Set when the option can't ride on the chosen vehicle (dimmed, never deselected). */
+  ineligible?: string;
+  /** The option's own eligibility reasons on the vehicle (contested or ineligible), with links. */
+  notes: ReasonDisplay[];
+  /** Informational notes on the option, e.g. that the President can also act by executive action. */
+  optionNotes: { text: string; sources: LinkDisplay[] }[];
+  /** "Positions on this option alone, as of …" */
+  foot?: string;
+}
+
+export interface GateDisplay {
+  /** "Senate (60)" */
+  label: string;
+  rating: RatingDisplay;
+}
+
+export interface ReasonDisplay {
+  /** "Senate" */
+  gate: string;
+  text: string;
+  sources: LinkDisplay[];
+}
+
+export interface AssessmentDisplay {
+  overall: RatingDisplay;
+  gates: GateDisplay[];
+  reasons: ReasonDisplay[];
+  /** "Positions as of Dec 24, 2026" */
+  asOf: string;
+  stale: boolean;
+  /** "Your plan: Long shot (a bipartisan bill)" */
+  verdict: string;
+  /** When the overall rating is below every step's (an eligibility cap), the engine's reason text for it. */
+  cap?: string;
+}

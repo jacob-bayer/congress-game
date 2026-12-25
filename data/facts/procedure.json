@@ -1,0 +1,545 @@
+{
+  "$comment": "Procedural facts for the political layer (docs/politics/00-synthesis.md §3, §4.3). Thresholds are computed from seats, vacancies and the Vice President, never typed in. Seats are the settled counts for the 120th Congress as of Dec 24, 2026; re-confirm from the Clerk and Senate.gov after Jan 3, 2027. Expected January changes: Sen. Amy Klobuchar (D-MN) becomes governor on Jan 4 and appoints Rep. Kelly Morrison (D), which leaves MN-03 vacant (D 259 + 1 vacancy; AP, Dec 21, 2026); Sen. Marsha Blackburn (R-TN) becomes governor in mid-January and appoints her successor. Neither changes the Senate split. No Senate race is in a recount or court contest; a federal DOJ investigation of the Alaska race was still open on Dec 16, 2026.",
+  "house": {
+    "size": 435,
+    "seats": [
+      {
+        "party": "D",
+        "seats": 260
+      },
+      {
+        "party": "R",
+        "seats": 175
+      }
+    ],
+    "vacancies": [],
+    "majority": "D",
+    "asOf": "2026-12-15",
+    "source": {
+      "sourceId": "georgia-recorder-house-2026-12",
+      "locator": "Democrats hold 260 seats and Republicans 175, \"solidified\" after the Dec. 12 Louisiana runoffs"
+    }
+  },
+  "senate": {
+    "size": 100,
+    "seats": [
+      {
+        "party": "D",
+        "seats": 54
+      },
+      {
+        "party": "I",
+        "seats": 2,
+        "caucusesWith": "D"
+      },
+      {
+        "party": "R",
+        "seats": 44
+      }
+    ],
+    "vacancies": [],
+    "majority": "D",
+    "asOf": "2026-12-24",
+    "source": {
+      "sourceId": "ap-senate-flips-2026-11",
+      "locator": "\"Peltola’s victory gives Democrats a 56-44 majority when the new Congress begins in January\""
+    }
+  },
+  "president": {
+    "party": "R",
+    "asOf": "2025-01-20",
+    "source": {
+      "sourceId": "whitehouse-administration",
+      "locator": "President Donald J. Trump"
+    }
+  },
+  "vicePresident": {
+    "party": "R",
+    "asOf": "2025-01-20",
+    "source": {
+      "sourceId": "whitehouse-administration",
+      "locator": "Vice President JD Vance"
+    }
+  },
+  "filibuster": {
+    "inEffect": true,
+    "asOf": "2026-12-24",
+    "source": {
+      "sourceId": "crs-rl30360-cloture",
+      "locator": "Senate Rule XXII: cloture requires \"three-fifths of the Senators duly chosen and sworn\"; no change to the rule for legislation was found through Dec 24, 2026"
+    }
+  },
+  "budgetResolution": {
+    "adopted": false,
+    "asOf": "2026-12-24",
+    "source": {
+      "sourceId": "nwppa-fy2027-2026-09",
+      "locator": "the House-passed FY2027 resolution (H.Con.Res. 113): \"The Senate has not considered its own alternative resolution.\" The 120th Congress, which convenes Jan 3, 2027, has adopted none."
+    }
+  },
+  "rules": {
+    "cloture": {
+      "sourceId": "crs-rl30360-cloture",
+      "locator": "Senate Rule XXII, paragraph 2"
+    },
+    "override": {
+      "sourceId": "us-constitution",
+      "locator": "art. I, §7, cl. 2"
+    }
+  },
+  "vehicles": {
+    "funding-bill": {
+      "senate": "cloture",
+      "citations": [
+        {
+          "sourceId": "crs-r46497-authorizations",
+          "locator": "House Rule XXI, clause 2; Senate Rule XVI, paragraph 1"
+        },
+        {
+          "sourceId": "crs-r41408-revenue-rules",
+          "locator": "House Rule XXI, clause 5(a)"
+        },
+        {
+          "sourceId": "crs-rl30360-cloture",
+          "locator": "Senate Rule XXII"
+        }
+      ]
+    },
+    "reconciliation": {
+      "senate": "majority",
+      "citations": [
+        {
+          "sourceId": "uscode-2-641",
+          "locator": "§641(e) (Budget Act §310(e), debate limits) and §641(g) (§310(g), no Social Security changes)"
+        },
+        {
+          "sourceId": "uscode-2-644",
+          "locator": "§644 (Budget Act §313, the Byrd rule)"
+        },
+        {
+          "sourceId": "crs-r48640-byrd-faq",
+          "locator": "Question 2: debate limited to 20 hours; Question 3: the six definitions of extraneous matter"
+        }
+      ]
+    },
+    "sixty-vote-bill": {
+      "senate": "cloture",
+      "citations": [
+        {
+          "sourceId": "crs-rl30360-cloture",
+          "locator": "Senate Rule XXII"
+        }
+      ]
+    }
+  },
+  "eligibility": [
+    {
+      "id": "funding-discretionary",
+      "vehicle": "funding-bill",
+      "status": "eligible",
+      "factIds": [
+        "o1",
+        "o2",
+        "i1",
+        "o7",
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5",
+        "x5"
+      ],
+      "source": {
+        "sourceId": "cbo-options-2026-pdf",
+        "locator": "options classified as discretionary spending (sheet 'Discretionary Spending')"
+      },
+      "notes": "Discretionary spending, set each year in appropriations. x5 asks for $350 billion of its 2027 total as mandatory money through reconciliation, but appropriations can provide the same level."
+    },
+    {
+      "id": "funding-grants",
+      "vehicle": "funding-bill",
+      "status": "eligible",
+      "factIds": [
+        "o3"
+      ],
+      "source": {
+        "sourceId": "cbo-htf-2026-06",
+        "locator": "p. 1: \"Most of the spending authority is controlled by limitations on obligations contained in appropriation acts.\""
+      },
+      "notes": "The education grants are discretionary, and highway and transit spending is controlled by obligation limits in appropriations acts."
+    },
+    {
+      "id": "funding-sequester",
+      "vehicle": "funding-bill",
+      "status": "contested",
+      "factIds": [
+        "h16"
+      ],
+      "source": {
+        "sourceId": "crfb-cr-2026-12",
+        "locator": "H.R. 1520 extends the Medicare 2 percent sequester one more month into FY2033 to offset health extenders"
+      },
+      "notes": "Mandatory changes ride funding bills only when the rules are waived by agreement, but this one did in December 2026."
+    },
+    {
+      "id": "funding-mandatory",
+      "vehicle": "funding-bill",
+      "status": "ineligible",
+      "factIds": [
+        "o4",
+        "o5",
+        "h1",
+        "h2",
+        "h4",
+        "h5",
+        "h18",
+        "h6",
+        "h7",
+        "h8",
+        "h15",
+        "h9",
+        "h12",
+        "h13",
+        "h17",
+        "h19",
+        "h14",
+        "s4",
+        "s5",
+        "s7",
+        "s8",
+        "s10",
+        "s11",
+        "x2",
+        "x3"
+      ],
+      "source": {
+        "sourceId": "crs-r46497-authorizations",
+        "locator": "House Rule XXI, clause 2, and Senate Rule XVI, paragraph 1; points of order may be waived by special rule, suspension or unanimous consent"
+      },
+      "notes": "Appropriations bills fund discretionary programs. Changing benefit or payment law in one breaks House and Senate rules unless they are waived by agreement, and such a package needs the same 60 Senate votes as a 60-vote bill."
+    },
+    {
+      "id": "funding-tax",
+      "vehicle": "funding-bill",
+      "status": "ineligible",
+      "factIds": [
+        "h10",
+        "h11",
+        "s1",
+        "s2",
+        "s3",
+        "r1",
+        "r2",
+        "r4",
+        "r5",
+        "r7",
+        "r9",
+        "r13",
+        "r14",
+        "r10",
+        "r11",
+        "r21",
+        "r19",
+        "r15",
+        "r16",
+        "r17",
+        "r18",
+        "t1",
+        "t2",
+        "t3",
+        "x1",
+        "x4",
+        "x6"
+      ],
+      "source": {
+        "sourceId": "crs-r41408-revenue-rules",
+        "locator": "House Rule XXI, clause 5(a): tax and tariff measures may be reported only by the Ways and Means Committee"
+      },
+      "notes": "Tax and tariff changes belong to the tax-writing committees, not appropriations bills. x1 is a tax credit."
+    },
+    {
+      "id": "recon-discretionary",
+      "vehicle": "reconciliation",
+      "status": "ineligible",
+      "factIds": [
+        "o1",
+        "o2",
+        "i1",
+        "o3",
+        "o7",
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definition (A); the extension of statutory discretionary spending caps was found extraneous in 1993 (Domenici amendment 544)"
+      },
+      "notes": "Reconciliation changes mandatory spending and revenue. Annual appropriations, and limits on future ones, have no direct budget effect, so they are extraneous; a waiver needs three-fifths of senators."
+    },
+    {
+      "id": "recon-defense-request",
+      "vehicle": "reconciliation",
+      "status": "contested",
+      "factIds": [
+        "x5"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definition (A)"
+      },
+      "notes": "Only the part of the request sought as mandatory money through reconciliation ($350 billion in 2027) could ride; the base appropriations cannot."
+    },
+    {
+      "id": "recon-mandatory",
+      "vehicle": "reconciliation",
+      "status": "eligible",
+      "factIds": [
+        "o4",
+        "o5",
+        "h1",
+        "h2",
+        "h4",
+        "h5",
+        "h18",
+        "h6",
+        "h7",
+        "h8",
+        "h15",
+        "h9",
+        "h12",
+        "h13",
+        "h17",
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definition (F): the bar does not apply to Medicare (title XVIII), Medicaid (title XIX) and other titles, which reconciliation has amended"
+      },
+      "notes": "Direct spending and tax credits with budget effects: Medicare, Medicaid, farm programs, veterans’ compensation, SNAP and the ACA credits."
+    },
+    {
+      "id": "recon-medigap",
+      "vehicle": "reconciliation",
+      "status": "contested",
+      "factIds": [
+        "h14"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definition (D): budget effects \"merely incidental\" to non-budgetary components are extraneous, decided case by case"
+      },
+      "notes": "The cost-sharing changes are budgetary, but the limit on Medigap policies regulates private insurance and could be challenged as incidental."
+    },
+    {
+      "id": "recon-340b",
+      "vehicle": "reconciliation",
+      "status": "contested",
+      "factIds": [
+        "h19"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definitions (C) and (D)"
+      },
+      "notes": "The 340B program is in the Public Health Service Act, and CBO’s savings come indirectly, through Medicaid, Medicare and tax revenue (CBO option 13)."
+    },
+    {
+      "id": "recon-sequester",
+      "vehicle": "reconciliation",
+      "status": "contested",
+      "factIds": [
+        "h16"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definition (C): matter outside the reporting committee’s jurisdiction is extraneous"
+      },
+      "notes": "The 2 percent sequester is set in the Balanced Budget and Emergency Deficit Control Act, not Medicare law. Past extensions rode regular bills, most recently H.R. 1520; no reconciliation precedent was found."
+    },
+    {
+      "id": "recon-ss-benefits",
+      "vehicle": "reconciliation",
+      "status": "ineligible",
+      "factIds": [
+        "s2",
+        "s4",
+        "s5",
+        "s7",
+        "s8",
+        "s10",
+        "s11"
+      ],
+      "source": {
+        "sourceId": "uscode-2-641",
+        "locator": "§641(g) (Budget Act §310(g)); also §313(b)(1)(F), 2 U.S.C. 644"
+      },
+      "notes": "Reconciliation may not contain recommendations on Social Security (OASDI, title II of the Social Security Act); see CRS R48640. s2 credits the newly taxed wages toward benefits, a title II change, and s5 indexes Social Security along with other programs."
+    },
+    {
+      "id": "recon-ss-payroll",
+      "vehicle": "reconciliation",
+      "status": "contested",
+      "factIds": [
+        "s1",
+        "s3"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definition (F), and note 4"
+      },
+      "notes": "Payroll taxes are in the Internal Revenue Code, not title II. CRS reports that indirect effects on Social Security revenue have been allowed case by case, but these change the trust funds’ receipts directly, and those receipts are off-budget (CBO option 49), so they would not count toward on-budget reconciliation targets. No CRS source settles the question; treat as needing 60. If s3 also raises the earnings base used for benefits, that base is set in Social Security Act §230 (title II)."
+    },
+    {
+      "id": "recon-revenue",
+      "vehicle": "reconciliation",
+      "status": "eligible",
+      "factIds": [
+        "h10",
+        "h11",
+        "r1",
+        "r2",
+        "r4",
+        "r5",
+        "r7",
+        "r9",
+        "r13",
+        "r14",
+        "r10",
+        "r11",
+        "r21",
+        "r19",
+        "r18"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definition (F): indirect effects on Social Security revenues are not extraneous"
+      },
+      "notes": "Tax changes within the tax-writing committees’ jurisdiction. r18’s proceeds go to general revenues, not Social Security (CBO option 48)."
+    },
+    {
+      "id": "recon-new-taxes",
+      "vehicle": "reconciliation",
+      "status": "contested",
+      "factIds": [
+        "r15",
+        "r16",
+        "r17"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definitions (A) and (D)"
+      },
+      "notes": "The revenue itself qualifies, but a new tax’s administrative and regulatory provisions would be tested one by one, and no precedent was found."
+    },
+    {
+      "id": "recon-tariffs",
+      "vehicle": "reconciliation",
+      "status": "contested",
+      "factIds": [
+        "t1",
+        "t2",
+        "t3",
+        "x6"
+      ],
+      "source": {
+        "sourceId": "crs-r41408-revenue-rules",
+        "locator": "House Rule XXI, clause 5(a): tariff measures are within Ways and Means jurisdiction"
+      },
+      "notes": "Customs duties are revenue, but no reconciliation precedent for setting tariff rates in law was found. t3 and x6 can also be done by the President under existing trade laws, without a vote."
+    },
+    {
+      "id": "recon-extensions",
+      "vehicle": "reconciliation",
+      "status": "contested",
+      "factIds": [
+        "x4"
+      ],
+      "source": {
+        "sourceId": "crs-r48640-byrd-faq",
+        "locator": "Question 3, definition (E): deficit increases beyond the budget window must be offset"
+      },
+      "notes": "Making the provisions permanent raises deficits after the 10-year window unless offset; the 2017 law’s individual cuts were made temporary for this reason."
+    },
+    {
+      "id": "sixty-all",
+      "vehicle": "sixty-vote-bill",
+      "status": "eligible",
+      "factIds": [
+        "o1",
+        "o2",
+        "i1",
+        "o3",
+        "o7",
+        "o4",
+        "o5",
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5",
+        "h1",
+        "h2",
+        "h4",
+        "h5",
+        "h18",
+        "h6",
+        "h7",
+        "h8",
+        "h15",
+        "h9",
+        "h12",
+        "h13",
+        "h17",
+        "h19",
+        "h14",
+        "h16",
+        "h10",
+        "h11",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s7",
+        "s8",
+        "s10",
+        "s11",
+        "r1",
+        "r2",
+        "r4",
+        "r5",
+        "r7",
+        "r9",
+        "r13",
+        "r14",
+        "r10",
+        "r11",
+        "r21",
+        "r19",
+        "r15",
+        "r16",
+        "r17",
+        "r18",
+        "t1",
+        "t2",
+        "t3",
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6"
+      ],
+      "source": {
+        "sourceId": "crs-rl30360-cloture",
+        "locator": "cloture by \"three-fifths of the Senators duly chosen and sworn\""
+      },
+      "notes": "A regular bill can carry any provision once cloture is invoked. Social Security changes have passed this way (1983; the 2024 Social Security Fairness Act)."
+    }
+  ]
+}

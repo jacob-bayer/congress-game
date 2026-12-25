@@ -3,11 +3,14 @@ import { defineConfig, type Plugin } from 'vitest/config';
 /**
  * Fixtures must never ship: the 2010 dataset is NYT text, kept only as a dev/test fixture
  * (docs/03) and loaded behind `import.meta.env.DEV`; `*.fixture.json` files (the frozen
- * placeholder) are imported only by tests. This plugin fails the build if either sneaks into the
- * bundle graph.
+ * placeholder, the politics fixtures) are imported only by tests and by dev-only loaders
+ * (src/data/politics-fixture.ts, for `?politics=fixture`). This plugin fails the build if any of
+ * them sneaks into the bundle graph. src/data/dev-only.test.ts guards the pattern.
  */
+export const DEV_ONLY_MODULES = /budget-2010|\.fixture\.json|politics-fixture\.ts/;
+
 function forbidDevFixtures(): Plugin {
-  const forbidden = /budget-2010|\.fixture\.json/;
+  const forbidden = DEV_ONLY_MODULES;
   return {
     name: 'forbid-dev-fixtures',
     apply: 'build',

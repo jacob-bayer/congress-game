@@ -1,19 +1,24 @@
 import {
   computeTotals,
-  decodeSelection,
+  decodeShare,
   describeDeselections,
   emptySelection,
-  encodeSelection,
+  encodeShare,
   formatBillions,
   indexDataset,
   isPlanHash,
+  select,
   toggleWithChanges,
   type Dataset,
+  type Politics,
   type Selection,
   type Totals,
+  type VehicleChoice,
+  type View,
 } from '../engine';
 import { createCompletion } from './completion';
 import { h } from './dom';
+import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
 import { createThemeToggle } from './theme-toggle';
@@ -21,6 +26,8 @@ import { createThemeToggle } from './theme-toggle';
 export interface AppOptions {
   /** Shown as a small badge, e.g. when a dev-only dataset is loaded. */
   devLabel?: string;
+  /** The political layer. Without it the page offers no "Could it pass?" view. */
+  politics?: Politics;
 }
 
 function shareUrl(hash: string): string {
@@ -59,16 +66,38 @@ function unknownIdsMessage(count: number): string {
     : `This link included ${count} options that no longer exist; they were skipped.`;
 }
 
+/** A `veh=` value the game doesn't know: the page falls back to "Best available". */
+function unknownVehicleMessage(fallback: string): string {
+  return `This link named a bill that isn't in the game; showing "${fallback}" instead.`;
+}
+
 export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOptions = {}) {
   const index = indexDataset(dataset);
   document.title = dataset.title;
 
-  // A hash that isn't a plan (e.g. someone linked to #options) leaves the plan empty.
+  const politics = options.politics;
+
+  // A hash that isn't a plan (e.g. someone linked to #options) leaves the plan empty. Old links
+  // (no `v`, no `veh`) open in "Your budget" with the best available vehicle.
   const initialHash = window.location.hash;
-  const initial = isPlanHash(initialHash) ? decodeSelection(index, initialHash) : { selection: emptySelection, unknown: [] };
+  const initial = isPlanHash(initialHash)
+    ? decodeShare(index, initialHash)
+    : { selection: emptySelection, unknown: [] as string[], view: 'budget' as View, vehicle: 'best' as VehicleChoice };
   let selection: Selection = initial.selection;
   let totals: Totals = computeTotals(index, selection);
   let hintDismissed = selection.size > 0;
+  // Switching views or vehicles never changes the plan.
+  let view: View = politics ? initial.view : 'budget';
+  let vehicle: VehicleChoice = politics ? initial.vehicle : 'best';
+
+  /** What a link got wrong: options that no longer exist, and (with the political layer) an unknown bill. */
+  const linkNotices = (decoded: { unknown: readonly string[]; unknownVehicle?: string }): string[] => [
+    ...(decoded.unknown.length ? [unknownIdsMessage(decoded.unknown.length)] : []),
+    ...(politics && decoded.unknownVehicle ? [unknownVehicleMessage(politics.content.bestAvailable)] : []),
+  ];
+
+  /** The share link's hash: the plan, plus the view and vehicle when the political layer is on. */
+  const currentHash = () => encodeShare(index, selection, politics ? { view, vehicle } : {});
 
   // The one live region: every change is announced here, in a single message.
   const status = h('div', { class: 'visually-hidden', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
@@ -98,7 +127,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   const copyTimers = new WeakMap<HTMLButtonElement, number>();
   async function copyLink(button: HTMLButtonElement) {
     if (selection.size === 0) return;
-    const ok = await copyText(shareUrl(encodeSelection(index, selection)));
+    const ok = await copyText(shareUrl(currentHash()));
     window.clearTimeout(copyTimers.get(button));
     button.textContent = ok ? 'Link copied' : 'Copy failed';
     announce(ok ? 'Link to your plan copied to the clipboard.' : 'Could not copy the link. Copy it from the address bar instead.');
@@ -127,27 +156,51 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       )
       .join(' ');
 
-  const sections = createSections(index, {
-    onToggle(id) {
-      const wasDone = totals.done;
-      const change = toggleWithChanges(index, selection, id);
-      setSelection(change.selection);
+  // ---- The opt-in political layer ("Could it pass?") -------------------------------------------
+  const layer: PoliticsLayer | null = politics
+    ? createPoliticsLayer(index, politics, {
+        onView: (next, then) => setView(next, then),
+        onVehicle: (next) => setVehicle(next),
+        onLoad(ids, kind) {
+          let next: Selection = emptySelection;
+          for (const id of ids) next = select(index, next, id);
+          setSelection(next);
+          const copy = politics.content.copy;
+          announce(`${kind === 'overlap' ? `Loaded: ${copy.debriefOverlap}.` : 'Your plan is back.'} ${progress()} ${layer?.verdict ?? ''}`.trim());
+        },
+        onAdd(id) {
+          if (!selection.has(id)) handleToggle(id);
+        },
+      })
+    : null;
 
-      const parts: string[] = [];
-      if (change.selected.length) parts.push(`Selected ${change.selected.map((o) => o.title).join(', ')}.`);
-      const swapped = change.deselected.filter((d) => d.reason.type === 'group');
-      if (swapped.length) parts.push(`Replaced ${swapped.map((d) => d.option.title).join(', ')}.`);
-      if (change.deselected.some((d) => d.reason.type === 'toggled')) parts.push(`Removed ${change.deselected[0]!.option.title}.`);
-      // Overlap deselections can happen far from the click: say so here and show it on screen.
-      const overlaps = describeDeselections(change.deselected);
-      if (overlaps.length) {
-        parts.push(...overlaps);
-        showNotice(overlaps.join(' '));
-      }
-      parts.push(progress());
-      if (totals.done && !wasDone) parts.push('You closed both gaps. Your plan summary is at the end of the page.');
-      announce(parts.join(' '));
-    },
+  /** A tick (or a suggestion chip in "What each side needs"): change the plan and say what changed. */
+  function handleToggle(id: string) {
+    const wasDone = totals.done;
+    const change = toggleWithChanges(index, selection, id);
+    setSelection(change.selection);
+
+    const parts: string[] = [];
+    if (change.selected.length) parts.push(`Selected ${change.selected.map((o) => o.title).join(', ')}.`);
+    const swapped = change.deselected.filter((d) => d.reason.type === 'group');
+    if (swapped.length) parts.push(`Replaced ${swapped.map((d) => d.option.title).join(', ')}.`);
+    if (change.deselected.some((d) => d.reason.type === 'toggled')) parts.push(`Removed ${change.deselected[0]!.option.title}.`);
+    // Overlap deselections can happen far from the click: say so here and show it on screen.
+    const overlaps = describeDeselections(change.deselected);
+    if (overlaps.length) {
+      parts.push(...overlaps);
+      showNotice(overlaps.join(' '));
+    }
+    parts.push(progress());
+    if (totals.done && !wasDone) parts.push('You closed both gaps. Your plan summary is at the end of the page.');
+    if (layer && view === 'law') parts.push(layer.verdict);
+    layer?.planEdited();
+    announce(parts.join(' '));
+  }
+
+  const sections = createSections(index, {
+    onToggle: handleToggle,
+    decorate: (option, row) => layer?.decorate(option, row) ?? null,
   });
   const completion = createCompletion(index, { onCopyLink: copyLink });
 
@@ -182,6 +235,13 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   );
 
   const optionsEl = h('div', { id: 'options', tabindex: '-1' }, sections.el);
+
+  if (layer) {
+    scoreboard.el.append(layer.strip);
+    scoreboard.el.querySelector('.split')?.append(layer.splitLink);
+    scoreboard.compact.querySelector('.compact-inner')?.append(layer.compactRow);
+    completion.el.append(...layer.completionLinks);
+  }
   // The skip link moves focus itself. Following its href would replace the plan in the URL with
   // #options (and add a history entry).
   const skipLink = h('a', { class: 'skip-link', href: '#options' }, 'Skip to the options');
@@ -201,6 +261,8 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       h('header', { class: 'masthead' }, placeholderBanner, h('h1', null, dataset.title), h('p', { class: 'intro' }, dataset.intro)),
       scoreboard.el,
       scoreboard.compact,
+      layer?.trades,
+      layer?.vehicleLine,
       optionsEl,
       h('div', { class: 'bottom-actions' }, bottomReset, bottomCopy),
       completion.el,
@@ -208,6 +270,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     ),
     notice,
     status,
+    ...(layer?.sheets ?? []),
   );
 
   function render() {
@@ -216,32 +279,79 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     root.classList.toggle('hint-dismissed', hintDismissed);
     scoreboard.update(totals, selection.size);
     sections.update(selection);
-    completion.update(totals, selection, shareUrl(encodeSelection(index, selection)));
+    completion.update(totals, selection, shareUrl(currentHash()));
+    if (layer) {
+      root.classList.toggle('view-law', view === 'law');
+      root.classList.toggle('view-budget', view !== 'law');
+      if (view === 'law') layer.update(selection, totals, vehicle);
+    }
     for (const button of [bottomReset, bottomCopy]) button.setAttribute('aria-disabled', String(selection.size === 0));
   }
 
   function setSelection(next: Selection) {
     selection = next;
-    const hash = encodeSelection(index, selection);
     // replaceState: every click shouldn't add a history entry, and it doesn't fire hashchange.
-    window.history.replaceState(null, '', shareUrl(hash));
+    window.history.replaceState(null, '', shareUrl(currentHash()));
     render();
+  }
+
+  /** Switches views. The plan stays exactly as it is. */
+  function setView(next: View, then?: () => void) {
+    if (!layer || next === view) {
+      then?.();
+      return;
+    }
+    view = next;
+    if (view === 'budget') layer.closeAll();
+    window.history.replaceState(null, '', shareUrl(currentHash()));
+    render();
+    syncStickyOffset();
+    const copy = politics!.content.copy;
+    announce(view === 'law' ? `${copy.viewLaw} ${layer.verdict}` : copy.viewBudget);
+    // The control that was clicked may have just been hidden; keep focus on its counterpart.
+    if (!then) (view === 'law' ? layer.focusLaw() : layer.focusBudget())?.focus({ preventScroll: true });
+    then?.();
+  }
+
+  /** Changes the vehicle. The plan stays exactly as it is. */
+  function setVehicle(next: VehicleChoice) {
+    if (!layer || next === vehicle) return;
+    vehicle = next;
+    window.history.replaceState(null, '', shareUrl(currentHash()));
+    render();
+    announce(layer.verdict);
   }
 
   // A pasted link, an edited hash, or Back/Forward between plan links. In-page anchors are ignored.
   window.addEventListener('hashchange', () => {
     const hash = window.location.hash;
     if (!isPlanHash(hash)) return;
-    const decoded = decodeSelection(index, hash);
-    const parts: string[] = [];
-    if (decoded.unknown.length) {
-      parts.push(unknownIdsMessage(decoded.unknown.length));
-      showNotice(parts[0]!);
+    const decoded = decodeShare(index, hash);
+    const notices = linkNotices(decoded);
+    if (notices.length) showNotice(notices.join(' '));
+    const parts = [...notices];
+    const planChanged = encodeShare(index, decoded.selection) !== encodeShare(index, selection);
+    const viewChanged = !!layer && decoded.view !== view;
+    const vehicleChanged = !!layer && decoded.vehicle !== vehicle;
+    if (layer) {
+      if (decoded.view === 'budget') layer.closeAll();
+      view = decoded.view;
+      vehicle = decoded.vehicle;
     }
-    if (encodeSelection(index, decoded.selection) !== encodeSelection(index, selection)) {
+    if (planChanged) {
+      layer?.planEdited();
       setSelection(decoded.selection);
       parts.push(decoded.selection.size ? `Loaded the plan from the link. ${progress()}` : 'Plan cleared. Nothing selected.');
+    } else {
+      setSelection(selection); // view or vehicle only
     }
+    // Announce a view or bill switch the way setView and setVehicle do.
+    if (layer && (viewChanged || ((vehicleChanged || planChanged) && view === 'law'))) {
+      const copy = politics!.content.copy;
+      if (view === 'law') parts.push(viewChanged ? `${copy.viewLaw} ${layer.verdict}` : layer.verdict);
+      else parts.push(copy.viewBudget);
+    }
+    if (viewChanged) syncStickyOffset();
     if (parts.length) announce(parts.join(' '));
   });
 
@@ -298,9 +408,10 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   scoreboard.layout();
   syncStickyOffset();
 
-  if (initial.unknown.length) {
-    const message = unknownIdsMessage(initial.unknown.length);
-    console.warn(`${message} Unknown ids: ${initial.unknown.join(', ')}`);
+  const initialNotices = linkNotices(initial);
+  if (initialNotices.length) {
+    const message = initialNotices.join(' ');
+    if (initial.unknown.length) console.warn(`Unknown ids: ${initial.unknown.join(', ')}`);
     showNotice(message);
     announce(message);
   }

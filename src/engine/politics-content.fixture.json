@@ -1,0 +1,317 @@
+{
+  "$comment": "Synthetic content fixture for engine tests: the shipped politics-2026.json wording with the fixture areas and windows.",
+  "id": "politics-fixture",
+  "parties": {
+    "D": {
+      "plural": "Democrats",
+      "adjective": "Democratic",
+      "short": "D"
+    },
+    "R": {
+      "plural": "Republicans",
+      "adjective": "Republican",
+      "short": "R"
+    },
+    "I": {
+      "plural": "independents",
+      "adjective": "independent",
+      "short": "I"
+    }
+  },
+  "chambers": {
+    "house": "House",
+    "senate": "Senate"
+  },
+  "actorLabels": {
+    "president": "The President",
+    "house-majority": "House {party}",
+    "house-minority": "House {party}",
+    "senate-majority": "Senate {party}",
+    "senate-minority": "Senate {party}"
+  },
+  "actorInlineLabels": {
+    "president": "the President"
+  },
+  "actorShortLabels": {
+    "president": "President",
+    "house-majority": "{party.short}",
+    "house-minority": "{party.short}",
+    "senate-majority": "{party.short}",
+    "senate-minority": "{party.short}"
+  },
+  "vehicles": [
+    {
+      "id": "funding-bill",
+      "deadline": "fx-deadline",
+      "name": "{deadline.short} funding bill",
+      "short": "the funding bill",
+      "description": "Appropriations or a continuing resolution (CR): the bills that avert a shutdown when funding runs out on {deadline}.",
+      "canCarry": "Discretionary spending only.",
+      "note": "Sets fiscal 2027 only. Its savings count in 2030 and 2036 only if later laws cap spending at the same level."
+    },
+    {
+      "id": "reconciliation",
+      "name": "Budget reconciliation",
+      "short": "a reconciliation bill",
+      "description": "A budget process that gets around the filibuster, not the veto. Congress must adopt a budget resolution first.",
+      "canCarry": "Taxes and mandatory spending. Not Social Security."
+    },
+    {
+      "id": "sixty-vote-bill",
+      "name": "Bipartisan bill or debt-limit deal",
+      "short": "a bipartisan bill",
+      "description": "Any bill that has to clear a Senate filibuster, such as a deal attached to the debt limit.",
+      "canCarry": "Anything."
+    }
+  ],
+  "bestAvailable": "Best available",
+  "areas": {
+    "a-spending": {
+      "label": "Fixture spending",
+      "inline": "fixture spending"
+    },
+    "a-ladder": {
+      "label": "Fixture ladder"
+    },
+    "a-mixed": {
+      "label": "Fixture mixed"
+    },
+    "a-income": {
+      "label": "Fixture income taxes"
+    },
+    "a-newtax": {
+      "label": "Fixture new taxes"
+    },
+    "a-ask": {
+      "label": "Fixture ask"
+    }
+  },
+  "stances": {
+    "wants": {
+      "label": "Wants",
+      "glyph": "●"
+    },
+    "open": {
+      "label": "Open to",
+      "glyph": "●"
+    },
+    "divided": {
+      "label": "Divided",
+      "glyph": "◐"
+    },
+    "opposes": {
+      "label": "Opposes",
+      "glyph": "○"
+    },
+    "rules-out": {
+      "label": "Has ruled it out",
+      "glyph": "⊘"
+    },
+    "none": {
+      "label": "No public position found",
+      "glyph": "?"
+    }
+  },
+  "evidence": {
+    "formal": "Formal document (a budget, SAP, pledge, budget resolution or law)",
+    "official": "Official statement",
+    "reported": "On-record remarks, reported by two outlets",
+    "inferred": "Our read"
+  },
+  "fits": {
+    "exact": "Exact match",
+    "similar": "Similar proposal",
+    "directional": "Same direction, different scale"
+  },
+  "standings": {
+    "supports": "Supports",
+    "divided": "Divided, or no position found",
+    "offset": "Opposed, offset by an ask",
+    "opposed": "Opposed",
+    "ruled-out": "Ruled out"
+  },
+  "ratings": {
+    "path": {
+      "label": "Has a path",
+      "short": "Path"
+    },
+    "trade": {
+      "label": "Needs a trade",
+      "short": "Trade"
+    },
+    "long-shot": {
+      "label": "Long shot",
+      "short": "Long shot"
+    },
+    "no-path": {
+      "label": "No path in 2027",
+      "short": "No path"
+    }
+  },
+  "gateLabels": {
+    "house": "House",
+    "senate": "Senate ({threshold})",
+    "president": "President"
+  },
+  "eligibility": {
+    "eligible": "Can ride this bill",
+    "contested": "Contested",
+    "ineligible": "Can't ride this bill"
+  },
+  "rules": {
+    "gate": {
+      "whole": {
+        "supports": "path",
+        "divided": "trade",
+        "offset": "trade",
+        "opposed": "long-shot",
+        "ruled-out": "no-path"
+      },
+      "part": {
+        "supports": "path",
+        "divided": "path",
+        "offset": "trade",
+        "opposed": "trade",
+        "ruled-out": "long-shot"
+      }
+    },
+    "overrideCap": "long-shot",
+    "contestedCap": "trade",
+    "ineligible": "no-path",
+    "overlapFloor": "trade"
+  },
+  "reasons": {
+    "ineligible": "{vehicle} can't carry {options} under the rules cited.",
+    "contested": "Whether {vehicle} can carry {options} is unsettled, so this counts as needing a trade until it is.",
+    "threshold-majority": "The {chamber} needs {threshold} votes. {majorityParty} hold {majoritySeats}, so they need to be nearly united.",
+    "threshold-minority": "The {chamber} needs {threshold} votes. {majorityParty} hold {majoritySeats}, so at least {need} {minorityParty.adjective} votes are needed.",
+    "threshold-unreachable": "The {chamber} needs {threshold} votes, more than {majorityParty} and {minorityParty} hold together.",
+    "president-signs": "The President must sign it, or both chambers must override a veto.",
+    "override": "An override needs two-thirds of each chamber: {houseThreshold} House votes, so at least {houseNeed} from House {houseMinority}, and {senateThreshold} Senate votes, so at least {senateNeed} from Senate {senateMinority}. Under these rules an override rates no better than {cap}.",
+    "standing-ruled-out": "{actor}: ruled out {options}.",
+    "standing-opposed": "{actor}: opposed to {options}.",
+    "standing-offset": "{actor}: opposed to {areas}, offset in this plan by {options} (one ask for each area).",
+    "standing-divided": "{actor}: divided on {options}.",
+    "standing-no-position": "{actor}: no public position found on {options}.",
+    "asks": "Asks of {actor.inline} in this game: {options}."
+  },
+  "windows": [
+    {
+      "id": "w-deadline",
+      "claim": "fx-deadline",
+      "areas": [
+        "a-spending",
+        "a-ladder"
+      ],
+      "text": "Fixture: at the funding deadline"
+    },
+    {
+      "id": "w-expiry",
+      "claim": "fx-expiry",
+      "areas": [
+        "a-income",
+        "a-newtax",
+        "a-spending"
+      ],
+      "text": "Fixture: when provisions expire"
+    }
+  ],
+  "copy": {
+    "viewBudget": "Your budget",
+    "viewLaw": "Could it pass?",
+    "entryLink": "Could this pass? ▸",
+    "betaLabel": "Beta",
+    "positionsAsOf": "Positions as of {date}",
+    "lastConfirmed": "Last confirmed {date}",
+    "onItsOwn": "On its own: {rating}",
+    "optionAloneFooter": "These are positions on this option alone. A plan is rated as a whole: each ask a side wants can offset its opposition in one area.",
+    "notOnVehicle": "Can't ride {vehicle}. It stays in your plan; pick another bill to count it.",
+    "debriefTitle": "Could it pass?",
+    "debriefVerdict": "Your plan: {rating} ({vehicle})",
+    "debriefWhy": "Why",
+    "debriefOverlap": "Most ambitious plan with a path",
+    "overlapCaption": "What every needed signer is at least open to, under these rules. Not a recommendation.",
+    "overlapLeftOut": "{count} options with no public positions on record are left out.",
+    "overlapLeftOutOne": "1 option with no public positions on record is left out.",
+    "emptyPlan": "Pick some options to see if your plan could pass",
+    "positionsRange": "Positions from {from} to {to}",
+    "balanceKey": "= one more ask that side needs",
+    "balanceKeyRuledOut": "= a ruled-out item, which a trade can't offset",
+    "ledgerTitle": "What each side needs",
+    "ledgerOpposed": "Opposes: {areas}",
+    "ledgerWanted": "Gets {options} they want",
+    "ledgerShortfall": "{count} more asks needed",
+    "ledgerShortfallOne": "1 more ask needed",
+    "ledgerSettled": "No more asks needed",
+    "ledgerRulesOut": "{actor} has ruled out {options}, which a trade can't offset",
+    "ledgerSuggest": "Add:",
+    "balanceTitle": "Asks still needed, by party",
+    "balanceLabel": "{party}: {count} more asks needed",
+    "balanceLabelOne": "{party}: 1 more ask needed",
+    "balanceSettled": "{party}: no more asks needed",
+    "wantedBy": "Wanted by",
+    "wantedFilter": "Show options wanted by",
+    "filterAll": "Everyone",
+    "seatCaption": "Each dot is a seat, shaded by its party's stance on your plan. It isn't a prediction of how each member votes.",
+    "seatThreshold": "{count} needed",
+    "debriefTake": "What it would take",
+    "concessionOne": "If {party} accepted {areas}",
+    "concessionBoth": "If both parties accepted {areas}",
+    "concessionAsks": "Asks of {party} in this game: {asks}",
+    "debriefWhen": "When the rest could pass",
+    "noWindow": "{area}: no forcing event in view",
+    "tableTitle": "Where they stand",
+    "tableArea": "Policy area",
+    "tableOverride": "{option}: specific to this option",
+    "methodTitle": "How we rate",
+    "methodNote": "Each plan is judged by the bill it rides on, then at three steps: the House, the Senate and the President, with a veto override as the fallback. Each step is rated from a sourced, dated table of where five actors stand on each policy area. The same rules apply to every actor and both parties. Dollars are shown but never change a rating. A side's opposition in one area can be offset by one item it asks for. Positions are quoted, dated and linked; where none is found we say so rather than guess. These are paths, not predictions.",
+    "methodVehicles": "Which bill, and who has to sign",
+    "methodCanCarry": "Can carry",
+    "methodOverride": "Or a veto override: {house} House votes and {senate} Senate votes",
+    "methodRatings": "From where a side stands to a rating",
+    "shareWhole": "Needs the side nearly united",
+    "sharePart": "Needs only some of its members",
+    "methodTrade": "Each item a side asks for can offset its opposition in one policy area, so one ask can't carry a whole package.",
+    "methodEvidence": "Evidence, strongest first",
+    "methodCoverage": "How much we found for each side",
+    "coverageNoPosition": "No public position found: {share}",
+    "coverageDifference": "Difference between the parties: {diff} (tolerance {tolerance})"
+  },
+  "staleness": {
+    "days": 90,
+    "nearDeadlineDays": 30,
+    "deadlineWithinDays": 60,
+    "deadlines": [
+      "fx-deadline"
+    ]
+  },
+  "coverage": {
+    "tolerance": 0.15
+  },
+  "optionNotes": [{ "id": "fx-note", "factIds": ["p14"], "text": "Fixture note.", "claims": { "p14": ["fx-deadline"] } }],
+  "bannedWords": [
+    "entitlements",
+    "earned benefits",
+    "loophole",
+    "loopholes",
+    "tax incentives",
+    "tax relief",
+    "giveaway",
+    "giveaways",
+    "slash",
+    "slashes",
+    "slashed",
+    "hostage",
+    "hostage-taking",
+    "blocks",
+    "blocked",
+    "blocking",
+    "refuses",
+    "refused",
+    "attacked",
+    "slammed",
+    "Working Families Tax Cut",
+    "Big Ugly Bill",
+    "Big Beautiful Bill"
+  ]
+}

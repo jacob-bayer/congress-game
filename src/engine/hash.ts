@@ -1,5 +1,6 @@
 import type { DatasetIndex } from './dataset';
 import { emptySelection, select, type Selection } from './engine';
+import { VEHICLES, type Vehicle } from './politics-types';
 
 /**
  * Share links put the selection in the URL hash as `#s=<id>.<id>.<id>` (docs/03 #8). Ids are written
@@ -8,6 +9,9 @@ import { emptySelection, select, type Selection } from './engine';
  */
 const PARAM = 's';
 const SEPARATOR = '.';
+/** The political layer's view (`v=law`) and vehicle (`veh=<vehicle id>`). Both are omitted at their defaults, so old links stay valid. */
+const VIEW_PARAM = 'v';
+const VEHICLE_PARAM = 'veh';
 
 /** Returns the hash body (no leading `#`), or '' for an empty selection. */
 export function encodeSelection(index: DatasetIndex, selection: Selection): string {
@@ -22,7 +26,9 @@ export function encodeSelection(index: DatasetIndex, selection: Selection): stri
  */
 export function isPlanHash(hash: string): boolean {
   const body = hash.replace(/^#/, '');
-  return body === '' || new URLSearchParams(body).has(PARAM);
+  if (body === '') return true;
+  const params = new URLSearchParams(body);
+  return params.has(PARAM) || params.has(VIEW_PARAM) || params.has(VEHICLE_PARAM);
 }
 
 export interface DecodedSelection {
@@ -51,4 +57,47 @@ export function decodeSelection(index: DatasetIndex, hash: string): DecodedSelec
     else if (!unknown.includes(id)) unknown.push(id);
   }
   return { selection, unknown };
+}
+
+/** Which view the page shows: the budget sandbox (default) or "Could it pass?". */
+export type View = 'budget' | 'law';
+/** A vehicle the player chose, or 'best' to let the engine pick (the default). */
+export type VehicleChoice = Vehicle | 'best';
+
+export interface ShareState {
+  view: View;
+  vehicle: VehicleChoice;
+}
+
+export const defaultShareState: ShareState = { view: 'budget', vehicle: 'best' };
+
+/**
+ * The whole share link: the plan, then the view and vehicle when they aren't the defaults, e.g.
+ * `s=d1.m7&v=law&veh=reconciliation`. A budget-view link is exactly what encodeSelection writes.
+ * Returns '' for an empty plan in the default view.
+ */
+export function encodeShare(index: DatasetIndex, selection: Selection, state: Partial<ShareState> = {}): string {
+  const parts: string[] = [];
+  const plan = encodeSelection(index, selection);
+  if (plan) parts.push(plan);
+  if (state.view === 'law') parts.push(`${VIEW_PARAM}=law`);
+  if (state.vehicle && state.vehicle !== 'best') parts.push(`${VEHICLE_PARAM}=${state.vehicle}`);
+  return parts.join('&');
+}
+
+export interface DecodedShare extends DecodedSelection, ShareState {
+  /** A `veh` value that isn't a known vehicle (it falls back to 'best'). */
+  unknownVehicle?: string;
+}
+
+/** Reads the plan, view and vehicle. Old links (no `v`, no `veh`) open in the budget view with the best available vehicle. */
+export function decodeShare(index: DatasetIndex, hash: string): DecodedShare {
+  const decoded = decodeSelection(index, hash);
+  const params = new URLSearchParams(hash.replace(/^#/, ''));
+  const view: View = params.get(VIEW_PARAM)?.trim().toLowerCase() === 'law' ? 'law' : 'budget';
+  const rawVehicle = params.get(VEHICLE_PARAM)?.trim().toLowerCase();
+  const known = (VEHICLES as readonly string[]).includes(rawVehicle ?? '');
+  const result: DecodedShare = { ...decoded, view, vehicle: known ? (rawVehicle as Vehicle) : 'best' };
+  if (rawVehicle && !known && rawVehicle !== 'best') result.unknownVehicle = rawVehicle;
+  return result;
 }

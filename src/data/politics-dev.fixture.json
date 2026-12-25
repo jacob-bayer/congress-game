@@ -1,0 +1,432 @@
+{
+  "$comment": "Dev-only (?politics=fixture): extra synthetic records appended to src/engine/politics-positions.fixture.json so most cells of the placeholder politics view are filled. Not real positions. Never imported by production code paths (vite.config.ts fails the build if it is bundled).",
+  "positions": [
+    {
+      "id": "dev-pres-ladder",
+      "actor": "president",
+      "appliesTo": {
+        "area": "a-ladder"
+      },
+      "stance": "open",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-11-20",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-pres-mixed",
+      "actor": "president",
+      "appliesTo": {
+        "area": "a-mixed"
+      },
+      "stance": "divided",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-news-a"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "fixture-news-b"
+        }
+      ],
+      "asOf": "2026-12-01",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-pres-ask",
+      "actor": "president",
+      "appliesTo": {
+        "area": "a-ask"
+      },
+      "stance": "wants",
+      "evidence": "formal",
+      "fit": "exact",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-budget"
+      },
+      "asOf": "2026-05-30",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-hmaj-ladder",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "a-ladder"
+      },
+      "stance": "wants",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-11-15",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-hmaj-mixed",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "a-mixed"
+      },
+      "stance": "open",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-news-a"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "fixture-news-b"
+        }
+      ],
+      "asOf": "2026-12-05",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-hmaj-income",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "a-income"
+      },
+      "stance": "wants",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-11-01",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-hmaj-newtax",
+      "actor": "house-majority",
+      "appliesTo": {
+        "area": "a-newtax"
+      },
+      "stance": "divided",
+      "evidence": "official",
+      "fit": "directional",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-05-01",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-hmin-spending",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "a-spending"
+      },
+      "stance": "wants",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-11-12",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-hmin-ladder",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "a-ladder"
+      },
+      "stance": "divided",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-news-a"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "fixture-news-b"
+        }
+      ],
+      "asOf": "2026-12-02",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-hmin-income",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "a-income"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-11-03",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-hmin-newtax",
+      "actor": "house-minority",
+      "appliesTo": {
+        "area": "a-newtax"
+      },
+      "stance": "opposes",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Synthetic rationale: our read from a related vote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-10-10",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-hmin-p13",
+      "actor": "house-minority",
+      "appliesTo": {
+        "factIds": [
+          "p13"
+        ]
+      },
+      "stance": "rules-out",
+      "evidence": "formal",
+      "fit": "exact",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-budget"
+      },
+      "asOf": "2026-03-01",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-smaj-spending",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "a-spending"
+      },
+      "stance": "opposes",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-11-18",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-smaj-mixed",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "a-mixed"
+      },
+      "stance": "wants",
+      "evidence": "formal",
+      "fit": "exact",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-budget"
+      },
+      "asOf": "2026-06-01",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-smaj-income",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "a-income"
+      },
+      "stance": "open",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-news-a"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "fixture-news-b"
+        }
+      ],
+      "asOf": "2026-12-03",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-smaj-ask",
+      "actor": "senate-majority",
+      "appliesTo": {
+        "area": "a-ask"
+      },
+      "stance": "wants",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-11-25",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-smin-spending",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "a-spending"
+      },
+      "stance": "wants",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-11-08",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-smin-ladder",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "a-ladder"
+      },
+      "stance": "open",
+      "evidence": "official",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-11-22",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-smin-income",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "a-income"
+      },
+      "stance": "opposes",
+      "evidence": "reported",
+      "fit": "similar",
+      "quote": "Synthetic quote.",
+      "source": {
+        "sourceId": "fixture-news-a"
+      },
+      "additionalSources": [
+        {
+          "sourceId": "fixture-news-b"
+        }
+      ],
+      "asOf": "2026-12-04",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    },
+    {
+      "id": "dev-smin-mixed",
+      "actor": "senate-minority",
+      "appliesTo": {
+        "area": "a-mixed"
+      },
+      "stance": "divided",
+      "evidence": "inferred",
+      "fit": "directional",
+      "rationale": "Synthetic rationale: our read from a related vote.",
+      "source": {
+        "sourceId": "fixture-statement"
+      },
+      "asOf": "2026-10-15",
+      "verifiedOn": "2026-12-20",
+      "reviewers": [
+        "user",
+        "fact-checker"
+      ]
+    }
+  ]
+}

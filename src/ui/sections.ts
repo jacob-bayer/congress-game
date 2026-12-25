@@ -3,6 +3,11 @@ import { h } from './dom';
 
 export interface SectionActions {
   onToggle(id: string): void;
+  /**
+   * Optional extra block placed right after an option's row (its <label>), not inside it, so its
+   * own buttons and links never tick the box. The political layer's stance line uses it.
+   */
+  decorate?(option: Option, row: HTMLElement): Node | null;
 }
 
 /** The kind most options in a category have; used to flag the exceptions. */
@@ -110,7 +115,8 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
       [`${base}-sr`, option.description && `${base}-desc`, overlapNote && `${base}-overlap`].filter(Boolean).join(' '),
     );
     rows.set(option.id, { row, input });
-    return row;
+    const extra = actions.decorate?.(option, row);
+    return extra ? [row, extra] : row;
   }
 
   function groupBlock(group: Group, sectionKind: 'tax' | 'spending') {

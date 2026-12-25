@@ -106,6 +106,189 @@ try {
   const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   check(before !== after, `theme toggle changes the page (${before} → ${after})`);
 
+  // ---- "Could it pass?" (docs/politics/00-synthesis.md §1) ----
+  // On the dev politics fixture (?politics=fixture), whose records ship, so stances and reasons show.
+  // Falls back to the shipped data while that loader is missing.
+  console.log('political layer');
+  let polQuery = '?politics=fixture';
+  await page.goto(`${base}${polQuery}`);
+  await page.waitForSelector('.option');
+  if (!(await page.evaluate(() => document.querySelector('.dev-badge') !== null))) polQuery = '';
+  if (!polQuery) await page.goto(base), await page.waitForSelector('.option');
+  const hasLayer = (await page.$('.view-toggle-btn[data-view="law"]')) !== null;
+  check(hasLayer, `the page offers "Could it pass?"${polQuery ? ` (${polQuery})` : ' (shipped data)'}`);
+  if (hasLayer) {
+    // An empty plan gets a neutral prompt, not a rating, in the strip and the debrief.
+    await page.click('.split-link');
+    await page.waitForTimeout(80);
+    const emptyState = await page.evaluate(() => ({
+      prompt: document.querySelector('.gate-strip .gate-empty:not([hidden])')?.textContent ?? '',
+      gatesShown: !!document.querySelector('.gate-strip .gates')?.offsetParent,
+    }));
+    check(emptyState.prompt.length > 0 && !emptyState.gatesShown, `an empty plan shows a prompt, not a rating: "${emptyState.prompt}"`);
+    await page.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
+    await page.waitForTimeout(120);
+    const emptyVerdict = await page.evaluate(() => document.querySelector('#debrief .debrief-verdict')?.textContent ?? '');
+    same(emptyVerdict, emptyState.prompt, 'the debrief shows the same prompt for an empty plan');
+    const more = page.locator('#debrief .plan-more');
+    if (await more.count()) {
+      await more.click();
+      check((await page.locator('#debrief .plan-more').count()) === 0, '"and N more" expands the plan list');
+    }
+    await page.keyboard.press('Escape');
+    await page.click('.view-toggle-btn[data-view="budget"]');
+    await page.waitForTimeout(80);
+
+    const polIds = await page.evaluate(() => [...document.querySelectorAll('.check')].map((c) => c.id.replace('opt-', '')));
+    for (const id of [polIds[0], polIds[polIds.length - 1]]) await tick(id);
+    const planBefore = await page.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id));
+    check(!(await page.isVisible('.gate-strip')), 'the gate strip is hidden in "Your budget"');
+    await page.click('.split-link');
+    await page.waitForTimeout(80);
+    same(await page.getAttribute('.view-toggle-btn[data-view="law"]', 'aria-pressed'), 'true', 'the split link switches to "Could it pass?"');
+    check((await page.evaluate(() => location.hash)).includes('v=law'), `the share link carries the view: ${await page.evaluate(() => location.hash)}`);
+    const gates = await page.$$eval('.gate-strip .gate', (els) => els.map((e) => e.textContent.trim()));
+    check(gates.length === 3 && (await page.isVisible('.gate-strip .gate-overall')), `the gate strip shows three steps and an overall rating: ${JSON.stringify(gates)}`);
+    same(await page.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id)), planBefore, 'switching views keeps the plan');
+
+    if (polQuery) {
+      // The fixture gives p14 an informational note (on real data: executive action for t3 and x6).
+      const note = await page.evaluate(() => { const n = document.querySelector('.stance[data-id="p14"] .stance-note'); return n && !n.hidden ? n.textContent : ''; });
+      check(note.length > 0, `an option note shows on its row: "${note}"`);
+    }
+    const why = page.locator('.stance .stance-why').first();
+    await why.click();
+    same(await why.getAttribute('aria-expanded'), 'true', 'a stance line\'s "Why" opens');
+    const whyItems = await page.locator('.stance .why-panel').first().locator('.why-item').count();
+    same(whyItems, 5, 'its panel lists the five actors');
+
+    for (const [text, id] of [['Check my plan', 'debrief'], ['Where they stand', 'stand-table'], ['How we rate', 'method']]) {
+      await page.locator('.vehicle-line button', { hasText: text }).first().click();
+      await page.waitForTimeout(120);
+      const open = await page.evaluate((i) => { const d = document.getElementById(i); return !!d?.open && (d.querySelector('.sheet-body')?.textContent ?? '').trim().length > 40; }, id);
+      check(open, `"${text}" opens its panel with content`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(80);
+      check(!(await page.evaluate((i) => document.getElementById(i)?.open, id)), `Escape closes "${text}"`);
+    }
+    const debriefText = await page.evaluate(() => document.querySelector('#debrief .debrief-verdict')?.textContent ?? '');
+    check(debriefText.length > 0, `the debrief has a verdict: "${debriefText}"`);
+
+    // Pick a vehicle, then reload the share link: view, vehicle and plan all come back.
+    const vehicles = await page.$$eval('#vehicle option', (os) => os.map((o) => o.value));
+    const pick = vehicles.find((v) => v !== 'best');
+    await page.selectOption('#vehicle', pick);
+    await page.waitForTimeout(80);
+    const shared = await page.evaluate(() => location.hash);
+    check(shared.includes('v=law') && shared.includes(`veh=${pick}`), `the share link carries the vehicle: ${shared}`);
+    const sharedPlan = await page.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id));
+    // Dimming for options the picked bill can't carry belongs to "Could it pass?" only.
+    const titleColor = () => page.evaluate(() => [...document.querySelectorAll('.option .title')].map((t) => getComputedStyle(t).color));
+    const lawColors = await titleColor();
+    await page.click('.view-toggle-btn[data-view="budget"]');
+    await page.waitForTimeout(80);
+    const budgetColors = await titleColor();
+    const ineligibleCount = (await page.$$('.option.is-ineligible')).length;
+    check(
+      new Set(lawColors).size > 1 && new Set(budgetColors).size === 1,
+      `options ${pick} can't carry (${ineligibleCount}) are dimmed in "Could it pass?" only (title colors: ${new Set(lawColors).size} there, ${new Set(budgetColors).size} in "Your budget")`,
+    );
+    await page.click('.split-link');
+    await page.waitForTimeout(80);
+    const fresh = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    fresh.on('pageerror', (e) => errors.push(e.message));
+    await fresh.goto(`${base}${polQuery}${shared}`);
+    await fresh.waitForSelector('.option');
+    const restored = await fresh.evaluate(() => ({
+      law: document.querySelector('.view-toggle-btn[data-view="law"]')?.getAttribute('aria-pressed'),
+      vehicle: document.querySelector('#vehicle')?.value,
+      plan: [...document.querySelectorAll('.check:checked')].map((c) => c.id),
+      hash: location.hash,
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    }));
+    same([restored.law, restored.vehicle, restored.plan, restored.hash], ['true', pick, sharedPlan, shared], 'the share link round-trips view, vehicle and plan');
+    same(restored.overflow, 0, 'no horizontal scroll at phone width in "Could it pass?"');
+    await fresh.close();
+
+    // Trades: "What each side needs", a suggestion chip, "wanted by" tags and filter, the seat chart.
+    const tp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    tp.on('pageerror', (e) => errors.push(e.message));
+    await tp.goto(`${base}${polQuery}#s=${polQuery ? 'p1' : 'd1'}&v=law`);
+    await tp.waitForSelector('.stance');
+    const ledgerBefore = await tp.$$eval('.trades .ledger-row', (rs) => rs.map((r) => r.textContent));
+    check(ledgerBefore.length > 0 && (await tp.isVisible('.trades')), `"What each side needs" lists ${ledgerBefore.length} actors`);
+    const chip = tp.locator('.trades .chip').first();
+    if (await chip.count()) {
+      const id = await chip.getAttribute('data-option');
+      await chip.click();
+      await tp.waitForTimeout(100);
+      const after = await tp.evaluate(() => ({ hash: location.hash, rows: [...document.querySelectorAll('.trades .ledger-row')].map((r) => r.textContent) }));
+      check(after.hash.includes(id) && (await tp.isChecked(`#opt-${id}`)), `a suggestion chip adds ${id} to the plan: ${after.hash}`);
+      check(JSON.stringify(after.rows) !== JSON.stringify(ledgerBefore), 'adding it changes the ledger');
+    } else check(false, 'the ledger offers a suggestion chip for this plan');
+    const tagged = await tp.$$eval('.wanted-tags', (ts) => ts.length);
+    check(tagged > 0, `"Wanted by" tags show on ${tagged} rows`);
+    const role = await tp.$eval('#wanted-filter option:nth-child(2)', (o) => o.value);
+    await tp.selectOption('#wanted-filter', role);
+    const shownRows = await tp.$$eval('.option', (os) => os.filter((o) => o.offsetParent !== null).length);
+    const allRows = await tp.$$eval('.option', (os) => os.length);
+    check(shownRows < allRows, `the "wanted by" filter narrows the list (${shownRows} of ${allRows})`);
+    // Each stance block sits next to its row, not inside it: a hidden row must take its block with it.
+    const strayStances = await tp.$$eval('.stance', (ss) =>
+      ss.filter((s) => s.offsetParent !== null && document.getElementById(`opt-${s.dataset.id}`)?.closest('.option')?.offsetParent === null).map((s) => s.dataset.id),
+    );
+    same(strayStances, [], 'options the filter hides show no stance block');
+    await tp.selectOption('#wanted-filter', '');
+    await tp.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
+    await tp.waitForTimeout(150);
+    const seatCounts = await tp.$$eval('#debrief .seat-chamber', (fs) => fs.map((f) => f.querySelectorAll('circle.seat').length));
+    same(seatCounts, [435, 100], 'the seat chart draws every House and Senate seat');
+    // At phone width, with the debrief open (ledger, chips, seat chart): nothing scrolls sideways.
+    await tp.setViewportSize({ width: 390, height: 844 });
+    await tp.locator('#debrief .seat-chart').scrollIntoViewIfNeeded();
+    const sheetOverflow = await tp.evaluate(() => {
+      const body = document.querySelector('#debrief .sheet-body');
+      return { page: document.documentElement.scrollWidth - innerWidth, scrollX, sheet: body.scrollWidth - body.clientWidth, sheetLeft: body.scrollLeft };
+    });
+    same(sheetOverflow, { page: 0, scrollX: 0, sheet: 0, sheetLeft: 0 }, 'no horizontal scroll at phone width with the debrief open');
+    await tp.close();
+
+    // A rating capped below every step (o2 on reconciliation, shipped data) names the cap under the strip.
+    const capPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    capPage.on('pageerror', (e) => errors.push(e.message));
+    await capPage.goto(`${base}#s=o2&v=law&veh=reconciliation`);
+    await capPage.waitForSelector('.gate-strip .gate');
+    const capState = await capPage.evaluate(() => {
+      const order = ['is-path', 'is-trade', 'is-long-shot', 'is-no-path'];
+      const rank = (el) => order.findIndex((c) => el?.classList.contains(c));
+      const gates = [...document.querySelectorAll('.gate-strip .gate .rating')].map(rank);
+      const overall = rank(document.querySelector('.gate-strip .gate-overall .rating'));
+      const cap = document.querySelector('.gate-strip .gate-cap');
+      return { capped: gates.every((g) => overall > g), shown: !!cap && !cap.hidden && cap.textContent.length > 0, text: cap?.textContent ?? '' };
+    });
+    check(capState.capped === capState.shown, `the cap line shows exactly when the overall rating is below every step (capped: ${capState.capped}): "${capState.text}"`);
+    await capPage.close();
+
+    // Back to "Your budget": the hash drops the view, and an old-style link still opens the budget view.
+    await page.click('.view-toggle-btn[data-view="budget"]');
+    await page.waitForTimeout(80);
+    check(!(await page.evaluate(() => location.hash)).includes('v=law'), 'switching back drops v=law from the link');
+
+    // A hash change (Back/Forward, an edited link) that switches the view is announced, and a bad bill gets a notice.
+    const liveText = () => page.evaluate(() => document.querySelector('[role="status"]')?.textContent ?? '');
+    const planPart = (await page.evaluate(() => location.hash)).replace(/^#/, '').split('&').filter((x) => x.startsWith('s=')).join('&');
+    await page.evaluate((h) => (location.hash = h), `${planPart}&v=law`);
+    await page.waitForTimeout(150);
+    check((await liveText()).startsWith('Could it pass?'), `a hash change into "Could it pass?" is announced: "${await liveText()}"`);
+    await page.evaluate((h) => (location.hash = h), `${planPart}&v=law&veh=reconcilation`);
+    await page.waitForTimeout(150);
+    const badVehicle = await page.evaluate(() => document.querySelector('.notice')?.textContent ?? '');
+    check(/isn't in the game/.test(badVehicle) && (await liveText()).includes(badVehicle), `an unknown bill in the link shows a notice: "${badVehicle}"`);
+    await page.evaluate((h) => (location.hash = h), planPart);
+    await page.waitForTimeout(150);
+    same(await liveText(), 'Your budget', 'a hash change back to "Your budget" is announced');
+  }
+
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));

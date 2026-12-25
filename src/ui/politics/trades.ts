@@ -1,0 +1,254 @@
+import { h, s, setText } from '../dom';
+import { glyph, type GlyphShape } from './glyphs';
+import type { ActorDisplay } from './display';
+
+/**
+ * Trades (lead decision, Dec 24): "What each side needs" (one row per needed actor, with up to three
+ * suggestions that add an option), the balance of asks between the two parties, and a seat chart per
+ * chamber. Shapes and text carry the meaning, never party colors. All wording arrives already filled
+ * from content (adapter.ts), so these components compose no political copy.
+ */
+
+/** The glyph for an actor's standing on the plan: the same shapes as the stance glyphs. */
+export const STANDING_SHAPES: Record<string, GlyphShape> = {
+  supports: 'filled',
+  divided: 'half',
+  offset: 'half',
+  opposed: 'empty',
+  'ruled-out': 'ruled-out',
+};
+
+export interface LedgerRowDisplay {
+  actor: ActorDisplay;
+  standing: string;
+  standingLabel: string;
+  /** "Opposes Medicare premiums", "Gets “x” they want": either may be absent. */
+  parts: string[];
+  /** "2 more asks needed" / "No more asks needed". */
+  shortfall: string;
+  settled: boolean;
+  /** "the President has ruled out …, which a trade can't offset". */
+  rulesOut?: string;
+  suggestions: { id: string; title: string }[];
+}
+
+export interface BalanceDisplay {
+  title: string;
+  /** The two parties, in the fixed order. */
+  parties: { label: string; shortfall: number; ruledOut: number; text: string }[];
+  /** "= one more ask that side needs", drawn after a box. */
+  key: string;
+  /** "= a ruled-out item, …", drawn after ⊘ (shown only when one is on the bar). */
+  keyRuledOut: string;
+}
+
+export interface LedgerDisplay {
+  title: string;
+  suggestLabel: string;
+  rows: LedgerRowDisplay[];
+  balance: BalanceDisplay;
+}
+
+/** One row per needed actor: where it stands, what it opposes and gets, and what would offset the rest. */
+export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement) => void, options: { id: string; compact?: boolean }) {
+  const headingId = `${options.id}-h`;
+  const heading = h('h3', { class: 'ledger-title', id: headingId, tabindex: '-1' });
+  const list = h('ul', { class: 'ledger-rows', 'aria-labelledby': headingId });
+  const balance = createBalance(`${options.id}-balance`);
+  const el = h('section', { class: `ledger${options.compact ? ' is-compact' : ''}`, 'aria-labelledby': headingId }, heading, balance.el, list);
+  let lastKey = '';
+
+  return {
+    el,
+    update(d: LedgerDisplay) {
+      setText(heading, d.title);
+      balance.update(d.balance);
+      const key = JSON.stringify(d.rows);
+      if (key === lastKey) return;
+      lastKey = key;
+      list.replaceChildren(
+        ...d.rows.map((row) =>
+          h(
+            'li',
+            { class: `ledger-row is-${row.standing}${row.settled ? ' is-settled' : ''}` },
+            h(
+              'p',
+              { class: 'ledger-line' },
+              h('span', { class: 'ledger-actor' }, glyph(STANDING_SHAPES[row.standing] ?? 'unknown'), h('strong', null, row.actor.label)),
+              h('span', { class: 'visually-hidden' }, `: ${row.standingLabel}.`),
+              ' ',
+              h('span', { class: 'ledger-parts' }, [...row.parts, row.rulesOut ? '' : row.shortfall].filter(Boolean).join(' · ')),
+            ),
+            row.rulesOut && h('p', { class: 'ledger-rulesout' }, row.rulesOut),
+            row.suggestions.length > 0 &&
+              h(
+                'p',
+                { class: 'ledger-suggest' },
+                h('span', { class: 'ledger-suggest-label' }, d.suggestLabel),
+                row.suggestions.map((sug) => {
+                  const b = h('button', { type: 'button', class: 'chip', 'data-option': sug.id }, '+ ', sug.title);
+                  b.addEventListener('click', () => {
+                    onAdd(sug.id, b);
+                    // The rows re-render without this chip: keep keyboard focus in the ledger.
+                    if (!b.isConnected) heading.focus({ preventScroll: true });
+                  });
+                  return b;
+                }),
+              ),
+          ),
+        ),
+      );
+    },
+  };
+}
+
+/**
+ * The balance of asks: one diverging row of boxes, one box per ask still needed, the first party's to
+ * the left of the center line and the second party's to the right. A rules-out shows as a ⊘ box. Every
+ * box looks the same for both parties; only the side and the label say whose it is.
+ */
+export function createBalance(id: string) {
+  const title = h('p', { class: 'balance-title', id: `${id}-t` });
+  const left = h('span', { class: 'balance-side is-left', 'aria-hidden': 'true' });
+  const right = h('span', { class: 'balance-side is-right', 'aria-hidden': 'true' });
+  const labels = h('p', { class: 'balance-labels' });
+  const key = h('p', { class: 'balance-key' });
+  const el = h(
+    'div',
+    { class: 'balance', role: 'group', 'aria-labelledby': `${id}-t` },
+    title,
+    h('div', { class: 'balance-bar' }, left, h('span', { class: 'balance-mid', 'aria-hidden': 'true' }), right),
+    labels,
+    key,
+  );
+  const boxes = (n: number, ruled: number) => [
+    ...Array.from({ length: ruled }, () => h('span', { class: 'balance-box is-ruled' }, glyph('ruled-out'))),
+    ...Array.from({ length: n }, () => h('span', { class: 'balance-box' })),
+  ];
+  return {
+    el,
+    update(d: BalanceDisplay) {
+      setText(title, d.title);
+      const [a, b] = d.parties;
+      left.replaceChildren(...(a ? boxes(a.shortfall, a.ruledOut).reverse() : []));
+      right.replaceChildren(...(b ? boxes(b.shortfall, b.ruledOut) : []));
+      labels.replaceChildren(...d.parties.map((p, i) => h('span', { class: i === 0 ? 'is-left' : 'is-right' }, p.text)));
+      const anyRuled = d.parties.some((p) => p.ruledOut > 0);
+      key.replaceChildren(
+        h('span', null, h('span', { class: 'balance-box', 'aria-hidden': 'true' }), ` ${d.key}`),
+        anyRuled ? h('span', null, h('span', { class: 'balance-box is-ruled', 'aria-hidden': 'true' }, glyph('ruled-out')), ` ${d.keyRuledOut}`) : '',
+      );
+    },
+  };
+}
+
+// ---- Seat chart ------------------------------------------------------------------------------------
+
+export interface SeatGroupDisplay {
+  /** "Democrats" */
+  label: string;
+  seats: number;
+  standing: string;
+  standingLabel: string;
+}
+
+export interface ChamberSeatsDisplay {
+  name: string;
+  size: number;
+  groups: SeatGroupDisplay[];
+  vacancies: number;
+  threshold: number;
+  /** "218 needed" */
+  thresholdLabel: string;
+}
+
+const PITCH = 11;
+const DOT = 4;
+const GAP = 6;
+
+/**
+ * One chamber: every seat a dot, filled column by column (top to bottom) and grouped by party, each
+ * group starting a new column. A dot's shape is its party's standing on the plan. A stepped line marks
+ * the threshold exactly: every seat to the left of (or above) it is one of the first `threshold` seats.
+ */
+function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
+  const parts: SVGElement[] = [];
+  let col = 0;
+  let x = 0;
+  let seat = 0;
+  let step: string | null = null;
+  const groups: { label: string; seats: number; shape: GlyphShape | 'vacant'; x0: number }[] = [
+    ...d.groups.map((g) => ({ label: g.label, seats: g.seats, shape: STANDING_SHAPES[g.standing] ?? 'unknown', x0: 0 })),
+    ...(d.vacancies ? [{ label: '', seats: d.vacancies, shape: 'vacant' as const, x0: 0 }] : []),
+  ];
+  const r = DOT;
+  for (const g of groups) {
+    g.x0 = x;
+    for (let i = 0; i < g.seats; i++) {
+      const c = Math.floor(i / rows);
+      const row = i % rows;
+      const cx = x + c * PITCH + PITCH / 2;
+      const cy = row * PITCH + PITCH / 2;
+      const cls = `seat seat-${g.shape}`;
+      if (g.shape === 'half') {
+        parts.push(s('path', { class: 'seat-fill', d: `M${cx} ${cy - r}A${r} ${r} 0 0 0 ${cx} ${cy + r}Z` }));
+      }
+      parts.push(s('circle', { class: cls, cx, cy, r }));
+      if (g.shape === 'ruled-out') parts.push(s('path', { class: 'seat-slash', d: `M${cx - 2.8} ${cy + 2.8}L${cx + 2.8} ${cy - 2.8}` }));
+      seat++;
+      if (seat === d.threshold) {
+        // Right of this seat's column down to its row, then left one column, then down to the bottom.
+        const right = x + (c + 1) * PITCH;
+        const left = x + c * PITCH;
+        const yRow = (row + 1) * PITCH;
+        const bottom = rows * PITCH;
+        step = row === rows - 1 ? `M${right} -3V${bottom + 3}` : `M${right} -3V${yRow}H${left}V${bottom + 3}`;
+      }
+    }
+    const cols = Math.ceil(g.seats / rows);
+    col += cols;
+    x += cols * PITCH + GAP;
+  }
+  const width = x - GAP;
+  const height = rows * PITCH;
+  if (step) parts.push(s('path', { class: 'seat-threshold', d: step }));
+  return s(
+    'svg',
+    { class: 'seat-svg', viewBox: `0 -4 ${width} ${height + 8}`, width, height: height + 8, 'aria-hidden': 'true', focusable: 'false' },
+    ...parts,
+  );
+}
+
+export function createSeatChart() {
+  const body = h('div', { class: 'seat-chambers' });
+  const caption = h('p', { class: 'caption seat-caption' });
+  const el = h('section', { class: 'seat-chart' }, body, caption);
+  let lastKey = '';
+  return {
+    el,
+    update(chambers: ChamberSeatsDisplay[], captionText: string) {
+      setText(caption, captionText);
+      const key = JSON.stringify(chambers);
+      if (key === lastKey) return;
+      lastKey = key;
+      body.replaceChildren(
+        ...chambers.map((c) => {
+          const rows = c.size > 200 ? 15 : 5;
+          const total = c.groups.reduce((n, g) => n + g.seats, 0) + c.vacancies;
+          return h(
+            'figure',
+            { class: 'seat-chamber', 'data-seats': total },
+            h('figcaption', null, h('strong', null, c.name), ` · ${c.thresholdLabel}`),
+            chamberSvg(c, rows),
+            h(
+              'ul',
+              { class: 'seat-legend' },
+              c.groups.map((g) => h('li', null, glyph(STANDING_SHAPES[g.standing] ?? 'unknown'), `${g.label} ${g.seats}: ${g.standingLabel}`)),
+              c.vacancies > 0 && h('li', null, h('span', { class: 'seat-vacant-key', 'aria-hidden': 'true' }), `Vacant ${c.vacancies}`),
+            ),
+          );
+        }),
+      );
+    },
+  };
+}
