@@ -1,6 +1,6 @@
 # Political layer: build status (handoff)
 
-As of Dec 24, 2026. Branch `politics-mvp`, worked in the worktree `.work/politics` of the main checkout. Spec: `00-synthesis.md` (approved). Public preview: https://jacobbayer.dev/congress-game/preview/?v=law (production build of this branch, noindex; every push here redeploys it via `.github/workflows/preview-trigger.yml` → main's `pages.yml`). All four checks pass (`pnpm test`: 300 tests).
+As of Dec 24, 2026. Branch `politics-mvp`, worked in the worktree `.work/politics` of the main checkout. Spec: `00-synthesis.md` (approved). The /preview/ build of this branch was retired with PR #1: once merged, the layer ships on main, and main's `pages.yml` builds main only. All four checks pass (`pnpm test`: 300 tests).
 
 ## Done
 - **Engine** (`src/engine/politics*.ts`): rules, gates, override, eligibility caps, "Best available", `overlapPlan`, `whatItWouldTake`, coverage audit, staleness, share codec (`v=law`, `veh=`). Since the last handoff:

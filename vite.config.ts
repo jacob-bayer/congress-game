@@ -24,21 +24,9 @@ function forbidDevFixtures(): Plugin {
   };
 }
 
-/** The public preview build (VITE_PREVIEW=1) asks search engines not to index it. Main builds are unchanged. */
-function previewNoindex(): Plugin {
-  let preview = false;
-  return {
-    name: 'preview-noindex',
-    configResolved(config) {
-      preview = config.env.VITE_PREVIEW === '1';
-    },
-    transformIndexHtml: () => (preview ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }] : []),
-  };
-}
-
 export default defineConfig({
   base: './',
-  plugins: [forbidDevFixtures(), previewNoindex()],
+  plugins: [forbidDevFixtures()],
   build: {
     target: 'es2022',
   },
