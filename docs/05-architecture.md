@@ -74,6 +74,9 @@ Changing the target years or the goal (e.g. to 3% of GDP) becomes a one-line con
 | Politics guards (`src/data/politics.test.ts`, `dev-only.test.ts`): see "Political layer" below | unreviewed or inconsistent political records; dev fixtures in the bundle |
 | Smoke (optional, `pnpm smoke`, not in `pnpm test`): headless Chrome loads the page, ticks options, and checks the scoreboard totals | UI wiring broken by redesigns |
 
+## Feedback
+The corner "Feedback" button opens a small dialog (`src/ui/feedback.ts`) that sends `{ message, page }` to a Cloudflare Worker in `feedback-worker/` (D1 storage, no IP or user agent kept; see its README). The UI never fetches: `src/net/feedback.ts` holds the endpoint (`VITE_FEEDBACK_URL` overrides it) and the `fetch`, and `main.ts` passes it to `mountApp` as `sendFeedback`. With no endpoint the button is left out. The Worker's request checks (`feedback-worker/src/validate.ts`) run in `pnpm test`; `pnpm smoke` drives the dialog with the network mocked.
+
 ## Workflows
 - **Correct a number:** edit `data/facts/options.json` (values, source locator, confidence, `verifiedOn`), then run `pnpm test`. No content or UI change is needed.
 - **Re-extract from CBO:** `uv run --with openpyxl python -I scripts/extract-cbo.py <62259 xlsx> --pb-xlsx <62385 xlsx> --diff data/facts/options.json` regenerates the CBO-sourced fact series and prints every change. Review it, then apply the changes to `options.json` by hand. `--out <file>` writes the extracted series to a separate file; it can't overwrite `options.json`, which also holds the non-CBO facts and the confirmed URLs.

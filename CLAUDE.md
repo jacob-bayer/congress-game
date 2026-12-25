@@ -14,6 +14,7 @@ An interactive web game, an update of the NYT's 2010 "You Fix the Budget" puzzle
 - `src/engine/`: pure game rules plus `compileDataset(facts, content)`. Tested on fixtures, not real data.
 - `src/ui/`: rendering. It may import **only** `src/engine/index.ts`, and a test enforces that.
 - `src/data/`: the loader, `shipped.ts` (compiles the shipped dataset) and the data guard tests.
+- `feedback-worker/`: the Cloudflare Worker (D1) behind the Feedback button; its own pnpm project, deployed with `cf`. `src/net/feedback.ts` holds the endpoint and the fetch; `main.ts` injects it into the UI.
 - `scripts/`: `smoke.mjs`, and `extract-cbo.py`, which re-extracts the CBO series from the xlsx in `.scratches/` and diffs them against `data/facts/options.json`.
 - Docs:
   - `01`: the original puzzle

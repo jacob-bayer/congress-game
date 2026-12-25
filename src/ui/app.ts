@@ -18,6 +18,7 @@ import {
 } from '../engine';
 import { createCompletion } from './completion';
 import { h } from './dom';
+import { createFeedback, type SendFeedback } from './feedback';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
@@ -28,6 +29,8 @@ export interface AppOptions {
   devLabel?: string;
   /** The political layer. Without it the page offers no "Could it pass?" view. */
   politics?: Politics;
+  /** Sends anonymous feedback. Without it the page shows no Feedback button. */
+  sendFeedback?: SendFeedback;
 }
 
 function shareUrl(hash: string): string {
@@ -251,9 +254,11 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     optionsEl.focus({ preventScroll: true });
   });
 
+  const feedback = options.sendFeedback ? createFeedback(options.sendFeedback) : null;
+
   root.replaceChildren(
     skipLink,
-    createThemeToggle(),
+    h('div', { class: 'corner-tools' }, feedback?.button, createThemeToggle()),
     ...(options.devLabel ? [h('p', { class: 'dev-badge' }, options.devLabel)] : []),
     h(
       'main',
@@ -271,6 +276,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     notice,
     status,
     ...(layer?.sheets ?? []),
+    ...(feedback ? [feedback.dialog] : []),
   );
 
   function render() {

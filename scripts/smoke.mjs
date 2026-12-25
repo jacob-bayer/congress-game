@@ -106,6 +106,56 @@ try {
   const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   check(before !== after, `theme toggle changes the page (${before} → ${after})`);
 
+  // ---- Feedback: button → dialog → Thanks, with the network mocked (nothing reaches the Worker) ----
+  console.log('feedback');
+  {
+    const fb = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    fb.on('pageerror', (e) => errors.push(e.message));
+    await fb.goto(`${base}#s=d1`);
+    await fb.waitForSelector('.option');
+    const endpoint = await fb.evaluate(async () => (await import('/src/net/feedback.ts')).FEEDBACK_ENDPOINT);
+    check(!!endpoint && (await fb.isVisible('.feedback-btn')), `the Feedback button shows (endpoint ${endpoint})`);
+    const posts = [];
+    let status = 500;
+    await fb.route((url) => url.href.startsWith(endpoint), (route) => {
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+      posts.push(JSON.parse(route.request().postData() ?? 'null'));
+      return route.fulfill({ status, headers: { ...cors, 'Content-Type': 'application/json' }, body: status === 200 ? '{"ok":true}' : '{"error":"x"}' });
+    });
+    const state = () =>
+      fb.evaluate(() => ({
+        open: !!document.querySelector('#feedback')?.open,
+        focus: document.activeElement?.id || document.activeElement?.className || '',
+        error: document.querySelector('.feedback-error:not([hidden])')?.textContent ?? '',
+        thanks: !document.querySelector('.feedback-thanks')?.hidden,
+      }));
+    await fb.click('.feedback-btn');
+    let st = await state();
+    same([st.open, st.focus], [true, 'feedback-message'], 'the button opens the dialog with focus in the text box');
+    await fb.click('.feedback-form button[type="submit"]');
+    st = await state();
+    check(st.error.length > 0 && posts.length === 0, `an empty message isn't sent: "${st.error}"`);
+    await fb.keyboard.press('Escape');
+    st = await state();
+    same([st.open, st.focus], [false, 'feedback-btn'], 'Escape closes it and focus returns to the button');
+    await fb.click('.feedback-btn');
+    await fb.fill('#feedback-message', '  Smoke test message  ');
+    await fb.click('.feedback-form button[type="submit"]');
+    await fb.waitForSelector('.feedback-error:not([hidden])');
+    st = await state();
+    check(st.open && !st.thanks && (await fb.inputValue('#feedback-message')).includes('Smoke'), `a failed send shows an error and keeps the text: "${st.error}"`);
+    status = 200;
+    await fb.click('.feedback-form button[type="submit"]');
+    await fb.waitForSelector('.feedback-thanks:not([hidden])');
+    same(posts.at(-1), { message: 'Smoke test message', page: '#s=d1' }, 'it posts only the trimmed message and the plan link');
+    same(await fb.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'no horizontal scroll at phone width with the dialog open');
+    await fb.click('.feedback-thanks button');
+    st = await state();
+    same([st.open, st.focus], [false, 'feedback-btn'], '"Thanks" closes back to the button');
+    await fb.close();
+  }
+
   // ---- "Could it pass?" (docs/politics/00-synthesis.md §1) ----
   // On the dev politics fixture (?politics=fixture), whose records ship, so stances and reasons show.
   // Falls back to the shipped data while that loader is missing.
