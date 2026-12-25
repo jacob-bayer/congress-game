@@ -53,6 +53,7 @@ describe('parseSubmission', () => {
 
 describe('isAllowedOrigin', () => {
   it.each([
+    'https://jacobbayer.dev',
     'https://jacob-bayer.github.io',
     'http://localhost:5173',
     'http://localhost',
@@ -70,6 +71,8 @@ describe('isAllowedOrigin', () => {
     'http://jacob-bayer.github.io',
     'https://jacob-bayer.github.io.evil.example',
     'https://evil.github.io',
+    'http://jacobbayer.dev',
+    'https://jacobbayer.dev.evil.example',
     'https://localhost:5173',
     'http://localhost.evil.example',
     'http://100.89.234.34:5173',

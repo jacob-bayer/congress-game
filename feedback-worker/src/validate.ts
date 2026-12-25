@@ -10,8 +10,8 @@ export const MAX_BODY = 16_000;
 /** The hidden form field a person never fills in. A bot that fills every field gets a fake success. */
 export const HONEYPOT = 'website';
 
-/** The GitHub Pages site, plus local dev servers on any port (localhost and the Tailscale dev box). */
-const ALLOWED_ORIGINS = [/^https:\/\/jacob-bayer\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1|100\.89\.234\.33)(:\d{1,5})?$/];
+/** The live site (jacobbayer.dev, where GitHub Pages redirects) and the GitHub Pages host, plus local dev servers on any port (localhost and the Tailscale dev box). */
+const ALLOWED_ORIGINS = [/^https:\/\/jacobbayer\.dev$/, /^https:\/\/jacob-bayer\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1|100\.89\.234\.33)(:\d{1,5})?$/];
 
 export function isAllowedOrigin(origin: string | null | undefined): origin is string {
   return !!origin && ALLOWED_ORIGINS.some((pattern) => pattern.test(origin));

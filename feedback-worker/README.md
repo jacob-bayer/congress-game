@@ -11,7 +11,7 @@ database.
 - **Limits** (`src/validate.ts`, tested by `src/validate.test.ts` in the game's `pnpm test`): the message
   is trimmed, must not be empty and is at most 2000 characters; `page` is cut to 500; bodies over 16 kB
   are refused; other fields are ignored. A filled-in `website` field (a hidden honeypot) gets a normal
-  `200` and is not stored. Requests are accepted only from `https://jacob-bayer.github.io` and dev
+  `200` and is not stored. Requests are accepted only from `https://jacobbayer.dev` (the live site), `https://jacob-bayer.github.io` and dev
   servers on `localhost`, `127.0.0.1` and `100.89.234.33` (any port); anything else gets `403`.
 
 ## Read the feedback
