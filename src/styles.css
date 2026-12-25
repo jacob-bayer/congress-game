@@ -221,13 +221,18 @@ a {
 
 /* ---------- Theme toggle (top-right corner; scrolls away with the header) ---------- */
 
-.theme-toggle {
-  /* Absolute, not fixed: a fixed button would sit on top of the sticky scoreboard's split readout
-     and the compact bar. */
+/* The Feedback button and the theme toggle share the corner. Absolute, not fixed: a fixed button
+   would sit on top of the sticky scoreboard's split readout and the compact bar. */
+.corner-tools {
   position: absolute;
   top: 6px;
   right: 6px;
   z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.theme-toggle {
   display: grid;
   place-items: center;
   width: 44px;
@@ -254,9 +259,12 @@ a {
 .masthead {
   padding: 28px 0 16px;
 }
-/* The first line of the header runs beside the theme toggle; keep it clear. */
+/* The first line of the header runs beside the corner tools; keep it clear. */
 .masthead > :first-child {
   margin-right: 40px;
+}
+.corner-tools:has(.feedback-btn) ~ .page .masthead > :first-child {
+  margin-right: 130px;
 }
 .masthead h1 {
   margin: 0 0 10px;
@@ -786,7 +794,8 @@ a {
     appearance: auto;
     -webkit-appearance: auto;
   }
-  .theme-toggle {
+  .theme-toggle,
+  .feedback-btn {
     border-color: ButtonText;
   }
 }
@@ -1524,6 +1533,103 @@ a {
 
 html.has-sheet {
   overflow: hidden;
+}
+
+/* ---------- Feedback (button in the corner, small modal dialog) ---------- */
+
+.feedback-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font: 600 13px var(--sans);
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  cursor: pointer;
+}
+.feedback-btn:hover {
+  color: var(--ink);
+  background: var(--row-hover);
+  border-color: var(--rule);
+}
+.feedback-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 20px 22px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  box-shadow: 0 8px 32px var(--shadow);
+  font: 400 14px/1.5 var(--sans);
+}
+.feedback-dialog::backdrop {
+  background: var(--backdrop, rgba(0, 0, 0, 0.45));
+}
+.feedback-title {
+  margin: 0 0 12px;
+  font: 400 22px/1.2 var(--serif);
+  color: var(--ink);
+}
+.feedback-title:focus {
+  outline: none;
+}
+.feedback-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--heading);
+}
+.feedback-dialog textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 7.5em;
+  padding: 8px 10px;
+  /* 16px keeps iOS Safari from zooming in on focus. */
+  font: 400 16px/1.4 var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--control-border);
+  border-radius: 3px;
+  resize: vertical;
+}
+.feedback-dialog textarea:hover {
+  border-color: var(--control-border-hover);
+}
+.feedback-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.feedback-error {
+  margin: 8px 0 0;
+  font-weight: 600;
+  color: var(--cost);
+}
+.feedback-error[hidden] {
+  display: none;
+}
+.feedback-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.feedback-actions .btn {
+  min-height: 40px;
+  padding: 0 16px;
+}
+.feedback-thanks p {
+  margin: 0;
 }
 .sheet {
   position: fixed;
