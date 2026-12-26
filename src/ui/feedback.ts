@@ -10,8 +10,8 @@ export interface FeedbackSubmission {
 }
 export type SendFeedback = (submission: FeedbackSubmission) => Promise<void>;
 
-/** Matches the Worker's limit (feedback-worker/src/validate.ts). */
-const MAX_LENGTH = 2000;
+/** Matches the Worker's limit (feedback-worker/src/validate.ts); src/net/feedback.test.ts checks that it does. */
+export const MAX_LENGTH = 2000;
 
 export interface Feedback {
   button: HTMLButtonElement;

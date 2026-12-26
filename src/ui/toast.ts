@@ -115,7 +115,6 @@ export function createToast() {
   return {
     el,
     show,
-    hide,
     /** Hides the toast only if it offers an action (e.g. Undo), which a later change would make stale. */
     dismissAction() {
       if (current?.action) hide();

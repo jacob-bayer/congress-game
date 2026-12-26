@@ -45,6 +45,9 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   const copy = p.content.copy;
   /** The neutral state for an empty plan (lead decision): no rating until something is picked. */
   const emptyText = copy.emptyPlan;
+  // Two labels the content file doesn't carry, each used in two places.
+  const WHY = 'Why';
+  const CHECK = 'Check my plan';
 
   // ---- Panels: drawer on desktop, bottom sheet on phones; at most one open at a time
   const panels = createSheetGroup();
@@ -113,7 +116,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
   // ---- Scoreboard: the gate strip (with the view toggle) and the compact bar's third row
   const toggle = createViewToggle({ budget: copy.viewBudget, law: copy.viewLaw }, (view) => actions.onView(view));
-  const strip = createGateStrip({ heading: copy.viewLaw, beta: copy.betaLabel, why: 'Why' }, (b) => openDebrief(b), toggle.el);
+  const strip = createGateStrip({ heading: copy.viewLaw, beta: copy.betaLabel, why: WHY }, (b) => openDebrief(b), toggle.el);
   const compact = createCompactGates(copy.viewLaw, () => openDebrief(strip.why));
 
   // ---- Entry points in "Your budget": one quiet line under the split, the same in the completion panel
@@ -122,14 +125,14 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     b.addEventListener('click', () => actions.onView('law', then));
     return b;
   };
-  const completionCheck = linkButton('Check my plan', (b) => openDebrief(b), 'view-link law-only');
+  const completionCheck = linkButton(CHECK, (b) => openDebrief(b), 'view-link law-only');
   const splitLink = entry('split-link');
   const completionLink = entry('completion-link', () => openDebrief(completionCheck));
 
   // ---- Vehicle line, above the first section
   const vehicleLine = createVehicleLine(
     [{ key: 'best', label: p.content.bestAvailable }, ...p.vehicles.map((v) => ({ key: v.id, label: v.name }))],
-    { vehicle: copy.vehicleLabel, table: copy.tableTitle, method: copy.methodTitle, check: 'Check my plan', canCarry: copy.methodCanCarry },
+    { vehicle: copy.vehicleLabel, table: copy.tableTitle, method: copy.methodTitle, check: CHECK, canCarry: copy.methodCanCarry },
     {
       onVehicle: (key) => actions.onVehicle(key as VehicleChoice),
       onTable: (b) => openTable(b),
@@ -146,7 +149,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   const blocks = new Map<string, { block: ReturnType<typeof createStanceBlock>; row: HTMLElement; key: string }>();
   const tagsById = new Map(index.options.map((o) => [o.id, wantedTags(p, o.id)]));
   const decorate = (option: Option, row: HTMLElement) => {
-    const block = createStanceBlock(option.id, option.title, { heading: copy.tableTitle, why: 'Why', method: copy.methodTitle, none: copy.stanceNoneFound }, (b) => openMethod(b));
+    const block = createStanceBlock(option.id, option.title, { heading: copy.tableTitle, why: WHY, method: copy.methodTitle, none: copy.stanceNoneFound }, (b) => openMethod(b));
     blocks.set(option.id, { block, row, key: '' });
     const tags = tagsById.get(option.id) ?? [];
     if (tags.length) {
