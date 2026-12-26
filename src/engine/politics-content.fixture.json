@@ -199,7 +199,7 @@
     "standing-offset": "{actor}: opposed to {areas}, offset in this plan by {options} (one ask for each area).",
     "standing-divided": "{actor}: divided on {options}.",
     "standing-no-position": "{actor}: no public position found on {options}.",
-    "asks": "Asks of {actor.inline} in this game: {options}."
+    "asks": "Wanted by {actor.inline} in this game: {options}."
   },
   "windows": [
     {
@@ -285,7 +285,7 @@
     "debriefTake": "What it would take",
     "concessionOne": "If {party} accepted {areas}",
     "concessionBoth": "If both parties accepted {areas}",
-    "concessionAsks": "Asks of {party} in this game: {asks}",
+    "concessionAsks": "Wanted by {party} in this game: {asks}",
     "concessionAdded": "Then the most ambitious plan rated Needs a trade or better could save {near} more in {nearYear} and {long} more in {longYear}.",
     "debriefWhen": "When the rest could pass",
     "noWindow": "{area}: no forcing event in view",

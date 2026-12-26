@@ -122,7 +122,7 @@ export interface ConcessionDisplay {
   heading: string;
   /** "Then the most ambitious plan with a path could save $557 billion more in 2030 and …" */
   added: string;
-  /** "Asks of Democrats in this game:" and the options, each marked when the plan already has it. */
+  /** "Wanted by Democrats in this game:" and the options, each marked when the plan already has it. */
   asks: ListDisplay | null;
 }
 

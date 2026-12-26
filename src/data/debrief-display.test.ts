@@ -127,6 +127,16 @@ describe.skipIf(!p)('"What it would take" (ux P2-5)', () => {
     expect(marked).toBeGreaterThan(0);
   });
 
+  it('heads each list as what that side wants, not as asks made of it (ux-retest P2-B)', () => {
+    for (const c of take) {
+      const d = concessionDisplay(politics, index, c, selection);
+      if (d.asks) expect(d.asks.lead).toMatch(/^Wanted by \S/);
+    }
+    const asks = assessPlan(politics, index, plan(SPEND)).reasons.filter((r) => r.template === 'asks');
+    expect(asks.length).toBeGreaterThan(0);
+    for (const r of asks) expect(reasonDisplay(politics, index, 'Step', r).text).toMatch(/^Wanted by \S.* in this game: /);
+  });
+
   it('never calls an option that only overlaps with the plan "covered"', () => {
     // d1 (a Pentagon cut) and x5 (the President's defense level) list each other: one replaces the other.
     if (!index.optionsById.has('d1') || !index.optionsById.has('x5')) return;

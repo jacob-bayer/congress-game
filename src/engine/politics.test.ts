@@ -155,7 +155,7 @@ describe('rules', () => {
     expect(p.actorsByRole.get('president')!.inlineLabel).toBe('the President');
     expect(p.actorsByRole.get('house-majority')!.inlineLabel).toBe(p.actorsByRole.get('house-majority')!.label);
     const text = describeReason(p, ix, { template: 'asks', params: { actor: { type: 'actor', role: 'president' }, options: { type: 'options', ids: ['p1'] } }, sources: [] }).text;
-    expect(text).toMatch(/^Asks of the President in this game: /);
+    expect(text).toMatch(/^Wanted by the President in this game: /);
   });
   it('the overlap plan leaves out options no role has coded: an unknown is not a path', () => {
     // a-ladder (p2, p3) and a-mixed (p4, p5, p8) have no record for any role in the fixture.
@@ -343,9 +343,9 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
         .reasons.filter((r) => r.template === 'asks')
         .map((r) => describeReason(q, ix, r).text)
         .filter((t) => t.includes('Senate Republicans'));
-    expect(asksText(['p7', 'p14'])).toEqual(['Asks of Senate Republicans in this game: “Placeholder spending cut A” (covered by your plan).']);
+    expect(asksText(['p7', 'p14'])).toEqual(['Wanted by Senate Republicans in this game: “Placeholder spending cut A” (covered by your plan).']);
     // Not covered: no mark.
-    expect(asksText(['p14'])).toEqual(['Asks of Senate Republicans in this game: “Placeholder spending cut A”.']);
+    expect(asksText(['p14'])).toEqual(['Wanted by Senate Republicans in this game: “Placeholder spending cut A”.']);
   });
   it("when the bill can't carry the whole plan, the ledger and seat chart say they rate only what it carries", () => {
     // p9 (a tax) can't ride the funding bill; the bipartisan bill carries everything.
