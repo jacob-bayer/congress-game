@@ -6,6 +6,7 @@ import type { DatasetIndex } from './dataset';
 import { selectedOptions, type Selection } from './engine';
 import {
   ROLES,
+  TRADE_BASES,
   type Assessment,
   type ChamberNeed,
   type Gate,
@@ -18,6 +19,8 @@ import {
   type Role,
   type RoleStep,
   type Share,
+  type Standing,
+  type TradeBasis,
   type Vehicle,
 } from './politics-types';
 import {
@@ -187,6 +190,44 @@ function presidentGate(ctx: Ctx): GateResult {
   return { gate: 'president', label: gateLabel(p, 'president'), rating, steps: [president], override, reasons };
 }
 
+// ---- Which state a "Needs a trade" is (ux P1-A) -------------------------------------------------------
+
+/** The basis a step rated "Needs a trade" gets from the standing behind it (null for a standing that never names one). */
+const STANDING_BASIS: Record<Standing, TradeBasis | null> = { supports: null, divided: 'divided', offset: 'offset', opposed: 'opposed', 'ruled-out': null };
+/** The basis a "Needs a trade" from this standing shows ("How we rate" lists them beside the table). */
+export const standingTradeBasis = (standing: Standing): TradeBasis | null => STANDING_BASIS[standing];
+
+const inOrder = (set: ReadonlySet<TradeBasis>): TradeBasis[] => TRADE_BASES.filter((b) => set.has(b));
+
+/** The bases of a gate rated "Needs a trade": the standing of each step there that rates it (the override's, if it sets the gate). */
+function gateBases(g: GateResult): Set<TradeBasis> {
+  const out = new Set<TradeBasis>();
+  if (g.rating !== 'trade') return out;
+  const steps = g.steps.some((s) => s.rating === 'trade') ? g.steps : g.override?.rating === 'trade' ? g.override.steps : [];
+  for (const s of steps) {
+    const b = s.rating === 'trade' ? STANDING_BASIS[s.standing.standing] : null;
+    if (b) out.add(b);
+  }
+  return out;
+}
+
+/**
+ * Why a plan, one of its gates or its bill step rates "Needs a trade", in TRADE_BASES order; empty when it
+ * rates anything else. The rule is unchanged: this only names which state the rating is, so the words can.
+ */
+export function tradeBases(a: Pick<Assessment, 'overall' | 'gates' | 'contested' | 'ineligible'>, scope: 'plan' | 'bill' | Gate = 'plan'): TradeBasis[] {
+  if (scope === 'bill') return a.contested.length && !a.ineligible.length ? ['contested'] : [];
+  if (scope !== 'plan') {
+    const g = a.gates.find((x) => x.gate === scope);
+    return g ? inOrder(gateBases(g)) : [];
+  }
+  if (a.overall !== 'trade') return [];
+  const out = new Set<TradeBasis>();
+  for (const g of a.gates) for (const b of gateBases(g)) out.add(b);
+  if (a.contested.length) out.add('contested');
+  return inOrder(out);
+}
+
 type VehicleAssessment = Omit<Assessment, 'chosen' | 'byVehicle'>;
 
 export function assessOn(p: Politics, index: DatasetIndex, plan: readonly Option[], vehicle: Vehicle): VehicleAssessment {
@@ -248,7 +289,7 @@ export function assessOn(p: Politics, index: DatasetIndex, plan: readonly Option
 export function assessPlan(p: Politics, index: DatasetIndex, selection: Selection, vehicle?: Vehicle | 'best'): Assessment {
   const plan = selectedOptions(index, selection);
   const all = p.vehicles.map((v) => assessOn(p, index, plan, v.id));
-  const byVehicle = all.map((a) => ({ vehicle: a.vehicle, overall: a.overall }));
+  const byVehicle = all.map((a) => ({ vehicle: a.vehicle, overall: a.overall, bases: tradeBases(a) }));
   if (vehicle && vehicle !== 'best') return { ...all.find((a) => a.vehicle === vehicle)!, chosen: 'player', byVehicle };
   const best = all.reduce((b, a) => (ratingRank(a.overall) < ratingRank(b.overall) ? a : b));
   return { ...best, chosen: 'best-available', byVehicle };

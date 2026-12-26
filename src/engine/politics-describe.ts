@@ -17,6 +17,7 @@ import type {
   Reason,
   ReasonParam,
   Role,
+  TradeBasis,
   Vehicle,
   Window,
 } from './politics-types';
@@ -90,6 +91,14 @@ export function describeConcession(p: Politics, index: DatasetIndex, concession:
       : fillTemplate(copy.concessionBoth, (n) => (n === 'areas' ? areas : undefined));
   const asks = fillTemplate(copy.concessionAsks, (n) => (n === 'party' ? partyNames : n === 'asks' ? titles(index, concession.asks) : undefined));
   return { heading, asks };
+}
+
+/**
+ * The words that say which state a "Needs a trade" is ("trade in place; bill rules unsettled"), from
+ * content.tradeBases in the given order, or null when there are none (any other rating). Same words for every actor.
+ */
+export function describeTradeBasis(p: Politics, bases: readonly TradeBasis[]): string | null {
+  return bases.length ? bases.map((b) => p.content.tradeBases[b]).join('; ') : null;
 }
 
 // ---- Debrief copy ---------------------------------------------------------------------------------------

@@ -133,6 +133,15 @@
 .rating.is-path {
   color: var(--accent);
 }
+/* "Needs a trade (trade in place)": the state a "Needs a trade" is, muted, and free to wrap (ux P1-A). */
+.rated {
+  white-space: normal;
+}
+.rated,
+.rating-basis {
+  color: var(--muted);
+  font-weight: 400;
+}
 
 /* Stance glyphs (src/ui/politics/glyphs.ts) */
 .glyph {

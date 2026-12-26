@@ -11,7 +11,7 @@ import {
   type View,
 } from '../../engine';
 import { h } from '../dom';
-import { assessmentDisplay, optionDisplay, optionKey, stanceLegend, standTableDisplay, vehicleInfo, wantedTags } from './adapter';
+import { assessmentDisplay, optionDisplay, optionKey, ratingDisplay, ratingText, stanceLegend, standTableDisplay, vehicleInfo, wantedTags } from './adapter';
 import { ledgerDisplay, seatsDisplay } from './adapter-trades';
 import { createViewToggle, linkButton } from './controls';
 import { createDebrief, type LoadKind } from './debrief';
@@ -219,7 +219,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
         description: vehicle.description,
         canCarry: vehicle.canCarry,
         note: vehicle.note,
-        ratings: Object.fromEntries(assessment.byVehicle.map((b) => [b.vehicle, p.content.ratings[b.overall].label])),
+        ratings: Object.fromEntries(assessment.byVehicle.map((b) => [b.vehicle, ratingText(ratingDisplay(p, b.overall, b.bases))])),
       });
 
       // The bill in use: the one picked, or the plan's best one (none yet for an empty plan).

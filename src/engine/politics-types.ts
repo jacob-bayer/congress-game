@@ -43,6 +43,15 @@ export type Rating = (typeof RATINGS)[number];
 export const STANDINGS = ['supports', 'divided', 'offset', 'opposed', 'ruled-out'] as const;
 export type Standing = (typeof STANDINGS)[number];
 
+/**
+ * Why a step (or a plan) rates "Needs a trade" (ux P1-A): the rating covers four states, and every place it
+ * appears says which. A trade already in the plan (`offset`); a needed side divided, or with no public position
+ * (`divided`); some votes needed from a side that opposes part of the plan, which more asks could offset
+ * (`opposed`); whether the bill can carry an option is unsettled (`contested`). Fixed order.
+ */
+export const TRADE_BASES = ['offset', 'divided', 'opposed', 'contested'] as const;
+export type TradeBasis = (typeof TRADE_BASES)[number];
+
 /** "whole" = the gate needs the role nearly united; "part" = it needs only some of its members. */
 export type Share = 'whole' | 'part';
 export type Chamber = 'house' | 'senate';
@@ -257,6 +266,8 @@ export interface PoliticsCopy {
   gateBill: string;
   /** A step after one the plan can't pass ("House: not reached"). */
   gateNotReached: string;
+  /** `{rating}`, `{basis}`: a "Needs a trade" with the state it is ("Needs a trade (trade in place)", ux P1-A). */
+  ratingBasis: string;
   /** `{date}` */
   positionsAsOf: string;
   /** `{date}`: shown on a stale cell's Why row. */
@@ -275,6 +286,7 @@ export interface PoliticsCopy {
   /** `{rating}`, `{vehicle}` */
   debriefVerdict: string;
   debriefWhy: string;
+  /** The overlap plan's name; it names the rating its options are held to (rules.overlapFloor), so it matches the rating it gets (ux P1-A). */
   debriefOverlap: string;
   overlapCaption: string;
   /** `{count}`: under the overlap plan, the options left out because no role has a coded stance on them. */
@@ -378,6 +390,8 @@ export interface PoliticsCopy {
   shareWhole: string;
   sharePart: string;
   methodTrade: string;
+  /** What "Needs a trade" can mean, in the words the game shows after it (content.tradeBases). */
+  methodTradeBases: string;
   /** Heading for the evidence ladder (strongest first). */
   methodEvidence: string;
   methodCoverage: string;
@@ -417,6 +431,8 @@ export interface PoliticsContent {
   standings: Record<Standing, string>;
   /** `short` is for the phone bar. */
   ratings: Record<Rating, { label: string; short: string }>;
+  /** The words after a "Needs a trade" rating that say which state it is ("trade in place"), per basis (ux P1-A). */
+  tradeBases: Record<TradeBasis, string>;
   /** `{threshold}` is filled from the vehicle's vote rule, e.g. "Senate ({threshold})". */
   gateLabels: Record<Gate, string>;
   eligibility: Record<EligibilityStatus, string>;
@@ -665,7 +681,7 @@ export interface Assessment {
   /** Some position that bears on the plan is stale (never changes a rating; the UI says so). */
   stale: boolean;
   /** Every vehicle's overall rating, table order. */
-  byVehicle: Array<{ vehicle: Vehicle; overall: Rating }>;
+  byVehicle: Array<{ vehicle: Vehicle; overall: Rating; /** Why it rates "Needs a trade" (empty otherwise). */ bases: TradeBasis[] }>;
 }
 
 export interface OverlapPlan {

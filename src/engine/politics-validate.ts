@@ -14,6 +14,7 @@ import {
   SCOPES,
   STANCES,
   STANDINGS,
+  TRADE_BASES,
   VEHICLES,
   type PoliticsCopy,
   type ReasonTemplate,
@@ -301,6 +302,7 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   betaLabel: [],
   gateBill: [],
   gateNotReached: [],
+  ratingBasis: ['rating', 'basis'],
   positionsAsOf: ['date'],
   lastConfirmed: ['date'],
   onItsOwn: ['rating'],
@@ -372,6 +374,7 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   shareWhole: [],
   sharePart: [],
   methodTrade: [],
+  methodTradeBases: [],
   methodEvidence: [],
   methodCoverage: [],
   coverageNoPosition: ['share'],
@@ -459,6 +462,7 @@ export function validatePoliticsContent(raw: unknown): string[] {
   checkLabels('content.fits', raw.fits, FITS, problems);
   checkLabels('content.standings', raw.standings, STANDINGS, problems);
   checkLabels('content.ratings', raw.ratings, RATINGS, problems, ['label', 'short']);
+  checkLabels('content.tradeBases', raw.tradeBases, TRADE_BASES, problems);
   checkLabels('content.gateLabels', raw.gateLabels, GATES, problems);
   if (isObject(raw.gateLabels)) for (const g of GATES) checkTemplate(`content.gateLabels["${g}"]`, raw.gateLabels[g], { threshold: 'number' }, problems);
   checkLabels('content.eligibility', raw.eligibility, ELIGIBILITY_STATUSES, problems);

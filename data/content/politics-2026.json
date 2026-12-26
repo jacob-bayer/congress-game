@@ -129,11 +129,11 @@
     "directional": "Same idea, different amount"
   },
   "standings": {
-    "supports": "Supports",
+    "supports": "Wants / Open to",
     "divided": "Divided, or no position found",
     "offset": "Trade in place",
-    "opposed": "Opposed",
-    "ruled-out": "Ruled out"
+    "opposed": "Opposes",
+    "ruled-out": "Has ruled it out"
   },
   "ratings": {
     "path": {
@@ -152,6 +152,12 @@
       "label": "No path in 2027",
       "short": "No path"
     }
+  },
+  "tradeBases": {
+    "offset": "trade in place",
+    "divided": "divided or no position found",
+    "opposed": "more asks needed",
+    "contested": "bill rules unsettled"
   },
   "gateLabels": {
     "house": "House",
@@ -309,6 +315,7 @@
     "betaLabel": "Beta",
     "gateBill": "Bill",
     "gateNotReached": "not reached",
+    "ratingBasis": "{rating} ({basis})",
     "positionsAsOf": "Positions as of {date}",
     "lastConfirmed": "Last confirmed {date}",
     "onItsOwn": "On its own: {rating}",
@@ -317,10 +324,10 @@
     "notOnVehicle": "Can't ride {vehicle}. It stays in your plan; pick another bill to count it.",
     "vehicleLabel": "Bill",
     "debriefTitle": "Could it pass?",
-    "debriefVerdict": "Your plan: {rating} ({vehicle})",
+    "debriefVerdict": "Your plan on {vehicle}: {rating}",
     "debriefWhy": "Why",
-    "debriefOverlap": "Most ambitious plan with a path",
-    "overlapCaption": "What every needed signer is at least open to, under these rules. Not a recommendation.",
+    "debriefOverlap": "Most ambitious plan rated Needs a trade or better",
+    "overlapCaption": "Each option in it rates Needs a trade or better on its own, under these rules. Not a recommendation.",
     "overlapLeftOut": "{count} options with no public positions on record are left out.",
     "overlapLeftOutOne": "1 option with no public positions on record is left out.",
     "emptyPlan": "Pick some options to see if your plan could pass",
@@ -335,8 +342,8 @@
     "ledgerShortfallOne": "1 more ask needed",
     "ledgerSettled": "No more asks needed",
     "ledgerRulesOut": "{actor} has ruled out {options}, which a trade can't offset",
-    "ledgerOffset": "No more asks needed. A trade in place counts as {rating}.",
-    "ledgerDivided": "No more asks needed. Divided or no position found on {count} of your choices counts as {rating}.",
+    "ledgerOffset": "Trade in place: no more asks needed",
+    "ledgerDivided": "Divided or no position found on {count} of your choices: no more asks needed",
     "ledgerSuggest": "Add:",
     "ledgerReopens": "Would reopen your gap:",
     "ledgerEffect": "Then {actor}: {what}",
@@ -364,7 +371,7 @@
     "concessionOne": "If {party} accepted {areas}",
     "concessionBoth": "If both parties accepted {areas}",
     "concessionAsks": "Asks of {party} in this game: {asks}",
-    "concessionAdded": "Then the most ambitious plan with a path could save {near} more in {nearYear} and {long} more in {longYear}.",
+    "concessionAdded": "Then the most ambitious plan rated Needs a trade or better could save {near} more in {nearYear} and {long} more in {longYear}.",
     "debriefWhen": "When the rest could pass",
     "noWindow": "{area}: no forcing event in view",
     "tableTitle": "Where they stand",
@@ -380,6 +387,7 @@
     "shareWhole": "Needs the side nearly united",
     "sharePart": "Needs only some of its members",
     "methodTrade": "Each item a side asks for can offset its opposition in one policy area, so one ask can't carry a whole package.",
+    "methodTradeBases": "“Needs a trade” always says which of four states it is: trade in place (an option a side wants already offsets its opposition, so no more asks are needed); divided or no position found (a side whose votes are needed is divided, or has no public position, on part of the plan); more asks needed (only some of a side's votes are needed, and it opposes part of the plan); or bill rules unsettled (whether the bill can carry an option is not settled).",
     "methodEvidence": "Evidence, strongest first",
     "methodCoverage": "How much we found for each side",
     "coverageNoPosition": "No public position found: {share}",

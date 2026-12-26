@@ -70,7 +70,8 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
       overall.replaceChildren(
         h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'),
         h('span', { class: 'visually-hidden' }, 'Overall: '),
-        ratingEl(a.overall),
+        // The steps just before it say which state a "Needs a trade" is; the overall doesn't repeat it.
+        ratingEl(a.overall, false, { basis: false }),
       );
       setText(asOf, a.asOf);
       setText(cap, a.cap ?? '');
@@ -86,9 +87,16 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
  * screen-reader users reach the same panel from the gate strip.
  */
 export function createCompactGates(heading: string, onOpen: () => void) {
-  const overall = h('span');
+  const overall = h('span', { class: 'compact-overall' });
   const steps = h('span', { class: 'compact-gates' });
-  const el = h('div', { class: 'compact-law law-only' }, h('span', { class: 'compact-label' }, heading), overall, steps, h('span', { class: 'caret' }, '▸'));
+  // The words run on as text, the steps on their own line, and the caret keeps a column of its own at the
+  // right, so a long "Needs trade (…)" wraps without pushing the caret onto a line by itself.
+  const el = h(
+    'div',
+    { class: 'compact-law law-only' },
+    h('span', { class: 'compact-main' }, h('span', { class: 'compact-label' }, heading), ' ', overall, steps),
+    h('span', { class: 'caret' }, '▸'),
+  );
   el.addEventListener('click', onOpen);
   return {
     el,

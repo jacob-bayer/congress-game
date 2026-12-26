@@ -4,8 +4,8 @@
  * "What it would take" rows (what the figure is, which asks the plan already has).
  */
 import { describe, expect, it } from 'vitest';
-import { assessPlan, decodeSelection, eligibilityFor, indexDataset, whatItWouldTake, type Vehicle } from '../engine';
-import { assessmentDisplay, concessionDisplay, reasonDisplay } from '../ui/politics/adapter';
+import { assessOption, assessPlan, decodeSelection, eligibilityFor, indexDataset, tradeBases, whatItWouldTake, type Vehicle } from '../engine';
+import { assessmentDisplay, concessionDisplay, ratingText, reasonDisplay } from '../ui/politics/adapter';
 import { shippedPolitics } from './politics';
 import { shippedDataset } from './shipped';
 
@@ -135,5 +135,38 @@ describe.skipIf(!p)('"What it would take" (ux P2-5)', () => {
       const x5 = items.find((i) => i.text === index.optionsById.get('x5')!.title);
       if (x5) expect(x5.mark).toBeUndefined();
     }
+  });
+});
+
+describe.skipIf(!p)('every "Needs a trade" says which state it is (ux P1-A)', () => {
+  const politics = p!;
+  const { copy, ratings, rules, tradeBases: words } = politics.content;
+  const trade = ratings.trade.label;
+
+  it('on each step, in the verdict and on an option alone, with the same words for every actor', () => {
+    let seen = 0;
+    for (const o of index.options) {
+      for (const v of politics.vehicles) {
+        const a = assessOption(politics, index, o.id, v.id);
+        const d = assessmentDisplay(politics, index, a);
+        for (const step of [...d.steps, { rating: d.overall }]) {
+          // A "Needs a trade" always carries its state, in content's words; nothing else carries one.
+          expect(!!step.rating.basis, `${o.id} on ${v.id}`).toBe(step.rating.key === 'trade');
+          if (step.rating.basis) for (const part of step.rating.basis.split('; ')) expect(Object.values(words)).toContain(part);
+        }
+        if (a.overall === 'trade') {
+          seen++;
+          expect(d.verdict).toContain(`${trade} (`);
+          expect(ratingText(d.overall)).toBe(`${trade} (${tradeBases(a).map((b) => words[b]).join('; ')})`);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('names the overlap plan, its caption and "What it would take" by the rating its options are held to', () => {
+    const floor = ratings[rules.overlapFloor].label;
+    for (const text of [copy.debriefOverlap, copy.overlapCaption, copy.concessionAdded]) expect(text).toContain(floor);
+    expect(copy.debriefOverlap).not.toMatch(/with a path/);
   });
 });

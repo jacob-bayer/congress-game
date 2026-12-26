@@ -9,7 +9,7 @@
  * and politics-describe (every sentence). Their internal helpers stay out of the public API.
  */
 export { areaCell, areaOverrides, atLeast, betterRating, cellsFor, eligibilityFor, partyOrder, wantedBy, worseRating } from './politics-cells';
-export { assessOption, assessPlan } from './politics-assess';
+export { assessOption, assessPlan, standingTradeBasis, tradeBases } from './politics-assess';
 export { overlapPlan, uncodedOptions, whatItWouldTake, windowsFor } from './politics-debrief';
 export { chamberSeats, partyBalance, tradeLedger } from './politics-trades';
 export { coverageAudit, staleCells } from './politics-audit';
@@ -21,6 +21,7 @@ export {
   describeLeftOut,
   describeReason,
   describeSeatThreshold,
+  describeTradeBasis,
   describeWindow,
   optionNotes,
 } from './politics-describe';

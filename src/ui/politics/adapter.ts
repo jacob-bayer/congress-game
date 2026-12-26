@@ -5,11 +5,13 @@ import {
   cellsFor,
   describeConcession,
   describeReason,
+  describeTradeBasis,
   eligibilityFor,
   formatBillions,
   optionNotes,
   selectedOverlaps,
   STANCES,
+  tradeBases,
   wantedBy,
   worseRating,
   type Actor,
@@ -22,6 +24,7 @@ import {
   type Reason,
   type ResolvedSource,
   type Selection,
+  type TradeBasis,
   type VehicleChoice,
   type VehicleInfo,
   type Vehicle,
@@ -47,9 +50,17 @@ import { fill, formatDate } from './text';
  * engine's describe* helpers; this file only picks and arranges them.
  */
 
-export function ratingDisplay(p: Politics, rating: Rating): RatingDisplay {
+/** A rating's words; for "Needs a trade", `bases` (tradeBases) add which state it is (ux P1-A). */
+export function ratingDisplay(p: Politics, rating: Rating, bases: readonly TradeBasis[] = []): RatingDisplay {
   const r = p.content.ratings[rating];
-  return { key: rating, label: r.label, short: r.short };
+  const basis = describeTradeBasis(p, bases);
+  return { key: rating, label: r.label, short: r.short, ...(basis ? { basis, basisTemplate: p.content.copy.ratingBasis } : {}) };
+}
+
+/** A rating as plain text, with its basis: "Needs a trade (trade in place)". `short` uses the phone bar's form. */
+export function ratingText(r: RatingDisplay, short = false): string {
+  const label = short && r.short ? r.short : r.label;
+  return r.basis && r.basisTemplate ? fill(r.basisTemplate, { rating: label, basis: r.basis }) : label;
 }
 
 /**
@@ -190,11 +201,13 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
   const billRating = (a.ineligible.length ? [rules.ineligible] : []).concat(a.contested.length ? [rules.contestedCap] : []).reduce<Rating | null>((w, r) => (w ? worseRating(w, r) : r), null);
   const reached = a.ineligible.length === 0;
   const steps: StepDisplay[] = [
-    ...(billRating ? [{ kind: 'bill' as const, label: copy.gateBill, rating: ratingDisplay(p, billRating), reached: true, reasons: billReasons.map((r) => reasonDisplay(p, index, copy.gateBill, r)) }] : []),
+    ...(billRating
+      ? [{ kind: 'bill' as const, label: copy.gateBill, rating: ratingDisplay(p, billRating, tradeBases(a, 'bill')), reached: true, reasons: billReasons.map((r) => reasonDisplay(p, index, copy.gateBill, r)) }]
+      : []),
     ...a.gates.map((g) => ({
       kind: 'gate' as const,
       label: g.label,
-      rating: ratingDisplay(p, g.rating),
+      rating: ratingDisplay(p, g.rating, tradeBases(a, g.gate)),
       reached,
       reasons: g.rating === 'path' ? [] : g.reasons.map((r) => reasonDisplay(p, index, g.label, r)),
     })),
@@ -202,14 +215,15 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
   // The cap line under the strip: what the bill can't carry, when that alone sets the overall rating.
   const capped = a.gates.every((g) => !atLeast(a.overall, g.rating));
   const capReasons = capped ? billReasons : [];
+  const overall = ratingDisplay(p, a.overall, tradeBases(a));
   return {
     ...(capReasons.length > 0 ? { cap: capReasons.map((r) => describeReason(p, index, r).text).join(' ') } : {}),
-    overall: ratingDisplay(p, a.overall),
+    overall,
     steps,
     notReached: copy.gateNotReached,
     asOf: positionsDate(p, a.asOf, a.asOfNewest),
     stale: a.stale,
-    verdict: fill(copy.debriefVerdict, { rating: p.content.ratings[a.overall].label, vehicle: vehicle.short }),
+    verdict: fill(copy.debriefVerdict, { rating: ratingText(overall), vehicle: vehicle.short }),
   };
 }
 
@@ -231,7 +245,7 @@ export function optionDisplay(
   const display: OptionDisplay = {
     cells: cellsFor(p, index, optionId, selection, inUse).map((c) => cellDisplay(p, c)),
     ownTemplate: p.content.copy.onItsOwn,
-    own: ratingDisplay(p, own.overall),
+    own: ratingDisplay(p, own.overall, tradeBases(own)),
     notes: own.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template)).map((r) => reasonDisplay(p, index, vehicle.name, r)),
     optionNotes: optionNotes(p, optionId).map((n) => ({ text: n.text, sources: n.sources.map(linkDisplay) })),
     foot: p.content.copy.optionAloneFooter,

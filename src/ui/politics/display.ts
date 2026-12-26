@@ -10,6 +10,10 @@ export interface RatingDisplay {
   label: string;
   /** Shorter form for the phone bar, if content has one. */
   short?: string;
+  /** For "Needs a trade": which state it is ("trade in place; bill rules unsettled", ux P1-A). */
+  basis?: string;
+  /** The template that joins the two: "{rating} ({basis})". Set with `basis`. */
+  basisTemplate?: string;
 }
 
 export interface LinkDisplay {
