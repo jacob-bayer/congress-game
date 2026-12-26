@@ -1,15 +1,10 @@
 import { formatBillions, selectedOptions, type DatasetIndex, type Selection, type Totals } from '../engine';
 import { h } from './dom';
+import { savedPhrase } from './messages';
 import { optionAmount } from './sections';
 
 export interface CompletionActions {
   onCopyLink(button: HTMLButtonElement): void;
-}
-
-/** One sentence per year: "$440 billion in 2015 (a $22 billion surplus)". */
-function yearPhrase(t: Totals['years'][number]) {
-  const surplus = t.surplus > 0 ? ` (a ${formatBillions(t.surplus)} surplus)` : '';
-  return `${formatBillions(t.saved)} in ${t.year}${surplus}`;
 }
 
 /**
@@ -67,7 +62,7 @@ export function createCompletion(index: DatasetIndex, actions: CompletionActions
     update(totals: Totals, selection: Selection, url: string) {
       el.hidden = !totals.done;
       if (!totals.done) return;
-      summary.textContent = `Your plan saves ${totals.years.map(yearPhrase).join(' and ')}.`;
+      summary.textContent = `Your plan saves ${totals.years.map(savedPhrase).join(' and ')}.`;
       const { split: sp } = totals;
       split.replaceChildren(
         h('strong', { class: 'kind-tax' }, `${sp.taxPercent}%`),

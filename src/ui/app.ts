@@ -4,7 +4,6 @@ import {
   describeDeselections,
   emptySelection,
   encodeShare,
-  formatBillions,
   indexDataset,
   isPlanHash,
   select,
@@ -23,7 +22,7 @@ import { externalLink, h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
 import { createPageHistory } from './history';
 import { createMasthead } from './masthead';
-import { linkNotices as noticesFor, planSummary } from './messages';
+import { linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
@@ -125,7 +124,8 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   function undoReset(previous: Selection) {
     // Any change to the plan after the reset hides Undo, so the plan here is still empty.
     setSelection(previous);
-    announce(`Plan restored. ${progress()}${layer && view === 'law' ? ` ${layer.verdict}` : ''}`);
+    const verdict = lawVerdict();
+    announce(`Plan restored. ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
   }
 
   const scoreboard = createScoreboard(index, {
@@ -137,12 +137,9 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     },
   });
 
-  const progress = () =>
-    totals.years
-      .map((t) =>
-        t.closed ? `${t.year} gap closed${t.surplus > 0 ? `, ${formatBillions(t.surplus)} surplus` : ''}.` : `${t.year}: ${formatBillions(t.remaining)} left.`,
-      )
-      .join(' ');
+  const progress = () => progressText(totals);
+  /** The verdict, while "Could it pass?" is showing. */
+  const lawVerdict = () => (layer && view === 'law' ? layer.verdict : undefined);
 
   // ---- The opt-in political layer ("Could it pass?") -------------------------------------------
   const layer: PoliticsLayer | null = politics
@@ -170,22 +167,11 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     toast.dismissAction(); // a pending Undo would now throw this change away
     setSelection(change.selection);
 
-    const parts: string[] = [];
-    if (change.selected.length) parts.push(`Selected ${change.selected.map((o) => o.title).join(', ')}.`);
-    const swapped = change.deselected.filter((d) => d.reason.type === 'group');
-    if (swapped.length) parts.push(`Replaced ${swapped.map((d) => d.option.title).join(', ')}.`);
-    if (change.deselected.some((d) => d.reason.type === 'toggled')) parts.push(`Removed ${change.deselected[0]!.option.title}.`);
-    // Overlap deselections can happen far from the click: say so here and show it on screen.
+    // Overlap deselections can happen far from the click: say so, and show it on screen.
     const overlaps = describeDeselections(change.deselected);
-    if (overlaps.length) {
-      parts.push(...overlaps);
-      toast.show(overlaps.join(' '));
-    }
-    parts.push(progress());
-    if (totals.done && !wasDone) parts.push('You closed both gaps. Your plan summary is at the end of the page.');
-    if (layer && view === 'law') parts.push(layer.verdict);
+    if (overlaps.length) toast.show(overlaps.join(' '));
     layer?.planEdited();
-    announce(parts.join(' '));
+    announce(toggleAnnouncement({ change, overlaps, totals, justClosed: totals.done && !wasDone, verdict: lawVerdict() }));
   }
 
   const sections = createSections(index, {

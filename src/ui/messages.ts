@@ -1,5 +1,8 @@
-/** Player-facing sentences the shell composes (link notices, the plan summary). Pure, so they can be unit tested. */
-import { formatBillions, type Totals } from '../engine';
+/**
+ * Player-facing sentences the shell composes: link notices, what a tick changed, where the plan stands,
+ * the plan summary. Pure, so they can be unit tested.
+ */
+import { formatBillions, type SelectionChange, type Totals, type YearTotals } from '../engine';
 
 /** "This link included 2 options that no longer exist; they were skipped." */
 export function unknownIdsMessage(count: number): string {
@@ -33,7 +36,38 @@ export function linkNotices(decoded: { unknown: readonly string[]; dropped: read
 const choicesPhrase = (count: number) => (count === 1 ? '1 choice' : `${count} choices`);
 
 /** A list joined for a sentence: "A", "A and B", "A, B and C". */
-const joinAnd = (parts: string[]) => (parts.length <= 2 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`);
+export const joinAnd = (parts: readonly string[]) => (parts.length <= 2 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`);
+
+/** What one year saves: "$440 billion in 2030 (a $22 billion surplus)". The summary and the completion panel use it. */
+export function savedPhrase(t: YearTotals): string {
+  return `${formatBillions(t.saved)} in ${t.year}${t.surplus > 0 ? ` (a ${formatBillions(t.surplus)} surplus)` : ''}`;
+}
+
+/** Where the plan stands, one sentence per year: "2030 gap closed, $12 billion surplus. 2036: $400 billion left." */
+export function progressText(totals: Totals): string {
+  return totals.years
+    .map((t) => (t.closed ? `${t.year} gap closed${t.surplus > 0 ? `, ${formatBillions(t.surplus)} surplus` : ''}.` : `${t.year}: ${formatBillions(t.remaining)} left.`))
+    .join(' ');
+}
+
+/**
+ * What a tick (or a suggestion chip) changed, for the live region, in one message: what it selected,
+ * what it replaced in an exclusive group or removed, the overlap notices (`overlaps`, the engine's
+ * describeDeselections), where the plan stands, a word when the plan has just closed both gaps, and
+ * the verdict when "Could it pass?" is showing.
+ */
+export function toggleAnnouncement(input: { change: SelectionChange; overlaps: readonly string[]; totals: Totals; justClosed: boolean; verdict?: string }): string {
+  const { change } = input;
+  const parts: string[] = [];
+  if (change.selected.length) parts.push(`Selected ${change.selected.map((o) => o.title).join(', ')}.`);
+  const swapped = change.deselected.filter((d) => d.reason.type === 'group');
+  if (swapped.length) parts.push(`Replaced ${swapped.map((d) => d.option.title).join(', ')}.`);
+  if (change.deselected.some((d) => d.reason.type === 'toggled')) parts.push(`Removed ${change.deselected[0]!.option.title}.`);
+  parts.push(...input.overlaps, progressText(input.totals));
+  if (input.justClosed) parts.push('You closed both gaps. Your plan summary is at the end of the page.');
+  if (input.verdict !== undefined) parts.push(input.verdict);
+  return parts.join(' ');
+}
 
 /**
  * The text "Copy summary" puts on the clipboard (O-7): one factual paragraph about the plan, then
@@ -49,11 +83,10 @@ export function planSummary(input: { title: string; totals: Totals; choices: num
     const status = years.map((t) => (t.closed ? `the ${t.year} gap closed` : `${formatBillions(t.remaining)} left to close in ${t.year}`));
     return `My ${title} plan so far: ${choicesPhrase(choices)}, ${joinAnd(status)}. ${url}`;
   }
-  const saves = years.map((t) => `${formatBillions(t.saved)} in ${t.year}${t.surplus > 0 ? ` (a ${formatBillions(t.surplus)} surplus)` : ''}`);
   const { split } = totals;
   return [
     `My ${title} plan closes the gap in ${joinAnd(years.map((t) => t.year))} with ${choicesPhrase(choices)}.`,
-    `It saves ${joinAnd(saves)}.`,
+    `It saves ${joinAnd(years.map(savedPhrase))}.`,
     `${split.taxPercent}% of the ${split.year} savings come from tax increases and ${split.spendingPercent}% from spending cuts.`,
     url,
   ].join(' ');
