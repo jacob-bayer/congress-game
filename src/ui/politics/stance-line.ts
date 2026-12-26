@@ -11,6 +11,8 @@ export interface StanceLabels {
   why: string;
   /** "How we rate" */
   method: string;
+  /** "No public position found for any side": replaces the glyph line when every cell is unknown. */
+  none: string;
 }
 
 export function ratingEl(rating: RatingDisplay, short = false): HTMLElement {
@@ -39,6 +41,11 @@ export function reasonEl(tag: 'p' | 'li', reason: ReasonDisplay, extraClass = ''
 /** "House Democrats: Opposes", plus the evidence for "our read" cells: what a glyph means, in words. */
 export function cellText(cell: CellDisplay): string {
   return `${cell.actor.label}: ${cell.stanceLabel}${cell.inferred && cell.evidence ? ` (${cell.evidence})` : ''}`;
+}
+
+/** True when no actor has a known position, so five "?" glyphs would say nothing (one line says it instead). */
+export function noKnownPositions(cells: readonly Pick<CellDisplay, 'stance'>[]): boolean {
+  return cells.length > 0 && cells.every((c) => c.stance === 'none');
 }
 
 /**
@@ -136,7 +143,8 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
     update(display: OptionDisplay) {
       current = display;
       panelDirty = true;
-      const next = glyphLine(display.cells, headingId);
+      // Five "?" in a row is noise (most rows, in places): one plain line instead, "Why ▸" still lists each actor.
+      const next = noKnownPositions(display.cells) ? h('span', { class: 'stance-none' }, labels.none) : glyphLine(display.cells, headingId);
       if (glyphs) glyphs.replaceWith(next);
       else line.insertBefore(next, null);
       glyphs = next;

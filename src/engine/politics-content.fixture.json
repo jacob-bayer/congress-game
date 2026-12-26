@@ -225,6 +225,7 @@
     "lastConfirmed": "Last confirmed {date}",
     "onItsOwn": "On its own: {rating}",
     "optionAloneFooter": "These are positions on this option alone. A plan is rated as a whole: each ask a side wants can offset its opposition in one area.",
+    "stanceNoneFound": "No public position found for any side",
     "notOnVehicle": "Can't ride {vehicle}. It stays in your plan; pick another bill to count it.",
     "debriefTitle": "Could it pass?",
     "debriefVerdict": "Your plan: {rating} ({vehicle})",

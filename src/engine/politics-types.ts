@@ -256,6 +256,8 @@ export interface PoliticsCopy {
   onItsOwn: string;
   /** Footer under the per-option Why rows. */
   optionAloneFooter: string;
+  /** Replaces an option's glyph line when no actor has a known position (five "?" would say nothing). */
+  stanceNoneFound: string;
   /** `{vehicle}`: the dimmed-option line. */
   notOnVehicle: string;
   debriefTitle: string;

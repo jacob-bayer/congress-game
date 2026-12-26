@@ -377,6 +377,14 @@ try {
       check(key.length >= 5 && (await sp.isVisible('.vehicle-line .stance-key')), `the vehicle box shows the glyph key: ${JSON.stringify(key)}`);
       const titles = await sp.$$eval('.stance .stance-actor', (as) => as.map((a) => a.title));
       check(titles.length > 0 && titles.every((t) => /^[^:]+: \S/.test(t)), `every glyph has a tooltip in words (${titles.length}, e.g. "${titles[0]}")`);
+      // A row where no side has a known position says so in one line instead of five "?" glyphs; Why still lists all five.
+      const none = await sp.$$eval('.stance', (ss) => ss.map((s) => ({ id: s.dataset.id, line: !!s.querySelector('.stance-none'), glyphs: s.querySelectorAll('.stance-actors .glyph').length, unknown: s.querySelectorAll('.stance-actors .glyph-unknown').length })));
+      const lines = none.filter((r) => r.line);
+      check(lines.length > 0 && lines.every((r) => r.glyphs === 0), `${lines.length} rows with no known position show one line, not glyphs`);
+      same(none.filter((r) => !r.line && r.glyphs > 0 && r.unknown === r.glyphs).map((r) => r.id), [], 'no row shows only "?" glyphs');
+      const noneWhy = sp.locator(`.stance[data-id="${lines[0]?.id}"] .stance-why`);
+      await noneWhy.click();
+      same(await sp.locator(`.stance[data-id="${lines[0]?.id}"] .why-item`).count(), 5, 'its "Why" still lists the five actors');
       await sp.close();
     }
   }

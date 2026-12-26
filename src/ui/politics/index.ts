@@ -149,7 +149,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   const blocks = new Map<string, { block: ReturnType<typeof createStanceBlock>; row: HTMLElement; key: string }>();
   const tagsById = new Map(index.options.map((o) => [o.id, wantedTags(p, o.id)]));
   const decorate = (option: Option, row: HTMLElement) => {
-    const block = createStanceBlock(option.id, option.title, { heading: copy.tableTitle, why: 'Why', method: copy.methodTitle }, (b) => openMethod(b));
+    const block = createStanceBlock(option.id, option.title, { heading: copy.tableTitle, why: 'Why', method: copy.methodTitle, none: copy.stanceNoneFound }, (b) => openMethod(b));
     blocks.set(option.id, { block, row, key: '' });
     const tags = tagsById.get(option.id) ?? [];
     if (tags.length) {

@@ -1432,6 +1432,9 @@ a {
 .stance-actor + .stance-actor {
   margin-left: 5px;
 }
+.stance-none {
+  color: var(--muted);
+}
 .stance-why {
   margin-left: auto;
   /* A larger touch target without moving the line. */
