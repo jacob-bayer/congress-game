@@ -377,6 +377,9 @@ try {
       check(key.length >= 5 && (await sp.isVisible('.vehicle-line .stance-key')), `the vehicle box shows the glyph key: ${JSON.stringify(key)}`);
       const titles = await sp.$$eval('.stance .stance-actor', (as) => as.map((a) => a.title));
       check(titles.length > 0 && titles.every((t) => /^[^:]+: \S/.test(t)), `every glyph has a tooltip in words (${titles.length}, e.g. "${titles[0]}")`);
+      // Screen readers hear "House Democrats: Opposes.", not the drawn "·" separator, and "Why: <option>" without a stray space.
+      const aria = await sp.locator('.stance[data-id="o1"]').ariaSnapshot();
+      check(!/listitem: "?·/.test(aria) && /button "Why: [^"]+"/.test(aria), `the stance line reads cleanly: ${JSON.stringify(aria.split('\n').filter((l) => /listitem|button/.test(l)).map((l) => l.trim()))}`);
       // A row where no side has a known position says so in one line instead of five "?" glyphs; Why still lists all five.
       const none = await sp.$$eval('.stance', (ss) => ss.map((s) => ({ id: s.dataset.id, line: !!s.querySelector('.stance-none'), glyphs: s.querySelectorAll('.stance-actors .glyph').length, unknown: s.querySelectorAll('.stance-actors .glyph-unknown').length })));
       const lines = none.filter((r) => r.line);

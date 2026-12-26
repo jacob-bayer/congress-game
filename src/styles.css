@@ -1417,6 +1417,7 @@ a {
 }
 .stance-group + .stance-group::before {
   content: '·';
+  content: '·' / ''; /* drawn, not read: screen readers heard "· House Democrats: …" */
   margin: 0 7px;
   color: var(--faint);
 }

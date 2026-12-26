@@ -114,8 +114,9 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
   const headingId = `${base}-h`;
   const line = h('div', { class: 'stance-line' }, h('span', { class: 'pol-label', id: headingId }, labels.heading));
   const why = linkButton(labels.why, () => {}, 'stance-why');
-  // "Why" alone is ambiguous in a list of 64 rows; screen readers hear which option it is about.
-  why.insertBefore(h('span', { class: 'visually-hidden' }, `: ${optionTitle}`), why.lastChild);
+  // "Why" alone is ambiguous in a list of 64 rows; screen readers hear which option it is about. A
+  // label, not hidden text: hidden text is absolutely positioned, so Chrome joins it with a stray space.
+  why.setAttribute('aria-label', `${labels.why}: ${optionTitle}`);
   const vehicle = h('p', { class: 'stance-vehicle', hidden: true });
   const info = h('p', { class: 'stance-note', hidden: true });
   const panel = h('div', { class: 'why-panel', id: `${base}-why` });
