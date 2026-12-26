@@ -1659,6 +1659,12 @@ a {
 .gate-name {
   color: var(--text);
 }
+/* A step after one the plan can't pass (the bill can't carry it): no rating, just "not reached". */
+.gate-skip {
+  color: var(--muted);
+  font-style: italic;
+  white-space: nowrap;
+}
 .gate-empty {
   color: var(--muted);
 }
@@ -1717,10 +1723,38 @@ a {
   color: var(--text);
 }
 .vehicle-desc,
+.vehicle-carry,
 .vehicle-note {
   margin: 6px 0 0;
   max-width: 46em;
   color: var(--muted);
+}
+.vehicle-carry strong {
+  font-weight: 600;
+  color: var(--text);
+}
+/* "Show options wanted by": the empty state (one template for every side), and groups and sections
+   the filter leaves empty. */
+.filter-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border: 1px dashed var(--rule);
+  background: var(--bg);
+}
+.filter-empty[hidden] {
+  display: none;
+}
+.filter-empty p {
+  margin: 0;
+  color: var(--text);
+}
+.view-law .group.is-filtered,
+.view-law .category.is-filtered {
+  display: none;
 }
 .vehicle-note {
   font-style: italic;
@@ -1921,6 +1955,27 @@ a {
 
 html.has-sheet {
   overflow: hidden;
+}
+/* Phones: drag the handle row down to close the bottom sheet; a short drag springs back. */
+@media (max-width: 719.98px) {
+  .sheet {
+    transition: transform 0.18s ease-out;
+  }
+  .sheet.is-dragging {
+    transition: none;
+  }
+  .sheet-head {
+    touch-action: none;
+    cursor: grab;
+  }
+  .sheet.is-dragging .sheet-head {
+    cursor: grabbing;
+  }
+}
+@media (max-width: 719.98px) and (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
 }
 
 /* ---------- Feedback (button in the corner, small modal dialog) ---------- */
@@ -2156,15 +2211,86 @@ html.has-sheet {
   font: 400 19px/1.4 var(--serif);
   color: var(--ink);
 }
-.debrief-reasons {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding-left: 1.5em;
+/* The steps under the verdict, as in the gate strip (.gates / .gate). */
+.debrief-steps {
+  margin: 4px 0 6px;
+  font-size: 13.5px;
 }
-.debrief-reasons li::marker {
-  font-weight: 700;
-  color: var(--heading);
+.debrief-cap {
+  margin: 0 0 6px;
+  color: var(--text);
+}
+/* The pictures first: the balance of asks and the seat charts; then "What each side needs". */
+.debrief-visuals {
+  display: grid;
+  gap: 4px;
+  margin-top: 18px;
+}
+.debrief-needs {
+  margin-top: 22px;
+}
+.debrief-visuals[hidden],
+.debrief-needs[hidden] {
+  display: none;
+}
+/* Why: one collapsed block per failing step. */
+.why-step {
+  border-top: 1px solid var(--rule-soft);
+}
+.why-step:last-child {
+  border-bottom: 1px solid var(--rule-soft);
+}
+.why-step > summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+.why-step > summary:hover .reason-gate {
+  text-decoration: underline;
+}
+.why-step-body {
+  padding: 0 0 10px 1.1em;
+}
+.why-step-body > p,
+.concession-asks > p {
+  margin: 0 0 6px;
+}
+.reason-items,
+.plan-names {
+  margin: 0 0 8px;
+  padding-left: 1.3em;
+}
+.reason-items li,
+.plan-names li {
+  margin: 2px 0;
+}
+.reason-lead {
+  margin-bottom: 2px;
+}
+.item-mark {
+  font-style: italic;
+  color: var(--muted);
+}
+.plan-more-item {
+  list-style: none;
+  margin-left: -1.3em;
+}
+.concessions {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.concessions .concession-head,
+.concessions .concession-added {
+  margin: 0 0 4px;
+}
+.concession-asks {
+  font-size: 13px;
+  color: var(--muted);
+}
+.concession-asks .reason-items {
+  color: var(--text);
 }
 .reason-gate {
   font-weight: 700;

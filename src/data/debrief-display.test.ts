@@ -1,0 +1,139 @@
+/**
+ * What the gate strip and the debrief show (debrief package), on the shipped data: the bill as the
+ * first step when it limits the plan, reasons split around their option lists for bullets, and the
+ * "What it would take" rows (what the figure is, which asks the plan already has).
+ */
+import { describe, expect, it } from 'vitest';
+import { assessPlan, decodeSelection, eligibilityFor, indexDataset, whatItWouldTake, type Vehicle } from '../engine';
+import { assessmentDisplay, concessionDisplay, reasonDisplay } from '../ui/politics/adapter';
+import { shippedPolitics } from './politics';
+import { shippedDataset } from './shipped';
+
+const index = indexDataset(shippedDataset());
+const p = shippedPolitics(index);
+const plan = (ids: string) => decodeSelection(index, `#s=${ids}`).selection;
+/** A spending-only plan that closes both years (the ux report's). */
+const SPEND = 'o1.o4.o5.d1.h4.h5.h6.h7.h15.h9.h17.h14.s5.s10';
+
+describe.skipIf(!p)('the bill as a step (ux P1-2)', () => {
+  const politics = p!;
+  // An option some bill can't carry, and a bill that can carry it.
+  const pick = (() => {
+    for (const o of index.options) {
+      const bad = politics.vehicles.find((v) => eligibilityFor(politics, o.id, v.id).status === 'ineligible');
+      const good = politics.vehicles.find((v) => eligibilityFor(politics, o.id, v.id).status === 'eligible');
+      if (bad && good) return { id: o.id, bad: bad.id as Vehicle, good: good.id as Vehicle };
+    }
+    return null;
+  })();
+
+  it('comes first when the bill can\'t carry the plan, and the later steps are not reached', () => {
+    const d = assessmentDisplay(politics, index, assessPlan(politics, index, plan(pick!.id), pick!.bad));
+    expect(d.steps.map((s) => [s.kind, s.reached])).toEqual([
+      ['bill', true],
+      ['gate', false],
+      ['gate', false],
+      ['gate', false],
+    ]);
+    expect(d.steps[0]!.label).toBe(politics.content.copy.gateBill);
+    expect(d.steps[0]!.rating.key).toBe(politics.content.rules.ineligible);
+    expect(d.steps[0]!.reasons.length).toBeGreaterThan(0);
+    expect(d.notReached).toBe(politics.content.copy.gateNotReached);
+  });
+
+  it('is left out when the bill carries the whole plan', () => {
+    const d = assessmentDisplay(politics, index, assessPlan(politics, index, plan(pick!.id), pick!.good));
+    expect(d.steps.map((s) => [s.kind, s.reached])).toEqual([
+      ['gate', true],
+      ['gate', true],
+      ['gate', true],
+    ]);
+  });
+
+  it('caps at "Needs a trade" for a contested option, and the later steps are still rated', () => {
+    const contested = index.options
+      .flatMap((o) => politics.vehicles.map((v) => ({ id: o.id, v: v.id as Vehicle })))
+      .find(({ id, v }) => eligibilityFor(politics, id, v).status === 'contested');
+    if (!contested) return; // none in this data
+    const d = assessmentDisplay(politics, index, assessPlan(politics, index, plan(contested.id), contested.v));
+    expect(d.steps[0]!.kind).toBe('bill');
+    expect(d.steps[0]!.rating.key).toBe(politics.content.rules.contestedCap);
+    expect(d.steps.slice(1).every((s) => s.reached)).toBe(true);
+  });
+
+  it('keeps every failing step\'s reasons, and none for a step with a path', () => {
+    const d = assessmentDisplay(politics, index, assessPlan(politics, index, plan(SPEND)));
+    for (const s of d.steps) expect(s.reasons.length > 0).toBe(s.rating.key !== 'path');
+  });
+});
+
+describe.skipIf(!p)('reasons as bullets (ux P2-4)', () => {
+  const politics = p!;
+  const a = assessPlan(politics, index, plan(SPEND));
+  const reasons = a.gates.flatMap((g) => g.reasons);
+
+  it('splits a reason naming two or more options around them, in content\'s own words', () => {
+    const many = reasons.filter((r) => Object.values(r.params).some((v) => v.type === 'options' && v.ids.length >= 2));
+    expect(many.length).toBeGreaterThan(0);
+    for (const r of many) {
+      const d = reasonDisplay(politics, index, 'Step', r);
+      const ids = Object.values(r.params).find((v) => v.type === 'options' && v.ids.length >= 2);
+      expect(d.list, d.text).toBeDefined();
+      expect(d.list!.items.map((i) => i.text)).toEqual((ids as { ids: string[] }).ids.map((id) => index.optionsById.get(id)!.title));
+      // The sentence is the lead, the quoted titles and the tail: nothing added, nothing lost.
+      expect(d.text.startsWith(d.list!.lead)).toBe(true);
+      for (const item of d.list!.items) expect(d.text).toContain(item.text);
+      if (d.list!.tail) expect(d.text.endsWith(d.list!.tail)).toBe(true);
+    }
+  });
+
+  it('leaves a reason with one option (or none) as a sentence', () => {
+    for (const r of reasons.filter((x) => !Object.values(x.params).some((v) => v.type === 'options' && v.ids.length >= 2))) {
+      expect(reasonDisplay(politics, index, 'Step', r).list).toBeUndefined();
+    }
+  });
+});
+
+describe.skipIf(!p)('"What it would take" (ux P2-5)', () => {
+  const politics = p!;
+  const selection = plan(SPEND);
+  const take = whatItWouldTake(politics, index, 'best');
+  const lists = (a: string, b: string) => index.includes.get(a)?.has(b) ?? false;
+
+  it('says the figure is what the most ambitious plan would save on top', () => {
+    for (const c of take) {
+      const d = concessionDisplay(politics, index, c, selection);
+      expect(d.added).not.toMatch(/^\+/);
+      expect(d.added).toContain(`more in ${index.nearYear}`);
+      expect(d.added).toContain(`more in ${index.longYear}`);
+    }
+  });
+
+  it('marks asks the plan already has, or that a bigger option in it includes, and nothing else', () => {
+    let marked = 0;
+    for (const c of take) {
+      const d = concessionDisplay(politics, index, c, selection);
+      c.asks.forEach((id, i) => {
+        const item = d.asks!.items[i]!;
+        const expected = selection.has(id)
+          ? politics.content.copy.askInPlan
+          : [...selection].some((s) => lists(s, id) && !lists(id, s))
+            ? politics.content.copy.askCovered
+            : undefined;
+        expect(item.mark, item.text).toBe(expected);
+        if (expected) marked++;
+      });
+    }
+    expect(marked).toBeGreaterThan(0);
+  });
+
+  it('never calls an option that only overlaps with the plan "covered"', () => {
+    // d1 (a Pentagon cut) and x5 (the President's defense level) list each other: one replaces the other.
+    if (!index.optionsById.has('d1') || !index.optionsById.has('x5')) return;
+    for (const c of take) {
+      const items = concessionDisplay(politics, index, c, plan('d1')).asks?.items ?? [];
+      const x5 = items.find((i) => i.text === index.optionsById.get('x5')!.title);
+      if (x5) expect(x5.mark).toBeUndefined();
+    }
+  });
+});

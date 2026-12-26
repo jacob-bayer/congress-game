@@ -253,6 +253,10 @@ export interface PoliticsCopy {
   /** The quiet link under the split and in the completion panel ("Could this pass? ▸"). */
   entryLink: string;
   betaLabel: string;
+  /** The bill as the first step of the gate strip and the debrief ("Bill: No path in 2027"). */
+  gateBill: string;
+  /** A step after one the plan can't pass ("House: not reached"). */
+  gateNotReached: string;
   /** `{date}` */
   positionsAsOf: string;
   /** `{date}`: shown on a stale cell's Why row. */
@@ -265,6 +269,8 @@ export interface PoliticsCopy {
   stanceNoneFound: string;
   /** `{vehicle}`: the dimmed-option line. */
   notOnVehicle: string;
+  /** The label of the bill picker ("Bill"). */
+  vehicleLabel: string;
   debriefTitle: string;
   /** `{rating}`, `{vehicle}` */
   debriefVerdict: string;
@@ -285,6 +291,8 @@ export interface PoliticsCopy {
   balanceKeyRuledOut: string;
   // Trade help: the ledger, the balance bar, tags and the seat charts.
   ledgerTitle: string;
+  /** One line under "What each side needs" that says what an ask is (the word is used everywhere after). */
+  asksExplained: string;
   /** `{areas}` */
   ledgerOpposed: string;
   /** `{options}` */
@@ -318,6 +326,8 @@ export interface PoliticsCopy {
   ledgerNotNeeded: string;
   /** After an ask in "Asks of … in this game" that a bigger option in the plan already includes. */
   askCovered: string;
+  /** After an ask in "Asks of … in this game" (the debrief's "What it would take") that the plan already has. */
+  askInPlan: string;
   balanceTitle: string;
   /** `{party}`, `{count}` */
   balanceLabel: string;
@@ -328,6 +338,10 @@ export interface PoliticsCopy {
   wantedBy: string;
   wantedFilter: string;
   filterAll: string;
+  /** `{actor}`: shown when no option is listed as wanted by the side picked in the filter. */
+  filterEmpty: string;
+  /** The button that clears the filter. */
+  filterShowAll: string;
   seatCaption: string;
   /** `{count}` */
   seatThreshold: string;
@@ -338,6 +352,8 @@ export interface PoliticsCopy {
   concessionBoth: string;
   /** `{party}`, `{asks}` */
   concessionAsks: string;
+  /** `{near}`, `{nearYear}`, `{long}`, `{longYear}`: what a concession adds over the most ambitious plan. */
+  concessionAdded: string;
   debriefWhen: string;
   /** `{area}`: an area with no mapped window. */
   noWindow: string;

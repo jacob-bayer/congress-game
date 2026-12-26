@@ -19,7 +19,7 @@ import { createDebrief } from './debrief';
 import type { AssessmentDisplay } from './display';
 import { createCompactGates, createGateStrip } from './gate-strip';
 import { renderMethod } from './method';
-import { createSheet } from './sheet';
+import { createSheetGroup } from './sheet';
 import { createStanceBlock } from './stance-line';
 import { renderStanceKey, renderStandTable, type LegendItem, type StandTableDisplay } from './stand-table';
 import { fill, formatDate } from './text';
@@ -46,25 +46,34 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   /** The neutral state for an empty plan (lead decision): no rating until something is picked. */
   const emptyText = copy.emptyPlan;
 
-  // ---- Panels: drawer on desktop, bottom sheet on phones
-  const debriefSheet = createSheet({ id: 'debrief', title: copy.debriefTitle });
-  const tableSheet = createSheet({ id: 'stand-table', title: copy.tableTitle, wide: true });
-  const methodSheet = createSheet({ id: 'method', title: copy.methodTitle, wide: true });
+  // ---- Panels: drawer on desktop, bottom sheet on phones; at most one open at a time
+  const panels = createSheetGroup();
+  const debriefSheet = panels.create({ id: 'debrief', title: copy.debriefTitle });
+  const tableSheet = panels.create({ id: 'stand-table', title: copy.tableTitle, wide: true });
+  const methodSheet = panels.create({ id: 'method', title: copy.methodTitle, wide: true });
   const debrief = createDebrief(index, p, { onLoad: actions.onLoad }, emptyText);
   debriefSheet.body.append(debrief.el);
 
   // ---- Trades: "What each side needs" under the gate strip and in the debrief, seats in the debrief
   const ledger = createLedger((id) => actions.onAdd(id), { id: 'ledger-main', compact: true });
   const trades = h('section', { class: 'trades law-only', 'aria-label': copy.ledgerTitle }, ledger.el);
+  // "Ask" is used everywhere in this view: say once, under the ledger's heading, what one is (ux P2-6).
+  const asksNote = h('p', { class: 'caption asks-note' }, copy.asksExplained);
+  const ledgerHeading = ledger.el.querySelector('.ledger-title');
+  if (ledgerHeading) ledgerHeading.after(asksNote);
+  else trades.append(asksNote);
   const debriefLedger = createLedger((id) => actions.onAdd(id), { id: 'ledger-debrief' });
   const seatChart = createSeatChart();
-  const debriefTrades = h('div', { class: 'debrief-trades' }, debriefLedger.el, seatChart.el);
-  debriefSheet.body.append(debriefTrades);
+  // In the debrief the pictures come first (ux P2-4): the ledger's balance of asks moves up beside the
+  // seat charts, and the ledger's rows follow as "What each side needs". The ledger still updates its
+  // own balance element wherever it sits.
+  const debriefBalance = debriefLedger.el.querySelector<HTMLElement>('.balance');
+  debrief.slots.visuals.append(...(debriefBalance ? [debriefBalance] : []), seatChart.el);
+  debrief.slots.needs.append(debriefLedger.el);
   const renderTrades = () => {
     if (!assessment) return;
     const empty = selection.size === 0;
     trades.hidden = empty;
-    debriefTrades.hidden = empty;
     if (empty) return;
     const d = ledgerDisplay(p, index, selection, assessment.vehicle);
     ledger.update(d);
@@ -81,8 +90,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       tableSheet.body.append(renderStandTable(standTable()));
       tableBuilt = true;
     }
-    methodSheet.close();
-    debriefSheet.close();
     tableSheet.open(from);
   };
   const openMethod = (from: HTMLElement | null) => {
@@ -90,8 +97,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       methodSheet.body.append(renderMethod(p));
       methodBuilt = true;
     }
-    tableSheet.close();
-    debriefSheet.close();
     methodSheet.open(from);
   };
 
@@ -104,8 +109,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
   const openDebrief = (from: HTMLElement | null) => {
     if (!assessment || !totals) return;
-    tableSheet.close();
-    methodSheet.close();
     debrief.render(selection, totals, assessment, choice);
     debriefSheet.open(from);
     renderTrades();
@@ -129,7 +132,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   // ---- Vehicle line, above the first section
   const vehicleLine = createVehicleLine(
     [{ key: 'best', label: p.content.bestAvailable }, ...p.vehicles.map((v) => ({ key: v.id, label: v.name }))],
-    { vehicle: 'Vehicle', table: copy.tableTitle, method: copy.methodTitle, check: 'Check my plan' },
+    { vehicle: copy.vehicleLabel, table: copy.tableTitle, method: copy.methodTitle, check: 'Check my plan', canCarry: copy.methodCanCarry },
     {
       onVehicle: (key) => actions.onVehicle(key as VehicleChoice),
       onTable: (b) => openTable(b),
@@ -162,22 +165,48 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   };
 
   // "Show options wanted by: [actor]": hides the other rows in this view only (the plan never changes).
+  // Every side is listed with its count, and one empty-state template serves every side (ux P1-3).
+  const wantedCount = (role: string) => [...tagsById.values()].filter((tags) => tags.some((t) => t.role === role)).length;
   const filter = h(
     'select',
     { id: 'wanted-filter', class: 'select' },
     h('option', { value: '' }, copy.filterAll),
-    p.actors.map((a) => h('option', { value: a.role }, a.label)),
+    p.actors.map((a) => h('option', { value: a.role }, `${a.label} (${wantedCount(a.role)})`)),
   );
+  const filterEmptyText = h('p', null);
+  const showAll = h('button', { type: 'button', class: 'btn' }, copy.filterShowAll);
+  const filterEmpty = h('div', { class: 'filter-empty', hidden: true }, filterEmptyText, showAll);
+  /** Groups and sections, with their rows: hidden too once the filter leaves them empty. */
+  let containers: Map<HTMLElement, HTMLElement[]> | null = null;
   const applyFilter = () => {
     const role = filter.value;
+    let shown = 0;
     for (const [id, entry] of blocks) {
       const hidden = !!role && !(tagsById.get(id) ?? []).some((t) => t.role === role);
       entry.row.classList.toggle('is-filtered', hidden);
       entry.block.el.classList.toggle('is-filtered', hidden);
+      if (!hidden) shown++;
     }
+    if (!containers) {
+      containers = new Map();
+      for (const { row } of blocks.values()) {
+        for (const box of [row.closest<HTMLElement>('.group'), row.closest<HTMLElement>('.category')]) {
+          if (box) containers.set(box, [...(containers.get(box) ?? []), row]);
+        }
+      }
+    }
+    for (const [box, rows] of containers) box.classList.toggle('is-filtered', rows.every((r) => r.classList.contains('is-filtered')));
+    const actor = p.actors.find((a) => a.role === role);
+    filterEmpty.hidden = !role || shown > 0;
+    filterEmptyText.textContent = actor && shown === 0 ? fill(copy.filterEmpty, { actor: actor.label }) : '';
   };
   filter.addEventListener('change', applyFilter);
-  vehicleLine.el.append(h('div', { class: 'vehicle-field wanted-field' }, h('label', { for: 'wanted-filter' }, copy.wantedFilter), filter));
+  showAll.addEventListener('click', () => {
+    filter.value = '';
+    applyFilter();
+    filter.focus();
+  });
+  vehicleLine.el.append(h('div', { class: 'vehicle-field wanted-field' }, h('label', { for: 'wanted-filter' }, copy.wantedFilter), filter), filterEmpty);
 
   // Own ratings depend only on the vehicle choice.
   const ownCache = new Map<VehicleChoice, Map<string, Assessment>>();
@@ -225,8 +254,10 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     focusLaw: () => toggle.el.querySelector<HTMLButtonElement>('[data-view="law"]'),
     focusBudget: () => splitLink,
     closeAll() {
-      for (const s of [debriefSheet, tableSheet, methodSheet]) s.close();
+      panels.closeAll();
     },
+    /** Where announcements go while a panel is open (the page behind it is inert); null otherwise. */
+    liveRegion: () => panels.liveRegion(),
     /** The player changed the plan by hand: a pending "Back to my plan" no longer applies. */
     planEdited() {
       debrief.clearRestore();
@@ -251,7 +282,8 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       vehicleLine.update({
         chosen: choice,
         picked: choice === 'best' && selection.size > 0 ? `(${vehicle.short})` : undefined,
-        description: [vehicle.description, vehicle.canCarry].filter(Boolean).join(' '),
+        description: vehicle.description,
+        canCarry: vehicle.canCarry,
         note: vehicle.note,
         ratings: Object.fromEntries(assessment.byVehicle.map((b) => [b.vehicle, p.content.ratings[b.overall].label])),
       });
@@ -269,6 +301,8 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
       if (debriefSheet.isOpen) debrief.render(selection, totals, assessment, choice);
       renderTrades();
+      // The app has just replaced the URL (plan or bill changed): Back from a panel must keep it.
+      panels.syncUrl();
     },
   };
 }

@@ -64,10 +64,19 @@ export interface OptionDisplay {
   foot?: string;
 }
 
-export interface GateDisplay {
-  /** "Senate (60)" */
+/**
+ * One step of the path, in order: the bill (only when it limits the plan), then the House, the Senate
+ * and the President. When the bill can't carry part of the plan, the later steps are not reached.
+ */
+export interface StepDisplay {
+  kind: 'bill' | 'gate';
+  /** "Bill", "Senate (60)" */
   label: string;
   rating: RatingDisplay;
+  /** false for a step after one the plan can't pass: the strip shows "not reached" instead of a rating. */
+  reached: boolean;
+  /** Why the step falls short, in order (empty when it has a path). */
+  reasons: ReasonDisplay[];
 }
 
 export interface ReasonDisplay {
@@ -75,12 +84,32 @@ export interface ReasonDisplay {
   gate: string;
   text: string;
   sources: LinkDisplay[];
+  /** Set when the reason names two or more options: the same sentence split around them, so they can show as bullets. */
+  list?: ListDisplay;
+}
+
+/** A sentence around a list: "House Democrats: opposed to" · [titles] · "" (the tail is empty when only a period followed). */
+export interface ListDisplay {
+  lead: string;
+  items: { text: string; /** "(in your plan)", "(covered by your plan)" */ mark?: string }[];
+  tail: string;
+}
+
+/** One row of "What it would take". */
+export interface ConcessionDisplay {
+  /** "If Democrats accepted domestic agency budgets and tariffs in law" */
+  heading: string;
+  /** "Then the most ambitious plan with a path could save $557 billion more in 2030 and …" */
+  added: string;
+  /** "Asks of Democrats in this game:" and the options, each marked when the plan already has it. */
+  asks: ListDisplay | null;
 }
 
 export interface AssessmentDisplay {
   overall: RatingDisplay;
-  gates: GateDisplay[];
-  reasons: ReasonDisplay[];
+  steps: StepDisplay[];
+  /** "not reached" */
+  notReached: string;
   /** "Positions as of Dec 24, 2026" */
   asOf: string;
   stale: boolean;
