@@ -1,7 +1,5 @@
 import {
   describeLeftOut,
-  describeWindow,
-  formatBillions,
   overlapPlan,
   whatItWouldTake,
   windowsFor,
@@ -15,11 +13,9 @@ import {
   type VehicleChoice,
 } from '../../engine';
 import { h } from '../dom';
-import { assessmentDisplay, concessionDisplay, linkDisplay } from './adapter';
-import type { LinkDisplay, ReasonDisplay, StepDisplay } from './display';
+import { assessmentDisplay, optionTitle } from './adapter';
+import { compareTable, planNames, savesLine, takeSection, whenSection, whySection } from './debrief-sections';
 import { stepItems } from './gate-strip';
-import { listEl, ratingEl, sourceList } from './parts';
-import { formatDate } from './text';
 
 /** What a Load in the debrief puts in place: the overlap plan, or the player's own plan put back. */
 export type LoadKind = 'overlap' | 'restore';
@@ -28,35 +24,6 @@ export interface DebriefActions {
   /** Replace the plan with these option ids. */
   onLoad(ids: string[], kind: LoadKind): void;
 }
-
-function reasonEls(reason: ReasonDisplay): HTMLElement[] {
-  return reason.list ? listEl(reason.list) : [h('p', null, reason.text)];
-}
-
-function uniqueSources(reasons: ReasonDisplay[]): LinkDisplay[] {
-  const seen = new Set<string>();
-  return reasons.flatMap((r) => r.sources).filter((s) => !seen.has(s.text) && !!seen.add(s.text));
-}
-
-/**
- * Every failing step, in order, each collapsed under its rating ("Senate (60): Long shot ▸"), with
- * its reasons and its sources inside (ux P2-4). Steps that have a path have nothing to explain.
- */
-function whySteps(steps: StepDisplay[]): HTMLElement[] {
-  return steps
-    .filter((step) => step.reasons.length > 0)
-    .map((step) => {
-      const sources = uniqueSources(step.reasons);
-      return h(
-        'details',
-        { class: 'why-step' },
-        h('summary', null, h('span', { class: 'reason-gate' }, `${step.label}: `), ratingEl(step.rating)),
-        h('div', { class: 'why-step-body' }, step.reasons.flatMap(reasonEls), sources.length > 0 && h('p', { class: 'reason-sources' }, sourceList(sources))),
-      );
-    });
-}
-
-const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
 /**
  * The debrief (synthesis §1 step 5, §4.5), in the order a non-specialist reads it (ux P2-4, lead
@@ -67,7 +34,6 @@ const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / who
  */
 export function createDebrief(index: DatasetIndex, p: Politics, actions: DebriefActions, emptyText: string) {
   const copy = p.content.copy;
-  const { nearYear, longYear } = index;
   const head = h('div', { class: 'debrief-head' });
   const visuals = h('div', { class: 'debrief-visuals' });
   const needs = h('div', { class: 'debrief-needs' });
@@ -78,8 +44,6 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
   let restoreIds: string[] | null = null;
   let comparing = false;
   let showAll = false;
-  /** How many of the plan's option names show before "and N more ▸" (lead decision). */
-  const SHOWN = 8;
 
   const plans = (choice: VehicleChoice) => {
     let hit = cache.get(choice);
@@ -89,9 +53,6 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
     }
     return hit;
   };
-
-  const savesLine = (near: number, long: number, vehicle?: string) =>
-    `${vehicle ? `On ${vehicle}, it saves` : 'Saves'} ${formatBillions(near)} in ${nearYear} and ${formatBillions(long)} in ${longYear}: ${pct(long, index.dataset.targets[longYear]!)}% of the ${longYear} gap.`;
 
   function render(selection: Selection, totals: Totals, a: Assessment, choice: VehicleChoice) {
     const view = assessmentDisplay(p, index, a);
@@ -143,39 +104,9 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
       render(selection, totals, a, choice);
       el.querySelector<HTMLButtonElement>('[aria-controls="debrief-compare"]')?.focus();
     });
-    const titles = overlap.ids.map((id) => index.optionsById.get(id)?.title ?? id);
-    const planList = (names: string[]) => {
-      const items = (list: string[]) => list.map((n) => h('li', null, n));
-      if (names.length <= SHOWN + 1 || showAll) return h('ul', { class: 'plan-names' }, items(names));
-      const more = h('button', { type: 'button', class: 'link-btn plan-more', 'aria-expanded': 'false' }, `and ${names.length - SHOWN} more`, h('span', { class: 'caret', 'aria-hidden': 'true' }, ' ▸'));
-      more.addEventListener('click', () => {
-        showAll = true;
-        const full = h('ul', { class: 'plan-names', tabindex: '-1' }, items(names));
-        more.closest('ul')?.replaceWith(full);
-        full.focus({ preventScroll: true }); // the button is gone: keep focus in place
-      });
-      return h('ul', { class: 'plan-names' }, items(names.slice(0, SHOWN)), h('li', { class: 'plan-more-item' }, more));
-    };
-    const overlapView = assessmentDisplay(p, index, overlap.assessment);
-    const compareTable = h(
-      'table',
-      { class: 'plan-table', id: 'debrief-compare', hidden: !comparing },
-      h('thead', null, h('tr', null, h('th', { scope: 'col' }, ''), h('th', { scope: 'col', class: 'n' }, 'Your plan'), h('th', { scope: 'col', class: 'n' }, copy.debriefOverlap))),
-      h(
-        'tbody',
-        null,
-        h('tr', null, h('th', { scope: 'row' }, nearYear), h('td', { class: 'n' }, formatBillions(totals.byYear[nearYear]!.saved)), h('td', { class: 'n' }, formatBillions(overlap.near))),
-        h('tr', null, h('th', { scope: 'row' }, longYear), h('td', { class: 'n' }, formatBillions(totals.byYear[longYear]!.saved)), h('td', { class: 'n' }, formatBillions(overlap.long))),
-        h(
-          'tr',
-          null,
-          h('th', { scope: 'row' }, `Share of the ${longYear} gap`),
-          h('td', { class: 'n' }, `${pct(totals.byYear[longYear]!.saved, index.dataset.targets[longYear]!)}%`),
-          h('td', { class: 'n' }, `${pct(overlap.long, index.dataset.targets[longYear]!)}%`),
-        ),
-        h('tr', null, h('th', { scope: 'row' }, copy.viewLaw), h('td', { class: 'n' }, empty ? '—' : ratingEl(view.overall)), h('td', { class: 'n' }, ratingEl(overlapView.overall))),
-      ),
-    );
+    const titles = overlap.ids.map((id) => optionTitle(index, id));
+    const ratings = { mine: empty ? null : view.overall, overlap: assessmentDisplay(p, index, overlap.assessment).overall };
+    const leftOut = describeLeftOut(p, overlap);
     const overlapSection = h(
       'section',
       { class: 'pol-section' },
@@ -184,64 +115,21 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
         'p',
         { class: 'debrief-figure' },
         // Under "Best available" the overlap plan may ride a different bill than the player's plan: say which.
-        savesLine(overlap.near, overlap.long, overlap.vehicle !== a.vehicle ? p.vehiclesById.get(overlap.vehicle)?.short : undefined),
+        savesLine(index, overlap.near, overlap.long, overlap.vehicle !== a.vehicle ? p.vehiclesById.get(overlap.vehicle)?.short : undefined),
       ),
-      titles.length > 0 && planList(titles),
+      titles.length > 0 && planNames(titles, showAll, () => (showAll = true)),
       h('p', { class: 'caption' }, copy.overlapCaption),
-      (() => {
-        const leftOut = describeLeftOut(p, overlap);
-        return leftOut ? h('p', { class: 'caption' }, leftOut) : '';
-      })(),
+      leftOut ? h('p', { class: 'caption' }, leftOut) : '',
       h('div', { class: 'pol-actions' }, load || '', back || '', compare),
-      compareTable,
+      compareTable(p, index, totals, overlap, ratings, comparing),
     );
 
-    // ---- What it would take: pairs in fixed order, then both
-    const takeSection = h(
-      'section',
-      { class: 'pol-section' },
-      h('h3', null, copy.debriefTake),
-      h(
-        'ul',
-        { class: 'concessions' },
-        take.map((c) => {
-          const d = concessionDisplay(p, index, c, selection);
-          return h('li', null, h('p', { class: 'concession-head' }, h('strong', null, d.heading)), h('p', { class: 'concession-added' }, d.added), d.asks && h('div', { class: 'concession-asks' }, listEl(d.asks)));
-        }),
-      ),
+    rest.replaceChildren(
+      overlapSection,
+      takeSection(p, index, take, selection),
+      (!empty && whySection(copy.debriefWhy, view.steps)) || '',
+      whenSection(p, windowsFor(p, a.ruledOutAreas)) ?? '',
     );
-
-    // ---- Why: every failing step, collapsed
-    const steps = whySteps(view.steps);
-    const whySection = !empty && steps.length > 0 && h('section', { class: 'pol-section debrief-why' }, h('h3', null, copy.debriefWhy), steps);
-
-    // ---- When the rest could pass
-    const windows = windowsFor(p, a.ruledOutAreas);
-    const whenSection =
-      windows.length > 0 &&
-      h(
-        'section',
-        { class: 'pol-section' },
-        h('h3', null, copy.debriefWhen),
-        h(
-          'ul',
-          { class: 'windows-list' },
-          windows.map((w) => {
-            const d = describeWindow(p, w);
-            const sources = d.sources.map(linkDisplay);
-            return h(
-              'li',
-              null,
-              w.window ? [h('strong', null, p.areasById.get(w.area)?.label ?? w.area), ': '] : null,
-              d.text,
-              w.window && typeof w.window.claimRecord.value === 'string' ? ` (${formatDate(w.window.claimRecord.value)})` : '',
-              sources.length > 0 && h('span', { class: 'reason-sources' }, sourceList(sources)),
-            );
-          }),
-        ),
-      );
-
-    rest.replaceChildren(overlapSection, takeSection, whySection || '', whenSection || '');
   }
 
   return {
