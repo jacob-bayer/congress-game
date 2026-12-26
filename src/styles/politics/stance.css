@@ -162,3 +162,15 @@
   font-style: italic;
   color: var(--text);
 }
+/* Touch screens: the per-option "Why" has a 44px hit area that runs down into its own block (base.css).
+   Where nothing follows the glyph line, give the block room for it, so it never reaches the next row. */
+@media (pointer: coarse) {
+  .stance:has(> .stance-line + .stance-note[hidden] + .why-panel[hidden]) {
+    padding-bottom: 22px;
+  }
+}
+@media (pointer: coarse) and (max-width: 719.98px) {
+  .stance:has(> .stance-line + .stance-note[hidden] + .why-panel[hidden]) {
+    padding-bottom: 18px;
+  }
+}

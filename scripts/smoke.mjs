@@ -1390,6 +1390,45 @@ async function fixPolitics() {
   // P3 #13: the sheet has one scroll area, so scrolling to the ledger keeps its head in place.
   same(needs, { open: true, focus: 'ledger-debrief-h', headShown: true, outerScroll: true }, '"What each side needs ▸" opens the debrief at its ledger, head still showing');
   await pp.close();
+
+  // Touch screens: the law view's link buttons, chips, toggle and pickers are 44px targets (as fix-budget's are in
+  // "Your budget"), and the per-option "Why" never reaches into the option row below it.
+  for (const [name, viewport] of [['iPad', { width: 820, height: 1180 }], ['phone', PHONE]]) {
+    const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: name === 'phone' });
+    const tp = watch(await ctx.newPage());
+    await load(tp, `${base}#s=o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1&v=law&veh=reconciliation`, '.stance');
+    const sizes = {};
+    for (const [label, selector] of [
+      ['strip Why', '.gate-why'],
+      ['Where they stand', '.vehicle-meta .link-btn'],
+      ['How we rate', '.vehicle-meta .link-btn:last-of-type'],
+      ['option Why', '.stance-why'],
+      ['view toggle', '.view-toggle-btn'],
+      ['Bill', '#vehicle'],
+      ['Remove these 3', '.gate-remove'],
+      ...(name === 'phone' ? [['What each side needs', '.ledger-summary-link']] : [['chip', '.trades .chip']]),
+    ]) {
+      sizes[label] = await tapArea(tp, await tp.$(selector));
+    }
+    const intoNextRow = await tp.evaluate(() => {
+      let px = 0;
+      for (const why of [...document.querySelectorAll('.stance-why')].filter((w) => w.offsetParent)) {
+        const stance = why.closest('.stance');
+        const next = [stance.nextElementSibling, stance.nextElementSibling?.nextElementSibling].find((e) => e?.matches?.('.option'));
+        if (!next) continue;
+        why.scrollIntoView({ block: 'center' });
+        const w = why.getBoundingClientRect();
+        const r = next.getBoundingClientRect();
+        for (let y = r.top; y <= Math.min(r.bottom, w.bottom + 60); y += 0.5) {
+          const hit = document.elementFromPoint(w.left + Math.min(w.width / 2, 20), y);
+          if (hit && (hit === why || why.contains(hit))) px += 0.5;
+        }
+      }
+      return px;
+    });
+    check(Object.values(sizes).every((px) => px >= 44) && intoNextRow === 0, `${name}: 44px tap targets in "Could it pass?", none reaching the next row: ${JSON.stringify({ ...sizes, intoNextRow })}`);
+    await ctx.close();
+  }
 }
 
 try {

@@ -51,10 +51,37 @@
     inset: -13px -5px;
   }
   /* The view toggle can wrap right under "Why", and "Check my plan" sits under the vehicle box's
-     links: stop 4px below them, within the gap. */
+     links: stop 4px below them, within the gap, and reach further up instead (only text sits above
+     them), so the area is still 44px. */
   .gate-why::after,
   .vehicle-meta .link-btn::after {
+    top: -22px;
     bottom: -4px;
+  }
+  /* The per-option "Why" pads itself 6px (10px on phones) above its line; its hit area goes on down from
+     there into its own stance block, never up into the option's row, whose taps tick the box. */
+  .stance-why {
+    position: relative;
+  }
+  .stance-why::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+  }
+  /* Suggestion chips, the debrief's collapsed "Why" steps, the view toggle and the two pickers (bill, "wanted
+     by"): 44px tall, as phones already had for the toggle and pickers. */
+  .chip,
+  .why-step > summary,
+  .view-toggle-btn,
+  .select {
+    min-height: 44px;
+  }
+  .why-step > summary {
+    box-sizing: border-box;
+    padding: 12px 0;
   }
 }
 
