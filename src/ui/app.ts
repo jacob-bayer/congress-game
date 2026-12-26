@@ -23,7 +23,8 @@ import { createFeedback, type SendFeedback } from './feedback';
 import { createPageNotes } from './footer';
 import { createPageHistory } from './history';
 import { createMasthead } from './masthead';
-import { COPY_LINK, COPY_SUMMARY, linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement, type LinkProblems } from './messages';
+import { BOTH_CLOSED, COPY_LINK, COPY_SUMMARY, linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement, type LinkProblems } from './messages';
+import { removeFromPlan } from './plan-edits';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createPlanButtons, createScoreboard } from './scoreboard';
 import { createSections } from './sections';
@@ -80,16 +81,17 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   // through the live region. Reset's notice also offers Undo.
   const toast = createToast();
 
+  // A failed copy says on screen what to do instead (ux-retest P3-8), not just "Copy failed".
   async function copyLink(button: HTMLButtonElement) {
     if (selection.size === 0) return;
-    await copyFromButton(button, shareLink(), COPY_LINK, announce);
+    if (!(await copyFromButton(button, shareLink(), COPY_LINK, announce))) toast.show(COPY_LINK.failed);
   }
 
   /** "Copy summary" (O-7): a factual paragraph about the plan, then its link. */
   async function copySummary(button: HTMLButtonElement) {
     if (selection.size === 0) return;
     const text = planSummary({ title: dataset.title, totals, choices: selection.size, url: shareLink() });
-    await copyFromButton(button, text, COPY_SUMMARY, announce);
+    if (!(await copyFromButton(button, text, COPY_SUMMARY, announce))) toast.show(COPY_SUMMARY.failed);
   }
 
   /**
@@ -110,21 +112,45 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     });
   }
 
-  function undoReset(previous: Selection) {
-    // Any change to the plan after the reset hides Undo, so the plan here is still empty.
+  /** Undo for Reset and Remove: puts back exactly the plan there was. */
+  function restorePlan(previous: Selection, message: string) {
+    // Any change to the plan after the reset or removal hides Undo, so nothing else has changed since.
     setSelection(previous);
     const verdict = lawVerdict();
-    announce(`Plan restored. ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
+    announce(`${message} ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
+  }
+  const undoReset = (previous: Selection) => restorePlan(previous, 'Plan restored.');
+
+  /**
+   * The political layer's onRemove (the bill gate's "Remove these N"): takes those options out of the
+   * plan, says `notice` (the layer's words) in the live region and in a toast with Undo, the way Reset
+   * does. From the keyboard, focus moves to Undo; it goes to `returnFocus` when the toast goes. Ids
+   * not in the plan are ignored.
+   */
+  function removeOptions(ids: readonly string[], notice: string, returnFocus: HTMLElement, viaKeyboard: boolean) {
+    const { selection: next, removed } = removeFromPlan(index, selection, ids);
+    if (!removed.length) return;
+    const previous = selection;
+    toast.dismissAction();
+    setSelection(next);
+    layer?.planEdited();
+    const verdict = lawVerdict();
+    announce(`${notice} ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
+    toast.show(notice, {
+      action: { label: 'Undo', name: 'Undo remove', onAction: () => restorePlan(previous, removed.length === 1 ? 'Choice restored.' : 'Choices restored.') },
+      duration: 8000,
+      focusAction: viaKeyboard,
+      returnFocus,
+    });
   }
 
-  const scoreboard = createScoreboard(index, {
-    onReset: resetPlan,
-    onCopyLink: copyLink,
-    onViewPlan() {
-      completion.el.scrollIntoView({ block: 'start' });
-      completion.heading.focus({ preventScroll: true });
-    },
-  });
+  /** "See your plan ↓" (the scoreboard, the compact bar, the toast): the completion panel, focused. */
+  function viewPlan() {
+    completion.el.scrollIntoView({ block: 'start' });
+    completion.heading.focus({ preventScroll: true });
+  }
+
+  const scoreboard = createScoreboard(index, { onReset: resetPlan, onCopyLink: copyLink, onViewPlan: viewPlan });
 
   const progress = () => progressText(totals);
   /** The verdict, while "Could it pass?" is showing. */
@@ -146,8 +172,13 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
         onAdd(id) {
           if (!selection.has(id)) handleToggle(id);
         },
+        onRemove: removeOptions,
       })
     : null;
+
+  // The first time the player closes both gaps, a toast offers "See your plan" unless the
+  // scoreboard's own button is on screen (ux-retest P2-A: on a phone the gaps close far down the list).
+  let closedOnce = false;
 
   /** A tick (or a suggestion chip in "What each side needs"): change the plan and say what changed. */
   function handleToggle(id: string) {
@@ -155,12 +186,16 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     const change = toggleWithChanges(index, selection, id);
     toast.dismissAction(); // a pending Undo would now throw this change away
     setSelection(change.selection);
+    const justClosed = totals.done && !wasDone;
 
     // Overlap deselections can happen far from the click: say so, and show it on screen.
     const overlaps = describeDeselections(change.deselected);
-    if (overlaps.length) toast.show(overlaps.join(' '));
+    if (justClosed && !closedOnce && !scoreboard.viewPlanOnScreen()) {
+      toast.show([...overlaps, BOTH_CLOSED].join(' '), { action: { label: 'See your plan', onAction: viewPlan }, duration: 8000 });
+    } else if (overlaps.length) toast.show(overlaps.join(' '));
+    if (justClosed) closedOnce = true;
     layer?.planEdited();
-    announce(toggleAnnouncement({ change, overlaps, totals, justClosed: totals.done && !wasDone, verdict: lawVerdict() }));
+    announce(toggleAnnouncement({ change, overlaps, totals, justClosed, verdict: lawVerdict() }));
   }
 
   const sections = createSections(index, {
@@ -178,11 +213,11 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   summaryButton.addEventListener('click', () => copySummary(summaryButton));
   completion.shareRow.append(summaryButton);
 
-  scoreboard.compact.append(sections.jumpBar);
+  scoreboard.addJumpBar(sections.jumpBar);
   if (layer) {
     scoreboard.el.append(layer.strip);
     scoreboard.split.append(layer.splitLink);
-    scoreboard.compactInner.append(layer.compactRow);
+    scoreboard.addCompactMirror(layer.compactRow);
     completion.el.append(...layer.completionLinks);
   }
   // The skip link moves focus itself. Following its href would replace the plan in the URL with

@@ -150,6 +150,13 @@
   border: 1px solid var(--control-border);
   border-radius: 3px;
 }
+/* Touch screens: the link under the share row ("Could this pass?", "Check my plan") reaches 13px
+   above its text (politics/base.css); keep that clear of Copy summary above it (ux-retest P2-E). */
+@media (pointer: coarse) {
+  .completion .link-btn.view-link {
+    margin-top: 16px;
+  }
+}
 
 .page-notes {
   margin-top: 40px;

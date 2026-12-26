@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { YearTotals } from '../engine';
-import { gridHeadline, gridLabel } from './scoreboard';
+import { compactStatus, gridHeadline, gridLabel } from './scoreboard';
 
 /** One year's totals the way computeTotals builds them, from tax, spending and added amounts. */
 function year(target: number, tax: number, spending: number, added = 0): YearTotals {
@@ -36,8 +36,8 @@ describe('gridHeadline: the title and subtitle over each grid', () => {
     expect(gridHeadline(year(790, 0, 0, 45)).sub).toBe('$835 billion left to close, counting $45 billion your choices add to the deficit');
   });
 
-  it('turns into a surplus or an exact close', () => {
-    expect(gridHeadline(year(790, 400, 500))).toEqual({ title: '2030 surplus: $110 billion', sub: 'Gap of $790 billion closed' });
+  it('says how far past the target a plan goes (never "surplus": the plan still runs a deficit), or an exact close', () => {
+    expect(gridHeadline(year(790, 400, 500))).toEqual({ title: '2030: $110 billion past the target', sub: 'Gap of $790 billion closed' });
     expect(gridHeadline(year(790, 390, 400))).toEqual({ title: '2030 gap closed', sub: 'Saved exactly $790 billion' });
   });
 });
@@ -47,5 +47,18 @@ describe('gridLabel: what a screen reader hears for a grid', () => {
     expect(gridLabel(year(790, 0, 205, 38))).toBe(
       '2030: $167 billion saved toward the $790 billion shortfall ($0 billion from tax increases and $205 billion from spending cuts, minus $38 billion your choices add to the deficit). $623 billion left.',
     );
+  });
+
+  it('says how far past the target a closed year goes', () => {
+    expect(gridLabel(year(790, 400, 500))).toBe('2030: gap closed, $110 billion past the target. $900 billion saved ($400 billion from tax increases and $500 billion from spending cuts).');
+    expect(gridLabel(year(790, 390, 400))).toBe('2030: gap closed. $790 billion saved ($390 billion from tax increases and $400 billion from spending cuts).');
+  });
+});
+
+describe('compactStatus: each year in the compact bar', () => {
+  it('says what is left, how far past the target, or closed', () => {
+    expect(compactStatus(year(790, 0, 330))).toBe('$460B left');
+    expect(compactStatus(year(790, 400, 401))).toBe('+$11B past target');
+    expect(compactStatus(year(790, 390, 400))).toBe('Closed');
   });
 });
