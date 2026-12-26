@@ -63,6 +63,24 @@ export interface OptionDisplay {
   foot?: string;
 }
 
+/** One entry of the glyph key: "● Wants / Open to". */
+export interface LegendItem {
+  stance: string;
+  label: string;
+  inferred?: boolean;
+}
+
+export interface StandTableDisplay {
+  /** "Positions as of …", the method summary, etc. */
+  intro: string[];
+  legend: LegendItem[];
+  /** Column header for the area column, e.g. "Policy area". */
+  areaHeading: string;
+  actors: ActorDisplay[];
+  /** `sub` rows are option-level overrides shown under their area. */
+  rows: { area: string; cells: CellDisplay[]; sub?: boolean }[];
+}
+
 /**
  * One step of the path, in order: the bill (only when it limits the plan), then the House, the Senate
  * and the President. When the bill can't carry part of the plan, the later steps are not reached.

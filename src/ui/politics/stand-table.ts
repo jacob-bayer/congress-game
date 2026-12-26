@@ -1,24 +1,7 @@
 import { externalLink, h } from '../dom';
-import type { ActorDisplay, CellDisplay } from './display';
+import { actorTag } from './adapter';
+import type { CellDisplay, LegendItem, StandTableDisplay } from './display';
 import { stanceGlyph } from './glyphs';
-
-/** One entry of the glyph key: "● Wants / Open to". */
-export interface LegendItem {
-  stance: string;
-  label: string;
-  inferred?: boolean;
-}
-
-export interface StandTableDisplay {
-  /** "Positions as of …", the method summary, etc. */
-  intro: string[];
-  legend: LegendItem[];
-  /** Column header for the area column, e.g. "Policy area". */
-  areaHeading: string;
-  actors: ActorDisplay[];
-  /** `sub` rows are option-level overrides shown under their area. */
-  rows: { area: string; cells: CellDisplay[]; sub?: boolean }[];
-}
 
 function cell(c: CellDisplay): HTMLElement {
   // "No public position found" in most cells would crowd out the positions there are (and pushed the
@@ -67,7 +50,7 @@ export function renderStandTable(d: StandTableDisplay): DocumentFragment {
                 { scope: 'col' },
                 h('span', { class: 'stand-th-full' }, a.label),
                 // Phones show glyphs only, so the columns can be narrow: "House D" (the full label stays for screen readers).
-                h('span', { class: 'stand-th-short', 'aria-hidden': 'true' }, a.group === a.short ? a.short : `${a.group} ${a.short}`),
+                h('span', { class: 'stand-th-short', 'aria-hidden': 'true' }, actorTag(a)),
               ),
             ))),
         h(

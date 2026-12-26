@@ -1,9 +1,6 @@
 import {
-  areaCell,
-  areaOverrides,
   assessOption,
   assessPlan,
-  STANCES,
   type Assessment,
   type DatasetIndex,
   type Option,
@@ -14,7 +11,8 @@ import {
   type View,
 } from '../../engine';
 import { h } from '../dom';
-import { assessmentDisplay, cellDisplay, ledgerDisplay, optionDisplay, optionKey, seatsDisplay, vehicleInfo, wantedTags } from './adapter';
+import { assessmentDisplay, optionDisplay, optionKey, stanceLegend, standTableDisplay, vehicleInfo, wantedTags } from './adapter';
+import { ledgerDisplay, seatsDisplay } from './adapter-trades';
 import { createViewToggle, linkButton } from './controls';
 import { createDebrief, type LoadKind } from './debrief';
 import type { AssessmentDisplay } from './display';
@@ -24,8 +22,8 @@ import { renderMethod } from './method';
 import { createSeatChart } from './seat-chart';
 import { createSheetGroup } from './sheet';
 import { createStanceBlock } from './stance-line';
-import { renderStanceKey, renderStandTable, type LegendItem, type StandTableDisplay } from './stand-table';
-import { fill, formatDate } from './text';
+import { renderStanceKey, renderStandTable } from './stand-table';
+import { fill } from './text';
 import { createVehicleLine } from './vehicle-line';
 
 export interface PoliticsLayerActions {
@@ -86,7 +84,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   let methodBuilt = false;
   const openTable = (from: HTMLElement | null) => {
     if (!tableBuilt) {
-      tableSheet.body.append(renderStandTable(standTable()));
+      tableSheet.body.append(renderStandTable(standTableDisplay(p, index, legend)));
       tableBuilt = true;
     }
     tableSheet.open(from);
@@ -141,10 +139,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   );
   // The glyph key ("● Wants / Open to …"), drawn last in the vehicle box (CSS order), so the row
   // glyphs are readable without opening the table.
-  const legend: LegendItem[] = [
-    ...STANCES.filter((s) => s !== 'open').map((s) => ({ stance: s, label: s === 'wants' ? `${p.content.stances.wants.label} / ${p.content.stances.open.label}` : p.content.stances[s].label })),
-    { stance: 'opposes', label: p.content.evidence.inferred, inferred: true },
-  ];
+  const legend = stanceLegend(p);
   vehicleLine.el.append(renderStanceKey(copy.tableTitle, legend));
 
   // ---- One stance block per option, placed by sections.ts after the option's label
@@ -216,24 +211,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     if (!a) byId.set(id, (a = assessOption(p, index, id, choice)));
     return a;
   };
-
-  function standTable(): StandTableDisplay {
-    const rows: StandTableDisplay['rows'] = [];
-    for (const area of p.areas) {
-      rows.push({ area: area.label, cells: p.actors.map((a) => cellDisplay(p, areaCell(p, area.id, a.role))) });
-      for (const o of areaOverrides(p, area.id)) {
-        const title = index.optionsById.get(o.optionId)?.title ?? o.optionId;
-        rows.push({ area: fill(copy.tableOverride, { option: title }), cells: o.cells.map((c) => cellDisplay(p, c)), sub: true });
-      }
-    }
-    return {
-      intro: [p.checkedOn ? fill(copy.positionsAsOf, { date: formatDate(p.checkedOn) }) : '', copy.tableIntro].filter(Boolean),
-      legend,
-      areaHeading: copy.tableArea,
-      actors: p.actors.map((a) => ({ role: a.role, label: a.label, group: a.group ?? a.shortLabel, short: a.shortLabel })),
-      rows,
-    };
-  }
 
   return {
     strip: strip.el,

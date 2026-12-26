@@ -7,7 +7,7 @@ import { glyph, standingGlyph } from './glyphs';
  * suggestions that add an option, and the balance of asks between the two parties. Shapes and text
  * carry the meaning. The balance also tints each party (Democrats blue, Republicans red; tokens
  * --party-d/r/i, keyed by `data-party`), but nothing depends on telling the colors apart. All wording
- * arrives already filled from content (adapter.ts), so these components compose no political copy.
+ * arrives already filled from content (adapter-trades.ts), so these components compose no political copy.
  */
 
 /** One row per needed actor: where it stands, what it opposes and gets, and what would offset the rest. */

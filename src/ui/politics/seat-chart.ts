@@ -6,7 +6,7 @@ import { STANDING_SHAPES, standingGlyph, type StandingShape } from './glyphs';
  * The seat chart (trades, lead decision Dec 24): one chart per chamber, every seat a dot. A dot's shape
  * is its caucus's standing on the plan and its color is the seat holders' party (Democrats blue,
  * Republicans red, independents gray; tokens --party-d/r/i, keyed by `data-party`), but nothing
- * depends on telling the colors apart. All wording arrives already filled (adapter.ts).
+ * depends on telling the colors apart. All wording arrives already filled (adapter-trades.ts).
  */
 
 const PITCH = 11;
