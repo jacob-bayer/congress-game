@@ -18,14 +18,16 @@ import {
 import { createAnnouncer } from './announcer';
 import { copyFromButton } from './clipboard';
 import { createCompletion } from './completion';
-import { externalLink, h } from './dom';
+import { h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
+import { createPageNotes } from './footer';
 import { createPageHistory } from './history';
 import { createMasthead } from './masthead';
 import { linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
+import { createStickyLayout } from './sticky';
 import { createThemeToggle } from './theme-toggle';
 import { createToast } from './toast';
 
@@ -185,32 +187,6 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   const bottomCopy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
   bottomCopy.addEventListener('click', () => copyLink(bottomCopy));
 
-  const placeholderBanner = dataset.placeholder
-    ? h(
-        'p',
-        { class: 'placeholder-banner', role: 'note' },
-        h('strong', null, 'Placeholder data. '),
-        'Every figure on this page is a dummy value for development, not a real estimate.',
-      )
-    : null;
-
-  const notes = h(
-    'footer',
-    { class: 'page-notes' },
-    dataset.notes.map((note, i) => h('p', { class: 'notes' }, i === 0 ? h('span', { class: 'notes-label' }, 'Notes: ') : null, note)),
-    dataset.credits && h('p', { class: 'credits' }, dataset.credits),
-    dataset.sources.length > 0 &&
-      h(
-        'p',
-        { class: 'sources' },
-        h('span', { class: 'sources-label' }, 'Sources: '),
-        dataset.sources.flatMap((source, i) => [
-          i > 0 ? '; ' : '',
-          source.url ? externalLink(source.url, null, source.text) : source.text,
-        ]),
-      ),
-  );
-
   const optionsEl = h('div', { id: 'options', tabindex: '-1' }, sections.el);
 
   // Beside the completion panel's Copy link.
@@ -243,7 +219,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     h(
       'main',
       { class: 'page' },
-      createMasthead(dataset, placeholderBanner),
+      createMasthead(dataset),
       scoreboard.el,
       scoreboard.compact,
       layer?.trades,
@@ -251,7 +227,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       optionsEl,
       h('div', { class: 'bottom-actions' }, bottomReset, bottomCopy),
       completion.el,
-      notes,
+      createPageNotes(dataset),
     ),
     toast.el,
     announcer.el,
@@ -290,7 +266,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     view = next;
     if (view === 'budget') layer!.closeAll();
     render();
-    syncStickyOffset();
+    sticky.sync();
     const copy = politics!.content.copy;
     announce(view === 'law' ? `${copy.viewLaw} ${layer!.verdict}` : copy.viewBudget);
   }
@@ -362,62 +338,16 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       if (view === 'law') parts.push(viewChanged ? `${copy.viewLaw} ${layer.verdict}` : layer.verdict);
       else parts.push(copy.viewBudget);
     }
-    if (viewChanged) syncStickyOffset();
+    if (viewChanged) sticky.sync();
     if (parts.length) announce(parts.join(' '));
   });
 
-  // ---- Layout helpers -------------------------------------------------------------------------
-
-  // Sticky offsets, so focused rows and scroll targets don't hide under the sticky bars: the
-  // scoreboard (desktop) or the compact bar (narrow or short screens), plus a section header,
-  // which sticks beneath the scoreboard on wider screens.
-  let stickyOffset = 0;
-  let headOffset = 0;
-  const syncStickyOffset = () => {
-    const compactShown = getComputedStyle(scoreboard.compact).display !== 'none';
-    stickyOffset = getComputedStyle(scoreboard.el).position === 'sticky' ? scoreboard.el.offsetHeight : compactShown ? scoreboard.compact.offsetHeight : 0;
-    const head = root.querySelector<HTMLElement>('.category-head');
-    headOffset = head && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
-    document.documentElement.style.setProperty('--sticky-offset', `${stickyOffset}px`);
-    document.documentElement.style.setProperty('--head-offset', `${headOffset}px`);
-  };
-  const stickyObserver = new ResizeObserver(syncStickyOffset);
-  stickyObserver.observe(scoreboard.el);
-  stickyObserver.observe(scoreboard.compact);
-  window.addEventListener('resize', syncStickyOffset);
-
-  // On narrow or short screens the full scoreboard scrolls away; reveal the compact bar only then,
-  // so the two never show at once.
-  new IntersectionObserver(
-    ([entry]) => {
-      const gone = !!entry && !entry.isIntersecting && entry.boundingClientRect.top < 0;
-      scoreboard.compact.classList.toggle('is-revealed', gone);
-    },
-    { threshold: 0 },
-  ).observe(scoreboard.el);
-
-  // Keyboard focus: keep whatever has focus below the sticky bars and above the bottom edge (for a
-  // checkbox, its whole row). Browsers scroll the element into view but don't always clear the
-  // sticky areas, and Firefox can leave it partly off-screen.
-  const main = root.querySelector('main')!;
-  document.addEventListener('focusin', (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return;
-    if (!main.contains(target) || scoreboard.el.contains(target)) return;
-    requestAnimationFrame(() => {
-      if (document.activeElement !== target) return; // focus has already moved on
-      const box = (target.classList.contains('check') && target.closest<HTMLElement>('.option')) || target;
-      const rect = box.getBoundingClientRect();
-      const top = stickyOffset + headOffset;
-      const bottom = window.innerHeight - 16;
-      if (rect.top >= top && rect.bottom <= bottom) return;
-      box.scrollIntoView({ block: rect.height > bottom - top ? 'start' : 'nearest' });
-    });
-  });
+  // Keep scroll targets and keyboard focus clear of the sticky bars (sticky.ts).
+  const sticky = createStickyLayout(root, scoreboard.el, scoreboard.compact);
 
   render();
   scoreboard.layout();
-  syncStickyOffset();
+  sticky.sync();
 
   const initialNotices = linkNotices(initial);
   if (initialNotices.length) {
