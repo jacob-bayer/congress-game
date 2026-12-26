@@ -514,6 +514,17 @@ try {
       await dp.waitForTimeout(200);
       await back();
       same(await dp.evaluate(() => location.href), 'about:blank', 'closing a panel with Escape leaves no extra history entry (the next Back leaves the page)');
+      // With the view switch's own history entry (shell): Back closes the panel first and keeps the view; the next Back switches views.
+      await dp.goto(`${base}${polQuery}#${own}`);
+      await dp.waitForSelector('.option');
+      await dp.click('.split-link');
+      await dp.waitForTimeout(100);
+      await openDebrief();
+      const law = () => dp.evaluate(() => ({ law: !!document.querySelector('.view-law'), open: !!document.querySelector('dialog.sheet[open]') }));
+      await back();
+      const first = await law();
+      await back();
+      same([first, await law()], [{ law: true, open: false }, { law: false, open: false }], 'Back closes the panel without changing the view, then the next Back returns to "Your budget"');
       // P3 #13: on a phone, dragging the sheet's handle row down closes it; a short drag springs back.
       await dp.setViewportSize({ width: 390, height: 844 });
       await dp.goto(`${base}${polQuery}#${own}&v=law`);

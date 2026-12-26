@@ -172,7 +172,9 @@ export function createSheetGroup() {
         if (!el.open) el.showModal();
         document.documentElement.classList.add('has-sheet');
         if (!entry) {
-          history.pushState(history.state, '');
+          // Same URL; keep whatever the app keeps in history.state (its session id) and mark ours.
+          const state: unknown = history.state;
+          history.pushState({ ...(state && typeof state === 'object' ? state : {}), panel: options.id }, '');
           entry = true;
           entryUrl = location.href;
         }
