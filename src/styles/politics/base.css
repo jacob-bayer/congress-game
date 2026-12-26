@@ -10,7 +10,7 @@
   display: none;
 }
 
-/* A button that reads as a quiet text link: "Could this pass? ▸", "Why ▸". */
+/* A button that reads as a quiet text link: "Could it pass? ▸", "Why ▸". */
 .link-btn {
   padding: 0;
   font: inherit;

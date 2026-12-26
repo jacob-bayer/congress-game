@@ -14,7 +14,7 @@ An opt-in second view, **"Could it pass?"**, sits beside today's game and leaves
 There are no vote counts, no named-member predictions and no probabilities.
 
 **What the player sees, step by step**
-1. **Your budget** stays the default view, unchanged. A quiet link under the split reads "Could this pass? ▸", and the completion panel gets the same line. The view is stored in the share link (`&v=law`), and old links open in Your budget.
+1. **Your budget** stays the default view, unchanged. A quiet link under the split reads "Could it pass? ▸" (the view's own name; "Could this pass?" until Dec 26), and the completion panel gets the same line. The view is stored in the share link (`&v=law`), and old links open in Your budget.
 2. In **Could it pass?**, a vehicle line appears above the first section. It defaults to "Best available", which the engine picks. Options that can't ride on the chosen vehicle are dimmed and get a one-line reason. They are never deselected: switching views or vehicles never changes the plan.
 3. Each option row gains one **Where they stand** line. Glyphs are shapes, not party colors: ● wants or open to · ◐ divided · ○ opposes · ⊘ has ruled it out · ? no public position found. "Why ▸" expands one row per actor: stance, one-line reason in that side's own framing, evidence type, date, and a source link. It also shows the option's own rating ("On its own: Needs a trade").
 4. The sticky scoreboard gets one **gate strip**. It updates on every tick.

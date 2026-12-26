@@ -259,7 +259,7 @@ export interface StalenessRule {
 export interface PoliticsCopy {
   viewBudget: string;
   viewLaw: string;
-  /** The quiet link under the split and in the completion panel ("Could this pass? ▸"). */
+  /** The quiet link under the split and in the completion panel ("Could it pass? ▸", the view's own name; ux-retest P3 #1). */
   entryLink: string;
   betaLabel: string;
   /** The bill as the first step of the gate strip and the debrief ("Bill: No path in 2027"). */

@@ -225,7 +225,7 @@
   "copy": {
     "viewBudget": "Your budget",
     "viewLaw": "Could it pass?",
-    "entryLink": "Could this pass? ▸",
+    "entryLink": "Could it pass? ▸",
     "betaLabel": "Beta",
     "gateBill": "Bill",
     "gateNotReached": "not reached",

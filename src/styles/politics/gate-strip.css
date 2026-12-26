@@ -23,6 +23,7 @@
 }
 .gate + .gate::before {
   content: '·';
+  content: '·' / ''; /* drawn, not read: screen readers heard "·Senate (60 votes)" (ux-retest P3 #14) */
   margin: 0 8px;
   color: var(--faint);
 }
