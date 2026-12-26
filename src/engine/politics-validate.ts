@@ -340,6 +340,7 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   ledgerOffset: ['rating'],
   ledgerDivided: ['count', 'rating'],
   ledgerSuggest: [],
+  keyLabel: [],
   ledgerReopens: [],
   ledgerEffect: ['actor', 'what'],
   ledgerHeldVehicle: ['options', 'vehicle', 'carrier'],

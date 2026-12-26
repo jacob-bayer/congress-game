@@ -334,6 +334,8 @@ export interface PoliticsCopy {
   /** `{count}`, `{rating}`: the settled line for a side that is divided or has no position on part of the plan, when that rates below Has a path. */
   ledgerDivided: string;
   ledgerSuggest: string;
+  /** "Key": before the ledger's glyph key (ux-retest P3 #4), and the name of the table's key. */
+  keyLabel: string;
   /** Label before suggestions that would reopen a closed gap (listed after the safe ones). */
   ledgerReopens: string;
   /** `{actor}` (in-sentence label), `{what}` (a shortfall line or a standing label): what a suggestion would cost another needed side. */

@@ -33,11 +33,11 @@ export function renderStanceKey(label: string, items: LegendItem[]): HTMLElement
 }
 
 /** The full "Where they stand" table: one row per policy area, one column per actor in the fixed order. */
-export function renderStandTable(d: StandTableDisplay): DocumentFragment {
+export function renderStandTable(d: StandTableDisplay, keyLabel = 'Key'): DocumentFragment {
   const frag = document.createDocumentFragment();
   frag.append(
     ...d.intro.map((p) => h('p', null, p)),
-    legendList(d.legend, { 'aria-label': 'Key' }),
+    legendList(d.legend, { 'aria-label': keyLabel }),
     h(
       'div',
       { class: 'stand-wrap', tabindex: '0', role: 'region', 'aria-label': d.areaHeading },

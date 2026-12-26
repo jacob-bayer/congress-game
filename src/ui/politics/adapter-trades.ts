@@ -66,6 +66,7 @@ export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selec
     reopensLabel: copy.ledgerReopens,
     rows,
     key: STANDINGS.filter((st) => rows.some((r) => r.standing === st)).map((st) => ({ standing: st, label: p.content.standings[st] })),
+    keyLabel: copy.keyLabel,
     notNeeded: ledger.filter((r) => !r.needed).map((r) => describeLedgerRow(p, index, r, vehicle).notNeeded!),
     balance: {
       title: copy.balanceTitle,

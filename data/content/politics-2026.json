@@ -353,6 +353,7 @@
     "ledgerOffset": "Trade in place: no more asks needed",
     "ledgerDivided": "Divided or no position found on {count} of your choices: no more asks needed",
     "ledgerSuggest": "Add:",
+    "keyLabel": "Key",
     "ledgerReopens": "Would reopen your gap:",
     "ledgerEffect": "Then {actor}: {what}",
     "ledgerHeldVehicle": "Their asks: {options} can't ride {vehicle.short}; {carrier} can.",

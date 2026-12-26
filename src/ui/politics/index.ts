@@ -106,7 +106,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       sheet.open(from);
     };
   };
-  const openTable = builtOnFirstOpen(tableSheet, () => renderStandTable(standTableDisplay(p, index, legend)));
+  const openTable = builtOnFirstOpen(tableSheet, () => renderStandTable(standTableDisplay(p, index, legend), copy.keyLabel));
   const openMethod = builtOnFirstOpen(methodSheet, () => renderMethod(p));
 
   // ---- State mirrored from the app (set by update)

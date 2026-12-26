@@ -207,6 +207,8 @@ export interface LedgerDisplay {
   rows: LedgerRowDisplay[];
   /** What each glyph in the rows means: the standings present, in a fixed order. */
   key: { standing: string; label: string }[];
+  /** "Key", shown before it. */
+  keyLabel: string;
   /** One muted line per side whose votes this bill doesn't need ("House Republicans: not needed to pass the House on …"). */
   notNeeded: string[];
   balance: BalanceDisplay;

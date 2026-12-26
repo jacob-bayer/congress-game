@@ -73,7 +73,8 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
       const fingerprint = JSON.stringify([d.rows, d.key, d.notNeeded]);
       if (fingerprint === lastKey) return;
       lastKey = fingerprint;
-      key.replaceChildren(...d.key.map((k) => h('span', null, standingGlyph(k.standing), ` ${k.label}`)));
+      // "Key: ◉ Trade in place ○ Opposes": labelled, so it doesn't read as a stray row (ux-retest P3 #4).
+      key.replaceChildren(...(d.key.length ? [h('span', { class: 'ledger-key-label' }, `${d.keyLabel}:`)] : []), ...d.key.map((k) => h('span', null, standingGlyph(k.standing), ` ${k.label}`)));
       list.replaceChildren(
         ...d.rows.map((row, i) =>
           h(
