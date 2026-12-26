@@ -1,7 +1,7 @@
 import { formatBillions, selectedOptions, type DatasetIndex, type Selection, type Totals } from '../engine';
 import { h } from './dom';
 import { savedPhrase } from './messages';
-import { optionAmount } from './sections';
+import { optionAmount } from './option-text';
 
 export interface CompletionActions {
   onCopyLink(button: HTMLButtonElement): void;

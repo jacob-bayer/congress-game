@@ -1,4 +1,4 @@
-import { boxCounts, gridBoxCount, formatBillions, formatBillionsShort, formatNumber, type DatasetIndex, type Totals, type YearTotals } from '../engine';
+import { boxCounts, gridBoxCount, formatBillions, formatBillionsShort, formatNumber, type DatasetIndex, type Kind, type Totals, type YearTotals } from '../engine';
 import { h, s, setText } from './dom';
 import { axisTicks, BLOCK_COLUMNS, boxPaths, columnX, fillPaths, gridGeometry } from './waffle';
 
@@ -110,7 +110,7 @@ function createGrid(index: DatasetIndex, year: string, near: boolean, legend?: H
   };
 }
 
-function splitRow(kind: 'tax' | 'spending', label: string) {
+function splitRow(kind: Kind, label: string) {
   const pct = h('span', { class: 'split-pct' }, '0%');
   const el = h(
     'p',
