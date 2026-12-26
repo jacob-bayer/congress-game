@@ -21,11 +21,13 @@ import {
   describeBalance,
   describeLedgerRow,
   describeSeatThreshold,
+  formatBillions,
+  formatBillionsShort,
   partyBalance,
   tradeLedger,
   wantedBy,
 } from '../../engine';
-import type { ChamberSeatsDisplay, LedgerDisplay, LedgerRowDisplay } from './trades';
+import type { ChamberSeatsDisplay, LedgerDisplay, LedgerRowDisplay, SuggestionDisplay } from './trades';
 import type { ActorDisplay, AssessmentDisplay, CellDisplay, LinkDisplay, OptionDisplay, RatingDisplay, ReasonDisplay } from './display';
 import { fill, formatDate } from './text';
 
@@ -165,10 +167,20 @@ const capitalize = (t: string) => (t ? t[0]!.toUpperCase() + t.slice(1) : t);
 export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): LedgerDisplay {
   const copy = p.content.copy;
   const ledger = tradeLedger(p, index, selection, vehicle);
+  const years = [index.nearYear, index.longYear];
   const rows: LedgerRowDisplay[] = ledger
     .filter((r) => r.needed)
     .map((r) => {
       const d = describeLedgerRow(p, index, r);
+      // Each chip carries its budget effect (the option's own savings, as on its row) and what it would cost other needed sides.
+      const chips = r.suggestions.map((sug, i): { chip: SuggestionDisplay; reopens: boolean } => {
+        const option = index.optionsById.get(sug.id);
+        const amounts = years.map((year) => {
+          const v = option?.savings[year] ?? 0;
+          return { text: `${year}: ${formatBillionsShort(v)}`, long: `${year}: ${formatBillions(v)}`, cost: v < 0, reopens: sug.reopens.includes(year) };
+        });
+        return { chip: { id: sug.id, title: option?.title ?? sug.id, amounts, effects: d.suggestions[i]!.effects }, reopens: sug.reopens.length > 0 };
+      });
       return {
         actor: actorDisplay(p.actorsByRole.get(r.role)!),
         standing: r.standing,
@@ -177,12 +189,14 @@ export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selec
         shortfall: d.shortfall,
         settled: r.shortfall === 0 && r.ruledOut.length === 0,
         ...(d.rulesOut ? { rulesOut: capitalize(d.rulesOut) } : {}),
-        suggestions: r.suggestions.map((id) => ({ id, title: index.optionsById.get(id)?.title ?? id })),
+        suggestions: chips.filter((c) => !c.reopens).map((c) => c.chip),
+        reopening: chips.filter((c) => c.reopens).map((c) => c.chip),
       };
     });
   return {
     title: copy.ledgerTitle,
     suggestLabel: copy.ledgerSuggest,
+    reopensLabel: copy.ledgerReopens,
     rows,
     balance: {
       title: copy.balanceTitle,

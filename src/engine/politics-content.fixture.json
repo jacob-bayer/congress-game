@@ -245,6 +245,8 @@
     "ledgerSettled": "No more asks needed",
     "ledgerRulesOut": "{actor} has ruled out {options}, which a trade can't offset",
     "ledgerSuggest": "Add:",
+    "ledgerReopens": "Would reopen your gap:",
+    "ledgerEffect": "Then {actor}: {what}",
     "balanceTitle": "Asks still needed, by party",
     "balanceLabel": "{party}: {count} more asks needed",
     "balanceLabelOne": "{party}: 1 more ask needed",

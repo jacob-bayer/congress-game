@@ -3,6 +3,8 @@ import rawContent from './politics-content.fixture.json';
 import rawPositions from './politics-positions.fixture.json';
 import rawProcedure from './politics-procedure.fixture.json';
 import rawSources from './politics-sources.fixture.json';
+import rawPlaceholder from './placeholder.fixture.json';
+import { indexDataset, parseDataset } from './dataset';
 import { indexPlaceholder as ix, pick } from './fixtures';
 import { compilePolitics, PoliticsError } from './politics-compile';
 import {
@@ -24,7 +26,7 @@ import {
   windowsFor,
 } from './politics';
 import { bannedWordsIn, contentStrings, validatePoliticsContent, validatePositions, validateProcedure } from './politics-validate';
-import type { PoliticsContent, PoliticsFacts } from './politics-types';
+import type { PoliticsContent, PoliticsFacts, Role } from './politics-types';
 import { encodeShare, decodeShare, isPlanHash } from './hash';
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -181,12 +183,53 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
   it('applies the trade rule: one wanted item offsets one opposed area', () => {
     const short = row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority');
     expect(short).toMatchObject({ standing: 'opposed', opposedAreas: ['a-spending'], wanted: [], shortfall: 1, ruledOut: [] });
-    expect(short.suggestions).toEqual(['p16']);
+    expect(short.suggestions.map((sug) => sug.id)).toEqual(['p16']);
     const even = row(tradeLedger(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill'), 'house-majority');
     expect(even).toMatchObject({ standing: 'offset', wanted: ['p16'], shortfall: 0, suggestions: [] });
     // The ledger agrees with assessPlan's standings.
     const a = assessPlan(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
     expect(a.gates[0]!.steps[0]!.standing.standing).toBe(short.standing);
+  });
+  it('each suggestion says what it would cost another needed role, in terms of needs (ux P1-1)', () => {
+    // p16 has no position from the President, who supports a plan of p1 alone: he would slip to divided.
+    const short = row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority');
+    expect(short.suggestions).toEqual([{ id: 'p16', reopens: [], effects: [{ role: 'president', kind: 'standing', standing: 'divided', shortfall: 0 }] }]);
+    expect(describeLedgerRow(p, ix, short).suggestions).toEqual([{ id: 'p16', effects: ['Then the President: Divided, or no position found'] }]);
+    // An ask one side wants that another needed side opposes raises that side's shortfall.
+    const f = parts();
+    const wants = (id: string, actor: Role, factIds: string[]) => ({ ...clone(f.facts.positions.positions[3]!), id, actor, appliesTo: { factIds } });
+    f.facts.positions.positions.push(wants('smin-p1', 'senate-minority', ['p1']), wants('hmaj-p10', 'house-majority', ['p10']));
+    const q = build(f);
+    const smin = row(tradeLedger(q, ix, pick(['p14'], ix), 'sixty-vote-bill'), 'senate-minority');
+    expect(smin.suggestions[0]).toEqual({ id: 'p1', reopens: [], effects: [{ role: 'house-majority', kind: 'asks', standing: 'opposed', shortfall: 1 }] });
+    expect(describeLedgerRow(q, ix, smin).suggestions[0]!.effects).toEqual(['Then House Democrats: 1 more ask needed']);
+    // An ask that fires another needed role's rules-out (p10 is a tax: the President's pledge applies) says so.
+    const hmaj = row(tradeLedger(q, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority');
+    // (Senate Republicans, who want p1, have no position on p10: they would slip to divided.)
+    expect(hmaj.suggestions.find((sug) => sug.id === 'p10')!.effects).toEqual([
+      { role: 'president', kind: 'ruled-out', standing: 'ruled-out', shortfall: 0 },
+      { role: 'senate-minority', kind: 'standing', standing: 'divided', shortfall: 0 },
+    ]);
+    expect(describeLedgerRow(q, ix, hmaj).suggestions.find((sug) => sug.id === 'p10')!.effects).toEqual([
+      'Then the President: Ruled out',
+      'Then Senate Republicans: Divided, or no position found',
+    ]);
+  });
+  it('a suggestion that would reopen a closed gap is kept, but listed after the ones that reopen none (ux P1-1)', () => {
+    // p5 made a cost in 2031 only: it saves more in 2046 than p16, so savings alone would list it first.
+    const raw = clone(rawPlaceholder) as { categories: Array<{ items: Array<{ id?: string; savings?: Record<string, number> }> }> };
+    raw.categories[0]!.items.find((o) => o.id === 'p5')!.savings = { '2031': -55, '2046': 50 };
+    const ix2 = indexDataset(parseDataset(raw));
+    const f = parts();
+    f.facts.positions.positions.push({ ...clone(f.facts.positions.positions[3]!), id: 'hmaj-p5', appliesTo: { factIds: ['p5'] } });
+    const q = compilePolitics(f.facts, f.content, ix2, { today: '2026-12-24' });
+    // 2031: 750 of 700 (p16's 38 leaves it closed, p5's 55 reopens it); 2046: 3,300 of 3,200.
+    const sel = pick(['p7', 'p8', 'p3', 'p11'], ix2);
+    const hmaj = tradeLedger(q, ix2, sel, 'sixty-vote-bill').find((r) => r.role === 'house-majority')!;
+    expect(hmaj.suggestions.map((sug) => [sug.id, sug.reopens])).toEqual([
+      ['p16', []],
+      ['p5', ['2031']],
+    ]);
   });
   it('a rules-out is not offsettable: no suggestions', () => {
     const pres = row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president');

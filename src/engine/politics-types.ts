@@ -289,6 +289,10 @@ export interface PoliticsCopy {
   /** `{actor}` (in-sentence label), `{options}` */
   ledgerRulesOut: string;
   ledgerSuggest: string;
+  /** Label before suggestions that would reopen a closed gap (listed after the safe ones). */
+  ledgerReopens: string;
+  /** `{actor}` (in-sentence label), `{what}` (a shortfall line or a standing label): what a suggestion would cost another needed side. */
+  ledgerEffect: string;
   balanceTitle: string;
   /** `{party}`, `{count}` */
   balanceLabel: string;
@@ -696,8 +700,31 @@ export interface LedgerRow {
   shortfall: number;
   /** Selected option ids whose fired rules-out cell decides this role's standing. */
   ruledOut: string[];
-  /** Up to 3 option ids that would cut the shortfall (empty when it's 0, something is ruled out, or the role isn't needed). */
-  suggestions: string[];
+  /**
+   * Up to 3 options that would cut the shortfall (empty when it's 0, something is ruled out, or the role isn't
+   * needed): ones that reopen no closed gap first, then ones that leave every other needed role no worse off,
+   * then larger long-year savings.
+   */
+  suggestions: LedgerSuggestion[];
+}
+
+/** A suggested ask and what adding it would do (ux P1-1). The budget effect is the option's own savings. */
+export interface LedgerSuggestion {
+  id: string;
+  /** Target years, near first, whose closed gap adding the option would reopen. */
+  reopens: string[];
+  /** Other needed roles it would leave worse off by gate rating, actor order. */
+  effects: LedgerEffect[];
+}
+
+/** One needed role made worse off by a suggestion, in terms of what it would then need. */
+export interface LedgerEffect {
+  role: Role;
+  /** `asks`: its shortfall rises; `ruled-out`: a rules-out fires; `standing`: its standing slips with no new need (e.g. supports → divided). */
+  kind: 'asks' | 'ruled-out' | 'standing';
+  /** Its standing and shortfall after the addition. */
+  standing: Standing;
+  shortfall: number;
 }
 
 export interface PartyBalance {

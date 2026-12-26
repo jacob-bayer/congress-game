@@ -4,7 +4,7 @@
  * copy: reasons are structured, and the describe* helpers fill content templates.
  */
 import type { DatasetIndex } from './dataset';
-import { select, selectedOptions, selectWithChanges, taxFraction, type Selection } from './engine';
+import { computeTotals, select, selectedOptions, selectWithChanges, taxFraction, type Selection } from './engine';
 import type { FactSource } from './facts';
 import { paretoPlans } from './feasibility';
 import { buildCellIndex } from './politics-compile';
@@ -12,7 +12,9 @@ import {
   RATINGS,
   ROLES,
   type ChamberSeats,
+  type LedgerEffect,
   type LedgerRow,
+  type LedgerSuggestion,
   type PartyBalance,
   type Assessment,
   type Cell,
@@ -654,12 +656,30 @@ function ledgerOrder(p: Politics): Role[] {
 
 /** How a needed role's standing rates at a whole-share step; a worse rating is what "makes a role worse" means. */
 const standingRank = (p: Politics, s: RoleStanding) => rank(p.content.rules.gate.whole[s.standing]);
+/** Wanted items still missing: opposed areas minus wanted items, floored at 0. */
+const shortfallOf = (s: RoleStanding) => Math.max(0, s.opposedAreas.length - s.wanted.length);
+
+/** What adding an option would cost each other needed role: a higher shortfall, a fired rules-out, or a worse standing. */
+function effectsOf(p: Politics, role: Role, needed: Set<Role>, before: Map<Role, RoleStanding>, after: Map<Role, RoleStanding>): LedgerEffect[] {
+  return ROLES.flatMap((r): LedgerEffect[] => {
+    if (r === role || !needed.has(r)) return [];
+    const was = before.get(r)!;
+    const now = after.get(r)!;
+    const effect = (kind: LedgerEffect['kind']): LedgerEffect[] => [{ role: r, kind, standing: now.standing, shortfall: shortfallOf(now) }];
+    if (now.standing === 'ruled-out' && was.standing !== 'ruled-out') return effect('ruled-out');
+    if (shortfallOf(now) > shortfallOf(was)) return effect('asks');
+    if (standingRank(p, now) > standingRank(p, was)) return effect('standing');
+    return [];
+  });
+}
 
 /**
  * The trade rule as a ledger, one row per role (`needed` marks the roles the vehicle's gates count): opposed areas, wanted items in the
  * plan, the shortfall, any fired rules-out, and up to three suggestions. A suggestion is an option the
  * role wants that isn't selected, can ride the vehicle and can be added without dropping a selected
- * option; ones that leave every other role's standing no worse come first, then larger FY2036 savings.
+ * option. Each carries what adding it would do: the target years whose closed gap it would reopen, and
+ * the other needed roles it would leave worse off. Ones that reopen no gap come first, then ones with
+ * no effect on another role, then larger long-year savings.
  */
 export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): LedgerRow[] {
   const before = standingsFor(p, index, selection, vehicle);
@@ -667,25 +687,40 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
   const plan = selectedOptions(index, selection);
   const fires = netTaxIncrease(index, plan.filter((o) => eligibilityFor(p, o.id, vehicle).status !== 'ineligible'));
   const long = (id: string) => index.optionsById.get(id)!.savings[index.longYear] ?? 0;
+  const closedBefore = computeTotals(index, selection).years.filter((t) => t.closed).map((t) => t.year);
+  // One candidate can be suggested to several roles: work out its effect on the plan once.
+  const afterCache = new Map<string, { standings: Map<Role, RoleStanding>; reopens: string[] }>();
+  const afterAdding = (id: string) => {
+    let a = afterCache.get(id);
+    if (!a) {
+      const next = select(index, selection, id);
+      const closedAfter = new Set(computeTotals(index, next).years.filter((t) => t.closed).map((t) => t.year));
+      afterCache.set(id, (a = { standings: standingsFor(p, index, next, vehicle), reopens: closedBefore.filter((y) => !closedAfter.has(y)) }));
+    }
+    return a;
+  };
   return ledgerOrder(p).map((role) => {
     const s = before.get(role)!;
-    const shortfall = Math.max(0, s.opposedAreas.length - s.wanted.length);
-    let suggestions: string[] = [];
+    const shortfall = shortfallOf(s);
+    let suggestions: LedgerSuggestion[] = [];
     if (needed.has(role) && shortfall > 0 && !s.ruledOut.length) {
       suggestions = index.options
         .filter((o) => !selection.has(o.id) && eligibilityFor(p, o.id, vehicle).status !== 'ineligible')
         .filter((o) => resolve(p, role, o.id, fires)?.stance === 'wants')
         .filter((o) => selectWithChanges(index, selection, o.id).deselected.length === 0)
-        .map((o) => {
-          const after = standingsFor(p, index, select(index, selection, o.id), vehicle);
-          const worsens = ROLES.some((r) => r !== role && needed.has(r) && standingRank(p, after.get(r)!) > standingRank(p, before.get(r)!));
-          const helps = after.get(role)!.standing !== 'ruled-out';
-          return { id: o.id, worsens, helps };
+        .filter((o) => afterAdding(o.id).standings.get(role)!.standing !== 'ruled-out')
+        .map((o): LedgerSuggestion => {
+          const after = afterAdding(o.id);
+          return { id: o.id, reopens: after.reopens, effects: effectsOf(p, role, needed, before, after.standings) };
         })
-        .filter((c) => c.helps)
-        .sort((a, b) => Number(a.worsens) - Number(b.worsens) || long(b.id) - long(a.id) || index.order.get(a.id)! - index.order.get(b.id)!)
-        .slice(0, 3)
-        .map((c) => c.id);
+        .sort(
+          (a, b) =>
+            Number(a.reopens.length > 0) - Number(b.reopens.length > 0) ||
+            Number(a.effects.length > 0) - Number(b.effects.length > 0) ||
+            long(b.id) - long(a.id) ||
+            index.order.get(a.id)! - index.order.get(b.id)!,
+        )
+        .slice(0, 3);
     }
     return {
       role,
@@ -748,19 +783,30 @@ export function wantedBy(p: Politics, optionId: string): Array<{ role: Role; sta
 
 const countText = (template: string, n: number) => fill(template, (name) => (name === 'count' ? n.toLocaleString('en-US') : undefined));
 
-/** A ledger row's lines, filled from content. */
+/** "2 more asks needed", "1 more ask needed" or the settled line. */
+function shortfallText(p: Politics, n: number): string {
+  const { copy } = p.content;
+  return n === 0 ? copy.ledgerSettled : n === 1 ? copy.ledgerShortfallOne : countText(copy.ledgerShortfall, n);
+}
+
+/** A ledger row's lines, filled from content, and each suggestion's effects on other needed roles ("Then Senate Democrats: 1 more ask needed"). */
 export function describeLedgerRow(
   p: Politics,
   index: DatasetIndex,
   row: LedgerRow,
-): { opposed: string | null; wanted: string | null; shortfall: string; rulesOut: string | null } {
+): { opposed: string | null; wanted: string | null; shortfall: string; rulesOut: string | null; suggestions: Array<{ id: string; effects: string[] }> } {
   const { copy } = p.content;
   const actor = p.actorsByRole.get(row.role)!;
+  const effect = (e: LedgerEffect) =>
+    fill(copy.ledgerEffect, (n) =>
+      n === 'actor' ? p.actorsByRole.get(e.role)!.inlineLabel : n === 'what' ? (e.kind === 'asks' ? shortfallText(p, e.shortfall) : p.content.standings[e.standing]) : undefined,
+    );
   return {
     opposed: row.opposedAreas.length ? fill(copy.ledgerOpposed, (n) => (n === 'areas' ? areaLabels(p, index, row.opposedAreas) : undefined)) : null,
     wanted: row.wanted.length ? fill(copy.ledgerWanted, (n) => (n === 'options' ? titles(index, row.wanted) : undefined)) : null,
-    shortfall: row.shortfall === 0 ? copy.ledgerSettled : row.shortfall === 1 ? copy.ledgerShortfallOne : countText(copy.ledgerShortfall, row.shortfall),
+    shortfall: shortfallText(p, row.shortfall),
     rulesOut: row.ruledOut.length ? fill(copy.ledgerRulesOut, (n) => (n === 'actor' ? actor.inlineLabel : n === 'options' ? titles(index, row.ruledOut) : undefined)) : null,
+    suggestions: row.suggestions.map((sug) => ({ id: sug.id, effects: sug.effects.map(effect) })),
   };
 }
 

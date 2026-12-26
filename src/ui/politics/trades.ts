@@ -31,7 +31,19 @@ export interface LedgerRowDisplay {
   settled: boolean;
   /** "the President has ruled out …, which a trade can't offset". */
   rulesOut?: string;
-  suggestions: { id: string; title: string }[];
+  /** Chips that reopen no closed gap, then (under their own label) those that would. */
+  suggestions: SuggestionDisplay[];
+  reopening: SuggestionDisplay[];
+}
+
+/** One suggestion chip: the option, its budget effect in each target year, and what it would cost other needed sides. */
+export interface SuggestionDisplay {
+  id: string;
+  title: string;
+  /** "2030: −$339B" (short, shown) and "2030: −$339 billion" (read out); `reopens` marks a year whose closed gap it reopens. */
+  amounts: { text: string; long: string; cost: boolean; reopens: boolean }[];
+  /** "Then Senate Democrats: 1 more ask needed" */
+  effects: string[];
 }
 
 export interface BalanceDisplay {
@@ -47,6 +59,8 @@ export interface BalanceDisplay {
 export interface LedgerDisplay {
   title: string;
   suggestLabel: string;
+  /** "Would reopen your gap:" */
+  reopensLabel: string;
   rows: LedgerRowDisplay[];
   balance: BalanceDisplay;
 }
@@ -59,6 +73,33 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
   const balance = createBalance(`${options.id}-balance`);
   const el = h('section', { class: `ledger${options.compact ? ' is-compact' : ''}`, 'aria-labelledby': headingId }, heading, balance.el, list);
   let lastKey = '';
+
+  const chip = (sug: SuggestionDisplay) => {
+    const b = h(
+      'button',
+      { type: 'button', class: 'chip', 'data-option': sug.id },
+      h('span', { class: 'chip-title' }, '+ ', sug.title),
+      h(
+        'span',
+        { class: 'chip-meta' },
+        h(
+          'span',
+          { 'aria-hidden': 'true' },
+          sug.amounts.map((a, i) => [i > 0 ? ' · ' : '', h('span', { class: `chip-amount${a.cost ? ' is-cost' : ''}${a.reopens ? ' is-reopen' : ''}` }, a.text)]),
+        ),
+        h('span', { class: 'visually-hidden' }, ` ${sug.amounts.map((a) => a.long).join(', ')}.`),
+      ),
+      sug.effects.map((e) => h('span', { class: 'chip-effect' }, ` ${e}.`)),
+    );
+    b.addEventListener('click', () => {
+      onAdd(sug.id, b);
+      // The rows re-render without this chip: keep keyboard focus in the ledger.
+      if (!b.isConnected) heading.focus({ preventScroll: true });
+    });
+    return b;
+  };
+  const suggestRow = (label: string, chips: SuggestionDisplay[], extraClass: string) =>
+    chips.length > 0 && h('div', { class: `ledger-suggest${extraClass}` }, h('span', { class: 'ledger-suggest-label' }, label), chips.map(chip));
 
   return {
     el,
@@ -82,21 +123,8 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
               h('span', { class: 'ledger-parts' }, [...row.parts, row.rulesOut ? '' : row.shortfall].filter(Boolean).join(' · ')),
             ),
             row.rulesOut && h('p', { class: 'ledger-rulesout' }, row.rulesOut),
-            row.suggestions.length > 0 &&
-              h(
-                'p',
-                { class: 'ledger-suggest' },
-                h('span', { class: 'ledger-suggest-label' }, d.suggestLabel),
-                row.suggestions.map((sug) => {
-                  const b = h('button', { type: 'button', class: 'chip', 'data-option': sug.id }, '+ ', sug.title);
-                  b.addEventListener('click', () => {
-                    onAdd(sug.id, b);
-                    // The rows re-render without this chip: keep keyboard focus in the ledger.
-                    if (!b.isConnected) heading.focus({ preventScroll: true });
-                  });
-                  return b;
-                }),
-              ),
+            suggestRow(d.suggestLabel, row.suggestions, ''),
+            suggestRow(d.reopensLabel, row.reopening, ' is-reopening'),
           ),
         ),
       );
