@@ -17,10 +17,10 @@ export function sourceList(sources: LinkDisplay[]): Node[] {
 }
 
 /** A finished reason sentence with its links underneath. */
-export function reasonEl(tag: 'p' | 'li', reason: ReasonDisplay, extraClass = ''): HTMLElement {
+export function reasonEl(reason: ReasonDisplay, className?: string): HTMLElement {
   return h(
-    tag,
-    extraClass ? { class: extraClass } : null,
+    'p',
+    className ? { class: className } : null,
     reason.text,
     reason.sources.length > 0 && h('span', { class: 'reason-sources' }, sourceList(reason.sources)),
   );

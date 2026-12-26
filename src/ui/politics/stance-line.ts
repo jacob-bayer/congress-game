@@ -110,7 +110,7 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
     const method = linkButton(labels.method, (b) => onMethod(b));
     panel.replaceChildren(
       h('p', { class: 'why-own' }, fillNodes(current.ownTemplate, { rating: ratingEl(current.own) })),
-      ...current.notes.map((note) => reasonEl('p', note, 'why-own')),
+      ...current.notes.map((note) => reasonEl(note, 'why-own')),
       h('ul', { class: 'why-list' }, current.cells.map(whyItem)),
       h('p', { class: 'why-foot' }, current.foot ? `${current.foot} ` : '', method),
     );

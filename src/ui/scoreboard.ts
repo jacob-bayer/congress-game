@@ -16,13 +16,16 @@ const MIN_READABLE_SCALE = 0.6;
 /** Never draw boxes larger than the original's 5px. */
 const MAX_SCALE = 1;
 
+/** "Projected 2030 shortfall: $790 billion": a grid's title until its gap is closed, and its longest. */
+const shortfallTitle = (year: string, target: number) => `Projected ${year} shortfall: ${formatBillions(target)}`;
+
 /** Title and subtitle for one year's grid (docs/03 #7: an over-closed year's title becomes "Surplus"). */
 export function gridHeadline(t: YearTotals): { title: string; sub: string } {
   if (!t.closed) {
     let sub = t.saved > 0 || t.added > 0 ? `${formatBillions(t.remaining)} left to close` : 'Nothing saved yet';
     // "Counting", not "including": the added amount can exceed what's left when savings cover most of it.
     if (t.added > 0) sub += `, counting ${formatBillions(t.added)} your choices add to the deficit`;
-    return { title: `Projected ${t.year} shortfall: ${formatBillions(t.target)}`, sub };
+    return { title: shortfallTitle(t.year, t.target), sub };
   }
   if (t.surplus > 0) {
     return { title: `${t.year} surplus: ${formatBillions(t.surplus)}`, sub: `Gap of ${formatBillions(t.target)} closed` };
@@ -77,7 +80,7 @@ function createGrid(index: DatasetIndex, year: string, near: boolean, legend?: H
   const title = h('p', { class: 'grid-title' });
   // Invisible copy of the (longest) shortfall title, measured by layout() so the block's width stays
   // put when the title switches to "surplus" or the subtitle changes length.
-  const sizer = h('span', { class: 'title-sizer', 'aria-hidden': 'true' }, `Projected ${year} shortfall: ${formatBillions(target)}`);
+  const sizer = h('span', { class: 'title-sizer', 'aria-hidden': 'true' }, shortfallTitle(year, target));
   const sub = h('p', { class: 'grid-sub' });
   const figure = h('div', { class: 'grid-figure' }, svg, axis);
   const el = h(
