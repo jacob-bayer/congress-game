@@ -1203,6 +1203,13 @@ async function fixBudget() {
     `phone: the jump bar offers chips only for the sections on the page (filtered, emptied, then "Your budget"): ${JSON.stringify({ filtered, emptyRow, budget })}`,
   );
   await jp.close();
+
+  // P3-14: each "Use this instead" names its option for screen readers, after the visible words.
+  const cp = await newPage(DESKTOP);
+  await load(cp, `${base}#s=o1`);
+  const names = await cp.$$eval('.cover-btn', (bs) => bs.map((b) => b.textContent));
+  check(names.length > 1 && names.every((n) => /^Use this instead \(.+\)$/.test(n)) && new Set(names).size === names.length, `each "Use this instead" has its own name: ${JSON.stringify(names)}`);
+  await cp.close();
 }
 
 try {

@@ -132,7 +132,14 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
     // Shown only while a selected option contains or overlaps this one (update() attaches it right
     // after the row). A sibling, not inside the <label>, so the button never ticks the box.
     const coverNote = h('span', { class: 'cover-note', id: `${base}-cover` });
-    const useInstead = h('button', { type: 'button', class: 'btn cover-btn', 'aria-describedby': `${base}-title ${base}-cover` }, 'Use this instead');
+    // Several can show at once: the hidden part names the option, so each button has its own name
+    // ("Use this instead (Cut foreign aid …)"), which still starts with what the button says.
+    const useInstead = h(
+      'button',
+      { type: 'button', class: 'btn cover-btn', 'aria-describedby': `${base}-cover` },
+      'Use this instead',
+      h('span', { class: 'visually-hidden' }, ` (${option.title})`),
+    );
     useInstead.addEventListener('click', () => {
       actions.onToggle(option.id);
       // The button goes away with the cover line; keep focus on the row, now selected.
