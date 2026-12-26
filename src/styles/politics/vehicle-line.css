@@ -40,6 +40,9 @@
   max-width: 46em;
   color: var(--muted);
 }
+.vehicle-note {
+  font-style: italic;
+}
 .vehicle-carry strong {
   font-weight: 600;
   color: var(--text);
@@ -62,9 +65,6 @@
 .filter-empty p {
   margin: 0;
   color: var(--text);
-}
-.vehicle-note {
-  font-style: italic;
 }
 .vehicle-meta {
   display: flex;
