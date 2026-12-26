@@ -114,6 +114,8 @@
     inset: -9px 0 -5px; /* from the padding box: 30px inside the 1px border, plus 14px */
   }
 }
+/* Phones: the chips' row is last, and its own bottom padding is the bar's (sections.css), so the
+   chips' tap areas reach the bar's bottom edge. */
 @media (max-width: 719.98px) {
   .compact-inner {
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -121,13 +123,14 @@
       'years years split'
       'law law law'
       'plan jump jump';
-    padding-bottom: 7px;
+    padding-bottom: 0;
   }
   .compact .compact-plan {
+    align-self: start; /* level with the chips */
     margin: 0 8px 0 0;
   }
   .compact .compact-plan::after {
-    inset: -7px 0;
+    inset: -4px 0 -10px; /* as the chips: within the row gap above, to the bar's bottom edge below */
   }
 }
 @media (prefers-reduced-motion: reduce) {

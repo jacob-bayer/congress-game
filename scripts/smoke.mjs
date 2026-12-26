@@ -1116,6 +1116,62 @@ async function fixBudget() {
   await tick(dp, 't1');
   check((await dp.evaluate(() => document.querySelector('.notice.is-visible')?.textContent ?? '')) === '' && (await dp.locator('.scoreboard .view-plan').isVisible()), 'desktop: closing both gaps under the sticky scoreboard shows its "See your plan ↓", no toast');
   await dp.close();
+
+  // P2-E: on touch screens every stand-alone button and link button in "Your budget" is a 44px target
+  // (measured with elementFromPoint, so neighbors' tap areas don't eat into it); source links inside
+  // an option's row get about 26px, no more, so taps on the row still tick it.
+  for (const [name, viewport] of [['iPad', { width: 820, height: 1180 }], ['phone', PHONE]]) {
+    const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: name === 'phone' });
+    const tp = watch(await ctx.newPage());
+    await load(tp, `${base}#s=${past}`);
+    const sizes = {};
+    for (const [label, selector] of [
+      ['See your plan', '.scoreboard .view-plan'],
+      ['Reset', '.scoreboard .actions .btn:not(.view-plan)'],
+      ['Copy link', '.scoreboard .actions .btn:last-child'],
+      ['Could this pass?', '.scoreboard .split-link'],
+      ['Use this instead', '.cover-btn'],
+      ['completion Copy link', '.completion .share-row .btn-primary'],
+      ['Copy summary', '.completion .copy-summary'],
+      ['completion Could this pass?', '.completion .completion-link'],
+    ]) {
+      sizes[label] = await tapArea(tp, await tp.$(selector));
+    }
+    // A source link on one line (a wrapped one is taller anyway; on a phone they all wrap).
+    const oneLine = await tp.evaluateHandle(() => [...document.querySelectorAll('.opt-source-link')].find((a) => a.getClientRects().length === 1) ?? null);
+    const source = (await oneLine.evaluate((a) => !!a)) ? await tapArea(tp, oneLine) : null;
+    check(Object.values(sizes).every((px) => px >= 44) && (source === null || (source >= 24 && source < 34)), `${name}: 44px tap targets in "Your budget", source links about 26px (${source}px): ${JSON.stringify(sizes)}`);
+    if (name === 'phone') {
+      // The section chips: 44px targets that stop at the compact bar's edge, over neither the page
+      // below the bar nor the "Could it pass?" row above them.
+      await tp.goto(`${base}#s=${past}&v=law`);
+      await tp.waitForSelector('.stance');
+      await tp.evaluate(() => window.scrollTo(0, 4000));
+      await tp.waitForTimeout(400);
+      const chips = await tp.evaluate(() => {
+        const chip = [...document.querySelectorAll('.jump-chip')].find((c) => c.getBoundingClientRect().left > 30);
+        const r = chip.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        let top = null;
+        let bottom = null;
+        for (let y = r.top - 20; y <= r.bottom + 20; y += 0.5) {
+          if (document.elementFromPoint(x, y) === chip) {
+            top ??= y;
+            bottom = y;
+          }
+        }
+        const bar = document.querySelector('.compact').getBoundingClientRect();
+        const law = document.querySelector('.compact-law').getBoundingClientRect();
+        return {
+          tap: Math.round(bottom - top + 0.5),
+          belowBar: !document.elementFromPoint(x, bar.bottom + 1)?.closest('.compact'),
+          lawRow: !!document.elementFromPoint(x, law.bottom - 0.5)?.closest('.compact-law'),
+        };
+      });
+      check(chips.tap >= 44 && chips.belowBar && chips.lawRow, `phone: section chips are 44px targets inside the compact bar: ${JSON.stringify(chips)}`);
+    }
+    await ctx.close();
+  }
 }
 
 try {

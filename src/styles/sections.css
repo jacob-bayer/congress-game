@@ -339,8 +339,10 @@
     position: relative; /* the chips' offsetLeft is measured from here */
     display: flex;
     gap: 6px;
-    margin-right: calc(-1 * var(--pad));
-    padding-right: var(--pad);
+    /* A scroller clips what overflows it, the chips' tap areas included: the padding holds them
+       (3px up into the 4px row gap, 9px down to the bar's edge), the margin keeps the row in place. */
+    margin: -3px calc(-1 * var(--pad)) 0 0;
+    padding: 3px var(--pad) 9px 0;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -365,6 +367,19 @@
   background: var(--accent);
   border-color: var(--accent);
 }
+/* Touch screens: a 44px target, reaching up into the gap above the row (never the "Could it pass?"
+   row's text) and down to the bar's bottom edge, never past it over the page. The row's padding
+   holds it (see .jump-bar). */
+@media (pointer: coarse) {
+  .jump-chip {
+    position: relative;
+  }
+  .jump-chip::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0 -10px; /* from the padding box, inside the 1px border */
+  }
+}
 
 /* Per-option citation: "Estimate" where the figures aren't CBO's own year values, then the source. */
 .opt-source {
@@ -385,6 +400,14 @@
 }
 .opt-source-link .ext {
   text-decoration: none;
+}
+/* Touch screens: a taller tap area for the source link (inline padding, so nothing moves): about
+   26px. Not 44: the link sits inside the option's row, and a bigger area would take taps meant to
+   tick the box from the description above it and the amounts below. */
+@media (pointer: coarse) {
+  .opt-source-link {
+    padding: 6px 0;
+  }
 }
 .estimate-tag {
   display: inline-block;
