@@ -1,7 +1,8 @@
 import { h, setText } from '../dom';
 import { disclosure, linkButton } from './controls';
-import type { CellDisplay, LinkDisplay, OptionDisplay, RatingDisplay, ReasonDisplay } from './display';
+import type { CellDisplay, OptionDisplay } from './display';
 import { stanceGlyph } from './glyphs';
+import { ratingEl, reasonEl, sourceLink, sourceList } from './parts';
 import { fillNodes } from './text';
 
 export interface StanceLabels {
@@ -13,29 +14,6 @@ export interface StanceLabels {
   method: string;
   /** "No public position found for any side": replaces the glyph line when every cell is unknown. */
   none: string;
-}
-
-export function ratingEl(rating: RatingDisplay, short = false): HTMLElement {
-  return h('span', { class: `rating is-${rating.key}` }, short && rating.short ? rating.short : rating.label);
-}
-
-export function sourceLink(source: LinkDisplay): Node {
-  return source.url ? h('a', { class: 'source-link', href: source.url, target: '_blank', rel: 'noopener noreferrer' }, source.text) : document.createTextNode(source.text);
-}
-
-/** "Source A; Source B", or nothing. */
-export function sourceList(sources: LinkDisplay[]): Node[] {
-  return sources.flatMap((source, i) => (i ? [document.createTextNode('; '), sourceLink(source)] : [sourceLink(source)]));
-}
-
-/** A finished reason sentence with its links underneath. */
-export function reasonEl(tag: 'p' | 'li', reason: ReasonDisplay, extraClass = ''): HTMLElement {
-  return h(
-    tag,
-    extraClass ? { class: extraClass } : null,
-    reason.text,
-    reason.sources.length > 0 && h('span', { class: 'reason-sources' }, sourceList(reason.sources)),
-  );
 }
 
 /** "House Democrats: Opposes", plus the evidence for "our read" cells: what a glyph means, in words. */
@@ -53,7 +31,7 @@ export function noKnownPositions(cells: readonly Pick<CellDisplay, 'stance'>[]):
  * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations; a
  * pointer hovering over an actor gets the same words as a tooltip.
  */
-export function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement {
+function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement {
   const groups = new Map<string, CellDisplay[]>();
   for (const cell of cells) {
     if (!groups.has(cell.actor.group)) groups.set(cell.actor.group, []);
@@ -132,7 +110,7 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
     const method = linkButton(labels.method, (b) => onMethod(b));
     panel.replaceChildren(
       h('p', { class: 'why-own' }, fillNodes(current.ownTemplate, { rating: ratingEl(current.own) })),
-      ...current.notes.map((note) => reasonEl('p', note, 'why-own')),
+      ...current.notes.map((note) => reasonEl(note, 'why-own')),
       h('ul', { class: 'why-list' }, current.cells.map(whyItem)),
       h('p', { class: 'why-foot' }, current.foot ? `${current.foot} ` : '', method),
     );

@@ -991,6 +991,32 @@ try {
     await blPhone.close();
   }
 
+  // ---- ui-refactor: behavior fixes found while refactoring src/ui ----
+  {
+    console.log('ui-refactor fixes');
+    const up = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    up.on('pageerror', (e) => errors.push(e.message));
+    // Compare in the debrief shows or hides its table and leaves the rest alone: a "Why" step the player
+    // opened stays open (a re-render used to close it and jump the panel's scroll).
+    await up.goto(`${base}#s=o1.o4.o5.d1.h4.h5.h6.h7.h15.h9.h17.h14.s5.s10&v=law`);
+    await up.waitForSelector('.stance');
+    await up.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
+    await up.waitForTimeout(150);
+    await up.locator('#debrief details.why-step summary').first().click();
+    const compareState = () =>
+      up.evaluate(() => ({
+        whyOpen: document.querySelector('#debrief details.why-step')?.open ?? null,
+        table: !document.getElementById('debrief-compare').hidden,
+        expanded: document.querySelector('#debrief [aria-controls="debrief-compare"]').getAttribute('aria-expanded'),
+        focus: document.activeElement?.textContent ?? '',
+      }));
+    await up.locator('#debrief .pol-actions button', { hasText: 'Compare' }).click();
+    const shown = await compareState();
+    await up.keyboard.press('Enter');
+    same([shown, await compareState()], [{ whyOpen: true, table: true, expanded: 'true', focus: 'Compare' }, { whyOpen: true, table: false, expanded: 'false', focus: 'Compare' }], 'Compare shows and hides its table and keeps an opened "Why" step open');
+    await up.close();
+  }
+
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));

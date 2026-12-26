@@ -1,10 +1,17 @@
 import {
-  assessOption,
+  areaCell,
+  areaOverrides,
+  atLeast,
   cellsFor,
   describeConcession,
   describeReason,
   eligibilityFor,
+  formatBillions,
   optionNotes,
+  selectedOverlaps,
+  STANCES,
+  wantedBy,
+  worseRating,
   type Actor,
   type Assessment,
   type Cell,
@@ -18,21 +25,21 @@ import {
   type VehicleChoice,
   type VehicleInfo,
   type Vehicle,
-  RATINGS,
-  STANDINGS,
-  chamberSeats,
-  describeBalance,
-  describeLedgerRow,
-  describeLedgerScope,
-  describeSeatThreshold,
-  formatBillions,
-  formatBillionsShort,
-  partyBalance,
-  tradeLedger,
-  wantedBy,
 } from '../../engine';
-import type { ChamberSeatsDisplay, LedgerDisplay, LedgerRowDisplay, SuggestionDisplay } from './trades';
-import type { ActorDisplay, AssessmentDisplay, CellDisplay, ConcessionDisplay, LinkDisplay, ListDisplay, OptionDisplay, RatingDisplay, ReasonDisplay, StepDisplay } from './display';
+import type {
+  ActorDisplay,
+  AssessmentDisplay,
+  CellDisplay,
+  ConcessionDisplay,
+  LegendItem,
+  LinkDisplay,
+  ListDisplay,
+  OptionDisplay,
+  RatingDisplay,
+  ReasonDisplay,
+  StandTableDisplay,
+  StepDisplay,
+} from './display';
 import { fill, formatDate } from './text';
 
 /**
@@ -60,6 +67,14 @@ export function linkDisplay(s: ResolvedSource): LinkDisplay {
 export function actorDisplay(actor: Actor): ActorDisplay {
   return { role: actor.role, label: actor.label, group: actor.group ?? actor.shortLabel, short: actor.shortLabel };
 }
+
+/** An actor's short tag: "House D", or "President" for the President (whose group is the President alone). */
+export function actorTag(actor: ActorDisplay): string {
+  return actor.group === actor.short ? actor.short : `${actor.group} ${actor.short}`;
+}
+
+/** An option's title, or its id if the dataset doesn't have it. */
+export const optionTitle = (index: DatasetIndex, id: string) => index.optionsById.get(id)?.title ?? id;
 
 export function vehicleInfo(p: Politics, id: string): VehicleInfo {
   const v = p.vehiclesById.get(id as VehicleInfo['id']);
@@ -100,8 +115,6 @@ function splitAround(template: string, name: string, render: (part: string) => s
   return { lead: render(template.slice(0, at)).trim(), tail: /^[.,;:]?$/.test(tail) ? '' : tail };
 }
 
-const optionTitle = (index: DatasetIndex, id: string) => index.optionsById.get(id)?.title ?? id;
-
 export function reasonDisplay(p: Politics, index: DatasetIndex, gate: string, reason: Reason): ReasonDisplay {
   const d = describeReason(p, index, reason);
   const display: ReasonDisplay = { gate, text: d.text, sources: d.sources.map(linkDisplay) };
@@ -128,10 +141,9 @@ export function reasonDisplay(p: Politics, index: DatasetIndex, gate: string, re
 export function concessionDisplay(p: Politics, index: DatasetIndex, c: Concession, selection: Selection): ConcessionDisplay {
   const copy = p.content.copy;
   const d = describeConcession(p, index, c);
-  // Contained, as the budget list words it ("Already included in …"): the plan's option lists this one
-  // and not the other way round. Options that list each other only overlap (one replaces the other).
-  const lists = (a: string, b: string) => index.includes.get(a)?.has(b) ?? false;
-  const covered = (id: string) => [...selection].some((s) => lists(s, id) && !lists(id, s));
+  // Contained, as the budget list words it ("Included in your plan via …"): an option in the plan lists
+  // this one and not the other way round. Options that list each other only overlap (one replaces the other).
+  const covered = (id: string) => selectedOverlaps(index, selection, id).includedIn.length > 0;
   let asks: ListDisplay | null = null;
   if (c.asks.length > 0) {
     const parts = splitAround(copy.concessionAsks, 'asks', (part) => describeConcession({ ...p, content: { ...p.content, copy: { ...copy, concessionAsks: part } } }, index, c).asks);
@@ -163,7 +175,6 @@ function positionsDate(p: Politics, oldest: string | null, newest: string | null
 }
 
 const ELIGIBILITY_TEMPLATES = new Set(['ineligible', 'contested']);
-const worse = (a: Rating, b: Rating): Rating => (RATINGS.indexOf(a) >= RATINGS.indexOf(b) ? a : b);
 
 /**
  * Every step in order (synthesis §4.4 "Reasons"). When the bill can't carry part of the plan or its
@@ -176,7 +187,7 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
   const rules = p.content.rules;
   const vehicle = vehicleInfo(p, a.vehicle);
   const billReasons = a.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template));
-  const billRating = (a.ineligible.length ? [rules.ineligible] : []).concat(a.contested.length ? [rules.contestedCap] : []).reduce<Rating | null>((w, r) => (w ? worse(w, r) : r), null);
+  const billRating = (a.ineligible.length ? [rules.ineligible] : []).concat(a.contested.length ? [rules.contestedCap] : []).reduce<Rating | null>((w, r) => (w ? worseRating(w, r) : r), null);
   const reached = a.ineligible.length === 0;
   const steps: StepDisplay[] = [
     ...(billRating ? [{ kind: 'bill' as const, label: copy.gateBill, rating: ratingDisplay(p, billRating), reached: true, reasons: billReasons.map((r) => reasonDisplay(p, index, copy.gateBill, r)) }] : []),
@@ -189,8 +200,7 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
     })),
   ];
   // The cap line under the strip: what the bill can't carry, when that alone sets the overall rating.
-  const rank = (r: Rating) => RATINGS.indexOf(r);
-  const capped = a.gates.every((g) => rank(a.overall) > rank(g.rating));
+  const capped = a.gates.every((g) => !atLeast(a.overall, g.rating));
   const capReasons = capped ? billReasons : [];
   return {
     ...(capReasons.length > 0 ? { cap: capReasons.map((r) => describeReason(p, index, r).text).join(' ') } : {}),
@@ -232,108 +242,45 @@ export function optionDisplay(
   return display;
 }
 
-export function ownAssessment(p: Politics, index: DatasetIndex, optionId: string, choice: VehicleChoice): Assessment {
-  return assessOption(p, index, optionId, choice);
-}
-
-/** A cheap fingerprint, so a row's DOM is rebuilt only when what it shows changed. */
+/**
+ * A fingerprint, so a row's DOM is rebuilt only when what it shows changed. All of it: a cell can
+ * switch records (scoped ↔ unscoped) with the same stance, quote and date but other sources (code
+ * review B7), and an open "Why" panel would keep the old ones.
+ */
 export function optionKey(d: OptionDisplay): string {
-  return JSON.stringify([d.cells.map((c) => [c.stance, c.inferred, c.quote ?? c.reason, c.date, c.stale]), d.own.key, d.ineligible, d.notes.map((n) => n.text), d.optionNotes.map((n) => [n.text, n.sources.map((s) => s.url)])]);
-}
-
-// ---- Trades: the ledger, the balance, the seat chart, "wanted by" ---------------------------------
-
-const capitalize = (t: string) => (t ? t[0]!.toUpperCase() + t.slice(1) : t);
-
-/** "What each side needs": the roles the vehicle needs, in party order, with the balance between the parties. */
-export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): LedgerDisplay {
-  const copy = p.content.copy;
-  const ledger = tradeLedger(p, index, selection, vehicle);
-  const years = [index.nearYear, index.longYear];
-  const rows: LedgerRowDisplay[] = ledger
-    .filter((r) => r.needed)
-    .map((r) => {
-      const d = describeLedgerRow(p, index, r, vehicle);
-      // Each chip carries its budget effect (the option's own savings, as on its row) and what it would cost other needed sides.
-      const chips = r.suggestions.map((sug, i): { chip: SuggestionDisplay; reopens: boolean } => {
-        const option = index.optionsById.get(sug.id);
-        const amounts = years.map((year) => {
-          const v = option?.savings[year] ?? 0;
-          return { text: `${year}: ${formatBillionsShort(v)}`, long: `${year}: ${formatBillions(v)}`, cost: v < 0, reopens: sug.reopens.includes(year) };
-        });
-        return { chip: { id: sug.id, title: option?.title ?? sug.id, amounts, effects: d.suggestions[i]!.effects }, reopens: sug.reopens.length > 0 };
-      });
-      return {
-        actor: actorDisplay(p.actorsByRole.get(r.role)!),
-        standing: r.standing,
-        standingLabel: p.content.standings[r.standing],
-        // An opposed side always shows "Opposes: …", a ruled-out one its rules-out line, and a settled row whose
-        // step still rates below Has a path a line naming its standing ("A trade in place …", "Divided or …").
-        standingInText: r.standing === 'opposed' || r.standing === 'ruled-out' || (r.shortfall === 0 && d.shortfall !== copy.ledgerSettled),
-        parts: [d.opposed, d.wanted].filter((x): x is string => !!x),
-        shortfall: d.shortfall,
-        settled: r.shortfall === 0 && r.ruledOut.length === 0,
-        ...(d.rulesOut ? { rulesOut: capitalize(d.rulesOut) } : {}),
-        ...(d.held ? { held: d.held } : {}),
-        suggestions: chips.filter((c) => !c.reopens).map((c) => c.chip),
-        reopening: chips.filter((c) => c.reopens).map((c) => c.chip),
-      };
-    });
-  const scope = describeLedgerScope(p, index, selection, vehicle);
-  return {
-    title: copy.ledgerTitle,
-    ...(scope ? { scope } : {}),
-    suggestLabel: copy.ledgerSuggest,
-    reopensLabel: copy.ledgerReopens,
-    rows,
-    key: STANDINGS.filter((st) => rows.some((r) => r.standing === st)).map((st) => ({ standing: st, label: p.content.standings[st] })),
-    notNeeded: ledger.filter((r) => !r.needed).map((r) => describeLedgerRow(p, index, r, vehicle).notNeeded!),
-    balance: {
-      title: copy.balanceTitle,
-      parties: partyBalance(p, ledger).map((b) => ({
-        party: b.party,
-        label: p.content.parties[b.party]?.plural ?? b.party,
-        shortfall: b.shortfall,
-        ruledOut: b.ruledOut,
-        text: describeBalance(p, b),
-      })),
-      key: copy.balanceKey,
-      keyRuledOut: copy.balanceKeyRuledOut,
-    },
-  };
-}
-
-/** Seats per chamber, majority caucus first (independents beside the caucus they sit with). */
-export function seatsDisplay(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): ChamberSeatsDisplay[] {
-  return chamberSeats(p, index, selection, vehicle).map((c) => {
-    const majority = p.procedure[c.chamber].majority;
-    const blocks = [...c.parties].sort(
-      (a, b) => Number(b.caucus === majority) - Number(a.caucus === majority) || Number(b.party === b.caucus) - Number(a.party === a.caucus),
-    );
-    const name = p.actorsByRole.get(`${c.chamber}-majority`)?.group ?? c.chamber;
-    return {
-      name: capitalize(name),
-      size: c.size,
-      vacancies: c.vacancies,
-      threshold: c.threshold,
-      thresholdLabel: describeSeatThreshold(p, c),
-      groups: blocks.map((b) => ({
-        label: capitalize(p.content.parties[b.party]?.plural ?? b.party),
-        party: b.party,
-        seats: b.seats,
-        standing: b.standing,
-        standingLabel: p.content.standings[b.standing],
-      })),
-    };
-  });
+  return JSON.stringify(d);
 }
 
 /** Short tags for the roles that want an option: "House D", "President". */
 export function wantedTags(p: Politics, optionId: string): { role: string; short: string }[] {
   return wantedBy(p, optionId)
     .filter((w) => w.stance === 'wants')
-    .map((w) => {
-      const a = actorDisplay(p.actorsByRole.get(w.role)!);
-      return { role: w.role, short: a.group === a.short ? a.short : `${a.group} ${a.short}` };
-    });
+    .map((w) => ({ role: w.role, short: actorTag(actorDisplay(p.actorsByRole.get(w.role)!)) }));
+}
+
+/** The glyph key ("● Wants / Open to …"): one entry per shape, plus the dashed outline of "our read". */
+export function stanceLegend(p: Politics): LegendItem[] {
+  return [
+    ...STANCES.filter((s) => s !== 'open').map((s) => ({ stance: s, label: s === 'wants' ? `${p.content.stances.wants.label} / ${p.content.stances.open.label}` : p.content.stances[s].label })),
+    { stance: 'opposes', label: p.content.evidence.inferred, inferred: true },
+  ];
+}
+
+/** "Where they stand": one row per policy area, then its option-level overrides, one column per actor. */
+export function standTableDisplay(p: Politics, index: DatasetIndex, legend: LegendItem[]): StandTableDisplay {
+  const copy = p.content.copy;
+  const rows: StandTableDisplay['rows'] = [];
+  for (const area of p.areas) {
+    rows.push({ area: area.label, cells: p.actors.map((a) => cellDisplay(p, areaCell(p, area.id, a.role))) });
+    for (const o of areaOverrides(p, area.id)) {
+      rows.push({ area: fill(copy.tableOverride, { option: optionTitle(index, o.optionId) }), cells: o.cells.map((c) => cellDisplay(p, c)), sub: true });
+    }
+  }
+  return {
+    intro: [p.checkedOn ? fill(copy.positionsAsOf, { date: formatDate(p.checkedOn) }) : '', copy.tableIntro].filter(Boolean),
+    legend,
+    areaHeading: copy.tableArea,
+    actors: p.actors.map(actorDisplay),
+    rows,
+  };
 }

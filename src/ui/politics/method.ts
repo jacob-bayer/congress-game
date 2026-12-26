@@ -1,7 +1,7 @@
 import { coverageAudit, EVIDENCE, STANDINGS, type Politics } from '../../engine';
 import { h } from '../dom';
 import { ratingDisplay } from './adapter';
-import { ratingEl } from './stance-line';
+import { ratingEl } from './parts';
 import { fill } from './text';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;

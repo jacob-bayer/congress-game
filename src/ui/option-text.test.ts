@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Option } from '../engine';
-import { amountsPhrase, coveredNote, estimateNote, isEstimate, optionAmount, replacesNote, startsLater } from './sections';
+import { amountsPhrase, coveredNote, estimateNote, isEstimate, optionAmount, replacesNote, startsLater } from './option-text';
 
 const opt = (id: string, title: string): Option => ({ type: 'option', id, title, savings: { '2030': 1, '2036': 2 }, kind: 'spending' });
 const big = opt('big', 'Cut the whole budget');

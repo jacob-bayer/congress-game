@@ -1,6 +1,6 @@
 /** Minimal DOM helpers for building the page without a framework. */
 
-type Child = Node | string | number | null | undefined | false | Child[];
+export type Child = Node | string | number | null | undefined | false | Child[];
 type AttrValue = string | number | boolean | null | undefined;
 type Attrs = Record<string, AttrValue | ((event: Event) => void)>;
 
@@ -45,6 +45,18 @@ export function s<K extends keyof SVGElementTagNameMap>(
   const el = document.createElementNS(SVG_NS, tag);
   apply(el, attrs, children);
   return el;
+}
+
+/** A link that opens in a new tab, without giving that page a handle on this one (`rel="noopener noreferrer"`). */
+export function externalLink(href: string, attrs: { class?: string; title?: string } | null, ...children: Child[]): HTMLAnchorElement {
+  return h('a', { class: attrs?.class, href, target: '_blank', rel: 'noopener noreferrer', title: attrs?.title }, ...children);
+}
+
+/** Closes a modal <dialog> on a click on its backdrop, which lands on the <dialog> itself (its content fills the rest). */
+export function closeOnBackdrop(dialog: HTMLDialogElement) {
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
 }
 
 /** Sets text only when it changed, so screen readers and layout aren't disturbed needlessly. */
