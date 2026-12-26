@@ -385,6 +385,43 @@ try {
       await sp.waitForTimeout(80);
     }
     same(await sp.evaluate(() => window.__errors), [], 'resizing the window raises no errors (no ResizeObserver loop)');
+
+    // Reset offers Undo, which brings back exactly the plan that was there; the Reset toast
+    // replaces a stale overlap notice.
+    const plan = () =>
+      sp.evaluate(() => ({
+        hash: location.hash,
+        checked: [...document.querySelectorAll('.check:checked')].map((c) => c.id),
+        toast: document.querySelector('.notice.is-visible .notice-text')?.textContent ?? '',
+        undo: !!document.querySelector('.notice.is-visible .notice-action:not([hidden])'),
+        focus: document.activeElement?.className ?? '',
+      }));
+    await sp.goto(`${base}#s=o1.d1`);
+    await sp.waitForSelector('.option');
+    await sp.click('label[for="opt-i1"] .title');
+    await sp.waitForTimeout(80);
+    const withOverlap = await plan();
+    check(withOverlap.toast.startsWith('Deselected'), `an overlap shows a notice: "${withOverlap.toast}"`);
+    await sp.click('.scoreboard button:has-text("Reset")');
+    await sp.waitForTimeout(80);
+    const reset = await plan();
+    same([reset.checked, reset.hash, reset.toast, reset.undo], [[], '', 'Plan reset.', true], 'Reset clears the plan and its notice offers Undo instead of the stale overlap text');
+    await sp.click('.notice-action');
+    await sp.waitForTimeout(80);
+    const undone = await plan();
+    same([undone.checked, undone.hash, undone.undo], [withOverlap.checked, withOverlap.hash, false], 'Undo restores exactly the previous plan');
+    await sp.focus('.scoreboard button:has-text("Reset")');
+    await sp.keyboard.press('Enter');
+    await sp.waitForTimeout(80);
+    same((await plan()).focus, 'notice-action', 'a Reset from the keyboard moves focus to Undo');
+    await sp.keyboard.press('Enter');
+    await sp.waitForTimeout(80);
+    const keyUndone = await plan();
+    same([keyUndone.hash, keyUndone.focus], [withOverlap.hash, 'btn'], 'Enter on Undo restores the plan and returns focus to Reset');
+    await sp.click('.scoreboard button:has-text("Reset")');
+    await sp.click('label[for="opt-d2"] .title');
+    await sp.waitForTimeout(80);
+    same((await plan()).undo, false, 'a change after Reset withdraws Undo');
     await sp.close();
   }
 

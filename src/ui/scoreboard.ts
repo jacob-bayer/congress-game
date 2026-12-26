@@ -3,7 +3,8 @@ import { h, s, setText } from './dom';
 import { axisTicks, BLOCK_COLUMNS, boxPaths, columnX, fillPaths, gridGeometry } from './waffle';
 
 export interface ScoreboardActions {
-  onReset(): void;
+  /** `viaKeyboard`: pressed with Enter or Space rather than clicked or tapped. */
+  onReset(button: HTMLButtonElement, viaKeyboard: boolean): void;
   onCopyLink(button: HTMLButtonElement): void;
   onViewPlan(): void;
 }
@@ -173,7 +174,9 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
 
   const tax = splitRow('tax', 'Savings from tax increases');
   const spending = splitRow('spending', 'Savings from spending cuts');
-  const reset = h('button', { type: 'button', class: 'btn', onclick: () => actions.onReset() }, 'Reset');
+  const reset = h('button', { type: 'button', class: 'btn' }, 'Reset');
+  // A click from the keyboard (Enter, Space) has no pointer behind it, so its detail is 0.
+  reset.addEventListener('click', (event) => actions.onReset(reset, event.detail === 0));
   const copy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
   copy.addEventListener('click', () => actions.onCopyLink(copy));
   const viewPlan = h('button', { type: 'button', class: 'btn btn-primary view-plan', hidden: true, onclick: () => actions.onViewPlan() }, 'See your plan ↓');

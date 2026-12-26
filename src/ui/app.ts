@@ -23,6 +23,7 @@ import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
 import { createThemeToggle } from './theme-toggle';
+import { createToast } from './toast';
 
 export interface AppOptions {
   /** Shown as a small badge, e.g. when a dev-only dataset is loaded. */
@@ -114,18 +115,9 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
 
   // A visible notice that fades, for changes the player might not see: overlapping options
   // deselected elsewhere on the page, or stale ids in a link. Screen readers get the same text
-  // through `status`, so this one stays out of the accessibility tree.
-  const notice = h('div', { class: 'notice', 'aria-hidden': 'true' });
-  let noticeTimer = 0;
-  const showNotice = (message: string) => {
-    window.clearTimeout(noticeTimer);
-    notice.textContent = message;
-    notice.classList.add('is-visible');
-    noticeTimer = window.setTimeout(() => {
-      notice.classList.remove('is-visible');
-      noticeTimer = window.setTimeout(() => (notice.textContent = ''), 600);
-    }, 6000);
-  };
+  // through `status`. Reset's notice also offers Undo.
+  const toast = createToast();
+  const showNotice = (message: string) => toast.show(message);
 
   const copyTimers = new WeakMap<HTMLButtonElement, number>();
   async function copyLink(button: HTMLButtonElement) {
@@ -137,10 +129,28 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     copyTimers.set(button, window.setTimeout(() => (button.textContent = 'Copy link'), 2000));
   }
 
-  function resetPlan() {
+  /**
+   * Clears the plan and offers Undo for a few seconds, which restores exactly the plan that was
+   * there. From the keyboard, focus moves to Undo (Escape or Tab moves on); a mouse or touch reset
+   * leaves focus alone, so a later Space can't undo by accident.
+   */
+  function resetPlan(button: HTMLButtonElement, viaKeyboard: boolean) {
     if (selection.size === 0) return;
+    const previous = selection;
     setSelection(emptySelection);
     announce('Plan reset. Nothing selected.');
+    toast.show('Plan reset.', {
+      action: { label: 'Undo', name: 'Undo reset', onAction: () => undoReset(previous) },
+      duration: 8000,
+      focusAction: viaKeyboard,
+      returnFocus: button,
+    });
+  }
+
+  function undoReset(previous: Selection) {
+    // Any change to the plan after the reset hides Undo, so the plan here is still empty.
+    setSelection(previous);
+    announce(`Plan restored. ${progress()}${layer && view === 'law' ? ` ${layer.verdict}` : ''}`);
   }
 
   const scoreboard = createScoreboard(index, {
@@ -167,6 +177,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
         onLoad(ids, kind) {
           let next: Selection = emptySelection;
           for (const id of ids) next = select(index, next, id);
+          toast.dismissAction();
           setSelection(next);
           const copy = politics.content.copy;
           announce(`${kind === 'overlap' ? `Loaded: ${copy.debriefOverlap}.` : 'Your plan is back.'} ${progress()} ${layer?.verdict ?? ''}`.trim());
@@ -181,6 +192,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   function handleToggle(id: string) {
     const wasDone = totals.done;
     const change = toggleWithChanges(index, selection, id);
+    toast.dismissAction(); // a pending Undo would now throw this change away
     setSelection(change.selection);
 
     const parts: string[] = [];
@@ -207,7 +219,8 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   });
   const completion = createCompletion(index, { onCopyLink: copyLink });
 
-  const bottomReset = h('button', { type: 'button', class: 'btn', onclick: resetPlan }, 'Reset');
+  const bottomReset = h('button', { type: 'button', class: 'btn' }, 'Reset');
+  bottomReset.addEventListener('click', (event) => resetPlan(bottomReset, event.detail === 0));
   const bottomCopy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
   bottomCopy.addEventListener('click', () => copyLink(bottomCopy));
 
@@ -273,7 +286,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       completion.el,
       notes,
     ),
-    notice,
+    toast.el,
     status,
     ...(layer?.sheets ?? []),
     ...(feedback ? [feedback.dialog] : []),
@@ -346,6 +359,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     }
     if (planChanged) {
       layer?.planEdited();
+      toast.dismissAction();
       setSelection(decoded.selection);
       parts.push(decoded.selection.size ? `Loaded the plan from the link. ${progress()}` : 'Plan cleared. Nothing selected.');
     } else {
