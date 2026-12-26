@@ -79,16 +79,16 @@ Changing the target years or the goal (e.g. to 3% of GDP) becomes a one-line con
   - `masthead.ts` (title, task line, the phone "More context" fold), `scoreboard.ts` (the grids, the split, Reset / Copy link, the compact bar) and `waffle.ts` (grid geometry)
   - `sections.ts` (option rows, cover lines, source lines), `option-text.ts` (a row's phrases and the "$0" rule) and `jump-bar.ts` (phone section chips)
   - `completion.ts`, `footer.ts` (notes, credits, sources), `feedback.ts`, `theme.ts` and `theme-toggle.ts`
-- Shell services: `history.ts`, `announcer.ts`, `toast.ts`, `clipboard.ts`, and `sticky.ts` (it sets `--sticky-offset` / `--head-offset`, reveals the compact bar once the scoreboard scrolls away, and keeps keyboard focus clear of the bars). `messages.ts` holds every sentence the shell composes: link notices, tick announcements, progress, the Copy summary text.
+- Shell services: `history.ts`, `announcer.ts`, `toast.ts`, `clipboard.ts`, `plan-edits.ts` (`removeFromPlan`, behind the layer's `onRemove`), and `sticky.ts` (it sets `--sticky-offset` / `--head-offset`, reveals the compact bar once the scoreboard scrolls away, and keeps keyboard focus clear of the bars). `messages.ts` holds every sentence the shell composes: link notices, tick announcements, progress, the Copy summary text.
 - `politics/`, the "Could it pass?" view:
   - `index.ts` builds it and mirrors the app's state in `update()`.
   - `adapter.ts` and `adapter-trades.ts` turn engine results and content wording into the plain values in `display.ts`. The components render those and compose no political copy.
   - The components: `gate-strip.ts` (the strip and the compact bar's row), `vehicle-line.ts` (the bill picker), `wanted-filter.ts`, `stance-line.ts` (one block per option), `stand-table.ts` ("Where they stand" and the glyph key), `ledger.ts` ("What each side needs" and the balance), `seat-chart.ts`, `debrief.ts` (its state and buttons) with `debrief-sections.ts` (the stateless sections), `method.ts` ("How we rate"), and `sheet.ts` with `sheet-drag.ts` (the panels).
   - Shared pieces: `controls.ts` (view toggle, link buttons, disclosures), `parts.ts` (ratings, source links, reasons, lists), `glyphs.ts` (stance and standing shapes) and `text.ts` (fills the short `{name}` copy, formats dates).
-- Pure modules (`messages`, `option-text`, `waffle`, `theme`, the seat chart's `seatLayout`, the stance words) have unit tests beside them.
+- Pure modules (`messages`, `option-text`, `plan-edits`, `waffle`, `theme`, the seat chart's `seatLayout`, the stance words) have unit tests beside them.
 
 **The update loop.** Every change goes through a setter in `app.ts`, then `render()`:
-- `setSelection` (a tick, a suggestion chip, Load, Reset, Undo) replaces the current history entry's link. `setVehicle` does the same. `setView` (the toggle, "Could this pass? ▸") pushes an entry.
+- `setSelection` (a tick, a suggestion chip, Load, Reset, a removal, Undo) replaces the current history entry's link. `setVehicle` does the same. `setView` (the toggle, "Could this pass? ▸") pushes an entry.
 - `render()` recomputes the totals and calls `scoreboard.update`, `sections.update`, `completion.update` and the bottom buttons. In "Could it pass?" only, it also calls `layer.update`, which reassesses the plan.
 - `hashchange` (a pasted or edited link, Back, Forward) decodes the hash and reconciles (below). `replaceState` fires no hashchange, so the page's own writes never loop back.
 - Switching views or bills never changes the plan.
@@ -101,12 +101,12 @@ Changing the target years or the goal (e.g. to 3% of GDP) becomes a one-line con
   - A view switch closes panels without touching history.
 - A view switch sets `history.scrollRestoration = 'manual'`, so Back and Forward keep the same rows in view.
 
-**Announcements.** One polite, atomic live region (`announcer.ts`) gets each change as a single message: what a tick selected or replaced, the overlap notices, where the plan stands and, in "Could it pass?", the verdict. While a panel is open the page behind it is inert, so the message goes to that panel's own hidden region instead. The compact bar repeats the scoreboard and is `aria-hidden`. Its jump chips stay out of the tab order: keyboard and screen-reader users move by the headings and the skip link.
+**Announcements.** One polite, atomic live region (`announcer.ts`) gets each change as a single message: what a tick selected or replaced, the overlap notices, where the plan stands and, in "Could it pass?", the verdict. While a panel is open the page behind it is inert, so the message goes to that panel's own hidden region instead. In the compact bar, the parts that repeat the scoreboard (the years, the split, the "Could it pass?" row) are `aria-hidden`. Its "See your plan ↓" button is not, and neither are the phone jump chips: a `<nav aria-label="Sections">`, the current chip marked `aria-current`. The chips stay out of the tab order (keyboard users have the headings and the skip link), and a jump moves focus to the section's heading.
 
-**Toast (`toast.ts`).** One fading notice at a time, for changes the player might not see: options an overlap deselected elsewhere on the page, problems with a link, a reset.
+**Toast (`toast.ts`).** One fading notice at a time, for changes the player might not see: options an overlap deselected elsewhere on the page, problems with a link, a reset or a removal, a copy the clipboard refused, and the first time both gaps close (with **See your plan**, unless the scoreboard's own button is on screen).
 - Its text is hidden from screen readers, because the live region says the same.
-- It can carry one action. Reset shows "Plan reset." with **Undo** for 8 s (the timer pauses under the pointer or focus), and Undo restores the exact previous plan.
-- A Reset from the keyboard moves focus to Undo; Undo or Escape returns it to Reset. A mouse or touch Reset leaves focus alone.
+- It can carry one action. Reset shows "Plan reset." with **Undo** for 8 s (the timer pauses under the pointer or focus), and Undo restores the exact previous plan. The layer's `onRemove` (ids, its own notice, where focus returns) gets the same Undo.
+- A Reset or removal from the keyboard moves focus to Undo, and Undo or Escape returns it. One from a mouse or touch leaves focus alone.
 - Any other plan change (a tick, a chip, Load, a pasted link) withdraws the Undo (`dismissAction`), so it can't throw that change away.
 - A toast without an action is inert: it never takes a click.
 
@@ -136,7 +136,7 @@ Colors are tokens in `tokens.css`: the light palette and two dark blocks (the sy
 | Compile (`src/data/content.test.ts`): the gaps computed from the baseline match the published targets; the feasibility rule holds | design-rule regressions |
 | Engine (`src/engine/*.test.ts`): fixtures only, including the share codec, overlaps, the template filler and the political layer | logic regressions |
 | UI import boundary (`src/architecture.test.ts`): `src/ui/**`, tests included, imports only `src/engine/index.ts` | UI coupling to data or internals |
-| UI helpers (`src/ui/**/*.test.ts`): the pure parts, i.e. the shell's sentences, a row's phrases, grid titles and geometry, the theme and its no-flash script, the seat layout, the stance words, the stance block's fingerprint | wording and layout regressions, without a browser |
+| UI helpers (`src/ui/**/*.test.ts`): the pure parts, i.e. the shell's sentences, a row's phrases, removing options, grid titles and geometry, the theme and its no-flash script, the seat layout, the stance words, the stance block's fingerprint | wording and layout regressions, without a browser |
 | Display on shipped data (`src/data/debrief-display.test.ts`, `stance-display.test.ts`): the bill step, reason bullets, "(in your plan)" marks; research notes never rendered; "Publisher, date" link text | display rules drifting from the data |
 | Loader (`src/data/load.test.ts`): which dataset and layer each URL gets, in dev and with `DEV` false; the layer is dated by the player's local day; a missing or broken layer drops the view, never the game | dev parameters in production; a bad politics file breaking the game |
 | Vocabulary lint (`src/data/ui-copy-lint.test.ts`): `bannedWords` over every string in `data/content/*.json`, and over the copy in `src/ui/**`, `src/main.ts` and `index.html` (literals read with Vite's parser) | coded words in player-facing copy |
@@ -151,7 +151,7 @@ Colors are tokens in `tokens.css`: the light palette and two dark blocks (the sy
 - `politicalLayer`: the view, trades, the cap line, view links, panels and the debrief (on `?politics=fixture` where stances must show), then stances on the shipped data;
 - `shell`: resizing, Reset and Undo, view history, linked plans, the compact bar, touch targets, Copy summary;
 - `budgetList`: cover lines, sources, "$0", the phone table, the fold, the jump bar;
-- `uiRefactorFixes`.
+- `uiRefactorFixes`, then `fixBudget` ("past the target", the phone success moment, 44 px tap targets, the filter-aware and labelled jump bar, a refused copy, each "Use this instead" named).
 
 Several areas share the first page, in that order. Shared helpers (`newPage` / `watch`, `load`, `tick`, `board`, `checkedIds`, `vehicleButton`) keep each area short, and `watch` fails the run on any page error. New checks go in their own function or block.
 
