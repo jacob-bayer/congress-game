@@ -1024,6 +1024,98 @@ async function uiRefactorFixes() {
   await up.close();
 }
 
+/** fix-politics (wave 4): fixes from the fresh re-test (ux-retest.md). Shipped data. */
+async function fixPolitics() {
+  console.log('fix-politics');
+  const fp = await newPage(DESKTOP);
+  // P1-A: every "Needs a trade" says which state it is, in the strip, the debrief, the picker and How we rate.
+  await load(fp, `${base}#s=o1.x1&v=law&veh=sixty-vote-bill`, '.gate-strip .gate');
+  const states = await fp.evaluate(() => ({
+    strip: [...document.querySelectorAll('.gate-strip .gate .rating.is-trade')].map((r) => r.closest('.rated')?.querySelector('.rating-basis')?.textContent ?? null),
+    picker: [...document.querySelectorAll('#vehicle option')].map((o) => o.textContent).filter((t) => /Needs a trade/.test(t)),
+    offsetRow: document.querySelector('.trades .ledger-row.is-offset .ledger-parts')?.textContent ?? '',
+  }));
+  check(states.strip.length > 0 && states.strip.every((b) => b && b.length > 0), `each "Needs a trade" step in the strip names its state: ${JSON.stringify(states.strip)}`);
+  check(states.picker.length > 0 && states.picker.every((t) => /Needs a trade \(.+\)/.test(t)), `the bill picker names the state too: ${JSON.stringify(states.picker)}`);
+  check(/Trade in place: no more asks needed/.test(states.offsetRow), `the ledger's offset row uses the key's words: "${states.offsetRow}"`);
+  await vehicleButton(fp, 'Check my plan').click();
+  await fp.waitForTimeout(150);
+  const debrief = await fp.evaluate(() => ({
+    verdict: document.querySelector('#debrief .debrief-verdict')?.textContent ?? '',
+    overlap: [...document.querySelectorAll('#debrief .pol-section > h3')].map((h) => h.textContent)[0] ?? '',
+    wanted: [...document.querySelectorAll('#debrief .concession-asks .reason-lead')].map((p) => p.textContent),
+  }));
+  check(/^Your plan on .+: Needs a trade \(.+\)$/.test(debrief.verdict), `the verdict names the bill and the state: "${debrief.verdict}"`);
+  check(/Needs a trade/.test(debrief.overlap) && !/with a path/.test(debrief.overlap), `the overlap plan is named by the rating it gets: "${debrief.overlap}"`);
+  // P2-B: the asks lists say what each side wants.
+  check(debrief.wanted.length > 0 && debrief.wanted.every((t) => /^Wanted by /.test(t)), `"What it would take" lists what each side wants: ${JSON.stringify(debrief.wanted)}`);
+  await fp.keyboard.press('Escape');
+  await fp.waitForTimeout(150);
+  await vehicleButton(fp, 'How we rate').click();
+  await fp.waitForTimeout(150);
+  const method = await fp.$$eval('#method .plan-table td .rating.is-trade', (rs) => rs.map((r) => r.closest('.rated')?.querySelector('.rating-basis')?.textContent ?? null));
+  check(method.length > 0 && method.every(Boolean), `How we rate shows the state after each "Needs a trade": ${JSON.stringify(method)}`);
+  await fp.keyboard.press('Escape');
+  await fp.waitForTimeout(150);
+
+  // Empty overlap plan (the funding bill today): no "Saves $0 billion", and nothing to load.
+  await fp.selectOption('#vehicle', 'funding-bill');
+  await fp.waitForTimeout(100);
+  await vehicleButton(fp, 'Check my plan').click();
+  await fp.waitForTimeout(150);
+  const overlap = await fp.evaluate(() => {
+    const section = document.querySelector('#debrief .debrief-rest .pol-section');
+    return { figure: section?.querySelector('.debrief-figure')?.textContent ?? '', names: section?.querySelectorAll('.plan-names li').length ?? 0, load: !!section?.querySelector('[data-action="load"]') };
+  });
+  if (overlap.names === 0) check(!/\$0/.test(overlap.figure) && !overlap.load, `an empty overlap plan says why, with nothing to load: ${JSON.stringify(overlap)}`);
+  else check(/^(On .+, it saves|Saves) /.test(overlap.figure), `the funding bill has an overlap plan: ${JSON.stringify(overlap)}`);
+  await fp.keyboard.press('Escape');
+  await fp.waitForTimeout(150);
+
+  // Chip colors: a cost on a chip is ink, not the budget view's red.
+  await load(fp, `${base}#s=o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1&v=law`, '.trades .chip');
+  const chipInk = await fp.evaluate(() => {
+    const cost = document.querySelector('.trades .chip-amount.is-cost');
+    const ink = document.querySelector('.gate-strip .rating');
+    return { cost: cost && getComputedStyle(cost).color, ink: ink && getComputedStyle(ink).color, text: cost?.textContent ?? '' };
+  });
+  check(!!chipInk.cost && chipInk.cost === chipInk.ink && /^\d{4}: −\$/.test(chipInk.text), `chip costs are ink with a minus sign: ${JSON.stringify(chipInk)}`);
+
+  // P2-C: on a bill that can't carry part of the plan, tags mark those rows, and the strip offers to remove them
+  // (with Undo, when the app wires it) or to switch to a bill that carries it all.
+  await load(fp, `${base}#s=o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1&v=law&veh=reconciliation`, '.gate-strip .gate');
+  const planIds = () => fp.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id.replace('opt-', '')).sort().join('.'));
+  const before = await planIds();
+  const gate = await fp.evaluate(() => ({
+    tagged: [...document.querySelectorAll('.option.is-selected + .stance .ride-tag')].map((t) => t.closest('.stance').dataset.id),
+    remove: (() => { const b = document.querySelector('.gate-remove'); return b && !b.hidden ? b.textContent : null; })(),
+    switchTo: (() => { const b = document.querySelector('.gate-switch'); return b && !b.hidden ? b.textContent : null; })(),
+  }));
+  check(gate.tagged.length === 3, `each choice the bill can't carry is tagged on its row: ${JSON.stringify(gate.tagged)}`);
+  check(gate.switchTo === 'Switch to a bipartisan bill', `the strip offers a bill that carries the whole plan: "${gate.switchTo}"`);
+  if (gate.remove) {
+    check(gate.remove === 'Remove these 3', `the strip offers "Remove these 3": "${gate.remove}"`);
+    await fp.focus('.gate-remove');
+    await fp.keyboard.press('Enter');
+    await fp.waitForTimeout(150);
+    const removed = await fp.evaluate(() => ({
+      ids: [...document.querySelectorAll('.check:checked')].map((c) => c.id.replace('opt-', '')),
+      toast: document.querySelector('.notice-text')?.textContent ?? '',
+      focus: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '',
+      gone: document.querySelector('.gate-actions')?.hidden ?? true,
+    }));
+    check(removed.ids.every((id) => !gate.tagged.includes(id)) && removed.ids.length === before.split('.').length - 3 && /^Removed 3 /.test(removed.toast) && removed.gone, `"Remove these 3" takes exactly those out and says so: ${JSON.stringify(removed)}`);
+    same(removed.focus, 'Undo remove', 'from the keyboard, focus moves to Undo');
+    await fp.keyboard.press('Enter');
+    await fp.waitForTimeout(150);
+    same(await planIds(), before, 'Undo puts the plan back exactly');
+  } else console.log('  note: "Remove these N" is not wired by the app shell on this branch (PoliticsLayerActions.onRemove)');
+  await fp.click('.gate-switch');
+  await fp.waitForTimeout(150);
+  same([await fp.$eval('#vehicle', (s) => s.value), await planIds()], ['sixty-vote-bill', before], 'switching bills keeps the plan');
+  await fp.close();
+}
+
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await newPage(DESKTOP, { consoleErrors: true });
@@ -1035,6 +1127,7 @@ try {
   await shell();
   await budgetList();
   await uiRefactorFixes();
+  await fixPolitics();
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));
