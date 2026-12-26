@@ -111,10 +111,8 @@
   display: block;
   margin-top: 4px;
   font-size: 12px;
-  color: var(--muted);
-}
-.kind-note {
   font-style: italic;
+  color: var(--muted);
 }
 .nums {
   display: contents;
