@@ -1,6 +1,7 @@
 import {
   areaCell,
   areaOverrides,
+  atLeast,
   cellsFor,
   describeConcession,
   describeReason,
@@ -10,7 +11,7 @@ import {
   selectedOverlaps,
   STANCES,
   wantedBy,
-  RATINGS,
+  worseRating,
   type Actor,
   type Assessment,
   type Cell,
@@ -174,7 +175,6 @@ function positionsDate(p: Politics, oldest: string | null, newest: string | null
 }
 
 const ELIGIBILITY_TEMPLATES = new Set(['ineligible', 'contested']);
-const worse = (a: Rating, b: Rating): Rating => (RATINGS.indexOf(a) >= RATINGS.indexOf(b) ? a : b);
 
 /**
  * Every step in order (synthesis §4.4 "Reasons"). When the bill can't carry part of the plan or its
@@ -187,7 +187,7 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
   const rules = p.content.rules;
   const vehicle = vehicleInfo(p, a.vehicle);
   const billReasons = a.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template));
-  const billRating = (a.ineligible.length ? [rules.ineligible] : []).concat(a.contested.length ? [rules.contestedCap] : []).reduce<Rating | null>((w, r) => (w ? worse(w, r) : r), null);
+  const billRating = (a.ineligible.length ? [rules.ineligible] : []).concat(a.contested.length ? [rules.contestedCap] : []).reduce<Rating | null>((w, r) => (w ? worseRating(w, r) : r), null);
   const reached = a.ineligible.length === 0;
   const steps: StepDisplay[] = [
     ...(billRating ? [{ kind: 'bill' as const, label: copy.gateBill, rating: ratingDisplay(p, billRating), reached: true, reasons: billReasons.map((r) => reasonDisplay(p, index, copy.gateBill, r)) }] : []),
@@ -200,8 +200,7 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
     })),
   ];
   // The cap line under the strip: what the bill can't carry, when that alone sets the overall rating.
-  const rank = (r: Rating) => RATINGS.indexOf(r);
-  const capped = a.gates.every((g) => rank(a.overall) > rank(g.rating));
+  const capped = a.gates.every((g) => !atLeast(a.overall, g.rating));
   const capReasons = capped ? billReasons : [];
   return {
     ...(capReasons.length > 0 ? { cap: capReasons.map((r) => describeReason(p, index, r).text).join(' ') } : {}),
