@@ -27,6 +27,7 @@ export function createCompletion(index: DatasetIndex, actions: CompletionActions
   const copy = h('button', { type: 'button', class: 'btn btn-primary' }, 'Copy link');
   copy.addEventListener('click', () => actions.onCopyLink(copy));
 
+  const shareRow = h('div', { class: 'share-row' }, link, copy);
   const heading = h('h2', { id: 'completion-heading', tabindex: '-1' }, 'You closed both gaps');
   const el = h(
     'section',
@@ -53,12 +54,14 @@ export function createCompletion(index: DatasetIndex, actions: CompletionActions
       tbody,
       tfoot,
     ),
-    h('div', { class: 'share' }, h('label', { for: 'share-url', class: 'share-label' }, 'Share your plan'), h('div', { class: 'share-row' }, link, copy)),
+    h('div', { class: 'share' }, h('label', { for: 'share-url', class: 'share-label' }, 'Share your plan'), shareRow),
   );
 
   return {
     el,
     heading,
+    /** The link and its Copy button; the app adds Copy summary after them. */
+    shareRow,
     update(totals: Totals, selection: Selection, url: string) {
       el.hidden = !totals.done;
       if (!totals.done) return;

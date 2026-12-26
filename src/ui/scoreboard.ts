@@ -137,14 +137,12 @@ function createCompactBar(index: DatasetIndex) {
   const spendingPct = h('span', { class: 'kind-spending' });
   const done = h('span', { class: 'compact-done' }, 'Both gaps closed');
   const split = h('div', { class: 'compact-split' }, h('span', null, 'Tax ', taxPct), h('span', null, 'Spending ', spendingPct), done);
-  const el = h(
-    'div',
-    { class: 'compact', 'aria-hidden': 'true' },
-    h('div', { class: 'compact-inner' }, h('div', { class: 'compact-years' }, rows.map((r) => r.el)), split),
-  );
+  const inner = h('div', { class: 'compact-inner' }, h('div', { class: 'compact-years' }, rows.map((r) => r.el)), split);
+  const el = h('div', { class: 'compact', 'aria-hidden': 'true' }, inner);
 
   return {
     el,
+    inner,
     update(totals: Totals) {
       totals.years.forEach((t, i) => {
         const row = rows[i]!;
@@ -164,6 +162,27 @@ function createCompactBar(index: DatasetIndex) {
   };
 }
 
+/**
+ * Reset and Copy link, as the scoreboard and the foot of the option list both show them. Disabled
+ * while the plan is empty: aria-disabled rather than disabled, since a disabled button drops
+ * keyboard focus to <body> right after you press Reset.
+ */
+export function createPlanButtons(actions: Pick<ScoreboardActions, 'onReset' | 'onCopyLink'>) {
+  const reset = h('button', { type: 'button', class: 'btn' }, 'Reset');
+  // A click from the keyboard (Enter, Space) has no pointer behind it, so its detail is 0.
+  reset.addEventListener('click', (event) => actions.onReset(reset, event.detail === 0));
+  const copy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
+  copy.addEventListener('click', () => actions.onCopyLink(copy));
+  return {
+    reset,
+    copy,
+    update(selectionSize: number) {
+      reset.setAttribute('aria-disabled', String(selectionSize === 0));
+      copy.setAttribute('aria-disabled', String(selectionSize === 0));
+    },
+  };
+}
+
 export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions) {
   const ds = index.dataset;
   // The original put this legend above the long grid's top-right corner.
@@ -174,11 +193,7 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
 
   const tax = splitRow('tax', 'Savings from tax increases');
   const spending = splitRow('spending', 'Savings from spending cuts');
-  const reset = h('button', { type: 'button', class: 'btn' }, 'Reset');
-  // A click from the keyboard (Enter, Space) has no pointer behind it, so its detail is 0.
-  reset.addEventListener('click', (event) => actions.onReset(reset, event.detail === 0));
-  const copy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
-  copy.addEventListener('click', () => actions.onCopyLink(copy));
+  const buttons = createPlanButtons(actions);
   const viewPlan = h('button', { type: 'button', class: 'btn btn-primary view-plan', hidden: true, onclick: () => actions.onViewPlan() }, 'See your plan ↓');
 
   const split = h(
@@ -187,7 +202,7 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
     tax.el,
     spending.el,
     h('p', { class: 'split-basis' }, `Share of your ${index.longYear} savings`),
-    h('div', { class: 'actions' }, viewPlan, reset, copy),
+    h('div', { class: 'actions' }, viewPlan, buttons.reset, buttons.copy),
   );
 
   const el = h(
@@ -261,16 +276,17 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
   return {
     el,
     compact: compact.el,
+    /** Where the layer adds its "Could this pass?" link: the end of the split readout. */
+    split,
+    /** Where the layer adds the compact bar's "Could it pass?" row. */
+    compactInner: compact.inner,
     layout,
     update(totals: Totals, selectionSize: number) {
       near.update(totals.byYear[index.nearYear]!);
       long.update(totals.byYear[index.longYear]!);
       setText(tax.pct, `${totals.split.taxPercent}%`);
       setText(spending.pct, `${totals.split.spendingPercent}%`);
-      // aria-disabled rather than disabled: a disabled button drops keyboard focus to <body> right
-      // after you press Reset.
-      reset.setAttribute('aria-disabled', String(selectionSize === 0));
-      copy.setAttribute('aria-disabled', String(selectionSize === 0));
+      buttons.update(selectionSize);
       viewPlan.hidden = !totals.done;
       compact.update(totals);
     },

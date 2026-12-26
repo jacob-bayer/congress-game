@@ -25,7 +25,7 @@ import { createPageHistory } from './history';
 import { createMasthead } from './masthead';
 import { linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
-import { createScoreboard } from './scoreboard';
+import { createPlanButtons, createScoreboard } from './scoreboard';
 import { createSections } from './sections';
 import { createStickyLayout } from './sticky';
 import { createThemeToggle } from './theme-toggle';
@@ -182,23 +182,20 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   });
   const completion = createCompletion(index, { onCopyLink: copyLink });
 
-  const bottomReset = h('button', { type: 'button', class: 'btn' }, 'Reset');
-  bottomReset.addEventListener('click', (event) => resetPlan(bottomReset, event.detail === 0));
-  const bottomCopy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
-  bottomCopy.addEventListener('click', () => copyLink(bottomCopy));
+  const bottomButtons = createPlanButtons({ onReset: resetPlan, onCopyLink: copyLink });
 
   const optionsEl = h('div', { id: 'options', tabindex: '-1' }, sections.el);
 
   // Beside the completion panel's Copy link.
   const summaryButton = h('button', { type: 'button', class: 'btn copy-summary' }, 'Copy summary');
   summaryButton.addEventListener('click', () => copySummary(summaryButton));
-  (completion.el.querySelector('.share-row') ?? completion.el).append(summaryButton);
+  completion.shareRow.append(summaryButton);
 
   scoreboard.compact.append(sections.jumpBar);
   if (layer) {
     scoreboard.el.append(layer.strip);
-    scoreboard.el.querySelector('.split')?.append(layer.splitLink);
-    scoreboard.compact.querySelector('.compact-inner')?.append(layer.compactRow);
+    scoreboard.split.append(layer.splitLink);
+    scoreboard.compactInner.append(layer.compactRow);
     completion.el.append(...layer.completionLinks);
   }
   // The skip link moves focus itself. Following its href would replace the plan in the URL with
@@ -225,7 +222,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       layer?.trades,
       layer?.vehicleLine,
       optionsEl,
-      h('div', { class: 'bottom-actions' }, bottomReset, bottomCopy),
+      h('div', { class: 'bottom-actions' }, bottomButtons.reset, bottomButtons.copy),
       completion.el,
       createPageNotes(dataset),
     ),
@@ -247,7 +244,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       root.classList.toggle('view-budget', view !== 'law');
       if (view === 'law') layer.update(selection, totals, vehicle);
     }
-    for (const button of [bottomReset, bottomCopy]) button.setAttribute('aria-disabled', String(selection.size === 0));
+    bottomButtons.update(selection.size);
   }
 
   // ---- History (history.ts). A view switch's entry may predate later ticks, so stepping onto an
@@ -261,14 +258,18 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     render();
   }
 
+  /** What a view switch says: "Could it pass? Your plan: …", or "Your budget". */
+  const viewAnnouncement = () => (view === 'law' ? `${politics!.content.copy.viewLaw} ${layer!.verdict}` : politics!.content.copy.viewBudget);
+  /** A switch may hide the control that has focus (e.g. the view toggle): focus its counterpart. */
+  const focusViewControl = () => (view === 'law' ? layer!.focusLaw() : layer!.focusBudget())?.focus({ preventScroll: true });
+
   /** Shows a view, from a click or a step through history. The plan stays exactly as it is. */
   function showView(next: View) {
     view = next;
     if (view === 'budget') layer!.closeAll();
     render();
     sticky.sync();
-    const copy = politics!.content.copy;
-    announce(view === 'law' ? `${copy.viewLaw} ${layer!.verdict}` : copy.viewBudget);
+    announce(viewAnnouncement());
   }
 
   /** Switches views from a control on the page, adding a history entry. */
@@ -281,7 +282,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     writeHistory('push');
     showView(next);
     // The control that was clicked may have just been hidden; keep focus on its counterpart.
-    if (!then) (view === 'law' ? layer.focusLaw() : layer.focusBudget())?.focus({ preventScroll: true });
+    if (!then) focusViewControl();
     then?.();
   }
 
@@ -306,9 +307,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       if (decoded.view !== view) showView(decoded.view);
       writeHistory('replace');
       // Focus on a control the switch just hid (e.g. the view toggle) moves to its counterpart.
-      if (focused && !focused.getClientRects().length) {
-        (view === 'law' ? layer.focusLaw() : layer.focusBudget())?.focus({ preventScroll: true });
-      }
+      if (focused && !focused.getClientRects().length) focusViewControl();
       return;
     }
     // Someone else's link, or an entry from before one: it says what to show.
@@ -333,11 +332,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       setSelection(selection); // view or vehicle only
     }
     // Announce a view or bill switch the way setView and setVehicle do.
-    if (layer && (viewChanged || ((vehicleChanged || planChanged) && view === 'law'))) {
-      const copy = politics!.content.copy;
-      if (view === 'law') parts.push(viewChanged ? `${copy.viewLaw} ${layer.verdict}` : layer.verdict);
-      else parts.push(copy.viewBudget);
-    }
+    if (layer && (viewChanged || ((vehicleChanged || planChanged) && view === 'law'))) parts.push(viewChanged ? viewAnnouncement() : layer.verdict);
     if (viewChanged) sticky.sync();
     if (parts.length) announce(parts.join(' '));
   });
