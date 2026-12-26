@@ -1,0 +1,323 @@
+/* ---------- Trades: "What each side needs", the balance, the seat chart ---------- */
+
+/* The "wanted by" filter hides the option row with its stance block and cover line (siblings, not
+   children, of the row), and the groups and sections it leaves empty. */
+.view-law .option.is-filtered,
+.view-law .stance.is-filtered,
+.view-law .option.is-filtered + .cover-line,
+.view-law .group.is-filtered,
+.view-law .category.is-filtered {
+  display: none;
+}
+.wanted-field {
+  grid-column: 1 / -1;
+}
+.wanted-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+.tag {
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.trades {
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  font-size: 13px;
+}
+.trades[hidden] {
+  display: none;
+}
+.ledger-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ledger-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ledger-row {
+  padding: 5px 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.ledger-line {
+  margin: 0;
+}
+.ledger-actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 4px;
+}
+.ledger-parts {
+  color: var(--text);
+}
+.ledger-row.is-settled .ledger-parts {
+  color: var(--muted);
+}
+.ledger-rulesout {
+  margin: 2px 0 0 18px;
+  color: var(--text);
+}
+/* A side whose votes this bill doesn't need: one muted line, after the needed sides. */
+.ledger-row.is-not-needed {
+  color: var(--muted);
+}
+/* "These rate only the choices in your plan that the funding bill can carry: 2 of 4." Upright, so it reads as a
+   statement about the ratings below, not a footnote. */
+.trades-scope {
+  margin: 0 0 6px;
+  font-style: normal;
+}
+.trades-scope[hidden] {
+  display: none;
+}
+/* What the row glyphs mean (only the standings shown). */
+.ledger-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ledger-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ledger-key:empty {
+  display: none;
+}
+/* Why a side that still needs asks gets no chip (its asks need another bill, would replace part of the plan, …). */
+.ledger-held {
+  margin: 2px 0 0 18px;
+  color: var(--muted);
+}
+.ledger-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 4px 0 0 18px;
+}
+.ledger-suggest-label {
+  color: var(--muted);
+}
+.chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  max-width: 100%;
+  padding: 3px 9px 4px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--bg, transparent);
+  color: var(--link);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--link);
+}
+.chip:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+/* The chip's budget effect (as on the option's row: a cost is negative and in the cost color) and
+   what it would cost other needed sides. */
+.chip-meta,
+.chip-effect {
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.chip-meta {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chip-amount.is-cost {
+  color: var(--cost);
+}
+.chip-amount.is-reopen {
+  font-weight: 700;
+}
+.chip-effect {
+  color: var(--text);
+}
+/* Chips that would reopen a closed gap: listed last, under their own label, with a dashed edge. */
+.ledger-suggest.is-reopening .chip {
+  border-style: dashed;
+}
+
+.balance {
+  margin: 0 0 8px;
+}
+.balance-title {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+.balance-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 4px;
+  min-height: 16px;
+}
+.balance-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.balance-side.is-left {
+  justify-content: flex-end;
+}
+.balance-mid {
+  align-self: stretch;
+  background: var(--ink);
+}
+/* Party colors: `data-party` sets --party, which the balance boxes, the seat dots and the legend
+   glyphs use. Without one (the key, vacant seats) they stay ink. */
+[data-party='D'] {
+  --party: var(--party-d);
+}
+[data-party='R'] {
+  --party: var(--party-r);
+}
+[data-party='I'] {
+  --party: var(--party-i);
+}
+.balance-box {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--party, var(--ink));
+  background: var(--party, var(--ink));
+}
+.balance-box.is-ruled {
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+}
+.balance-box.is-ruled .glyph {
+  width: 13px;
+  height: 13px;
+  color: var(--party, var(--ink));
+}
+.balance-labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+  margin: 3px 0 0;
+}
+.balance-labels .is-left {
+  text-align: right;
+}
+.balance-labels [data-party] {
+  color: var(--party);
+}
+.balance-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 16px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.balance-key .balance-box {
+  width: 10px;
+  height: 10px;
+  vertical-align: -1px;
+}
+
+.seat-chambers {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+.seat-chamber {
+  margin: 0;
+}
+.seat-chamber figcaption {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.seat-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  color: var(--ink);
+}
+.seat-group {
+  color: var(--party, var(--ink));
+}
+.seat {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.seat-filled {
+  fill: currentColor;
+}
+.seat-fill {
+  fill: currentColor;
+}
+.seat-slash {
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.seat-unknown,
+.seat-vacant {
+  stroke-dasharray: 1.5 1.5;
+  opacity: 0.6;
+}
+.seat-threshold {
+  fill: none;
+  stroke: var(--ink); /* not --link: a blue line would vanish among blue seats */
+  stroke-width: 2;
+}
+.seat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.seat-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.seat-legend .glyph {
+  color: var(--party, var(--ink));
+}
+.seat-vacant-key {
+  width: 9px;
+  height: 9px;
+  border: 1px dashed currentColor;
+  border-radius: 50%;
+}
+@media (max-width: 719.98px) {
+  .trades {
+    padding: 8px 12px;
+  }
+}

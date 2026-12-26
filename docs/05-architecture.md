@@ -83,7 +83,7 @@ The corner "Feedback" button opens a small dialog (`src/ui/feedback.ts`) that se
 - **Reword an option or reorganize sections:** edit `data/content/game-2026.json` only.
 - **Add an option:** add a fact (with its source), then a content entry, then add its id to `shipped-ids.json`. Never reuse an id that is already in the registry.
 - **Remove an option:** delete its content entry and add its id to `retired-ids.json`. Leave it in `shipped-ids.json` (append-only). The fact can stay.
-- **Redesign the UI:** work in `src/ui/` against the engine API. Data and engine tests are unaffected. Run `pnpm smoke` before committing.
+- **Redesign the UI:** work in `src/ui/` against the engine API. Data and engine tests are unaffected. Run `pnpm smoke` before committing. Styles: `src/styles.css` imports the files in `src/styles/` (one per part of the page; `politics/` for "Could it pass?") in cascade order, so a new file goes where its rules belong in that order. Colors are tokens in `tokens.css`, with the dark palette that `src/ui/theme.test.ts` checks.
 - **Refresh the news framing:** update `data/facts/context.json` (with `asOf`), then the intro copy.
 
 ## Docs vs. data

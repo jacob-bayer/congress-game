@@ -1,0 +1,19 @@
+/* ---------- Compact bar: a third row, only in "Could it pass?" (phones and short screens) ---------- */
+
+.compact-law {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding-top: 3px;
+  border-top: 1px solid var(--rule-soft);
+  cursor: pointer;
+}
+.compact-law .compact-gates {
+  color: var(--muted);
+}
+.compact-law .caret {
+  margin-left: auto;
+  color: var(--link);
+}

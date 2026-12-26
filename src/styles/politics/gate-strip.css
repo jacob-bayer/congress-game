@@ -1,0 +1,58 @@
+/* ---------- Gate strip (in the sticky scoreboard) ---------- */
+
+.gate-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 13px;
+}
+.gates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gate {
+  white-space: nowrap;
+}
+.gate + .gate::before {
+  content: '·';
+  margin: 0 8px;
+  color: var(--faint);
+}
+.gate-name {
+  color: var(--text);
+}
+/* A step after one the plan can't pass (the bill can't carry it): no rating, just "not reached". */
+.gate-skip {
+  color: var(--muted);
+  font-style: italic;
+  white-space: nowrap;
+}
+.gate-empty {
+  color: var(--muted);
+}
+.gate-cap {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+.gate-strip [hidden] {
+  display: none;
+}
+.gate-overall {
+  white-space: nowrap;
+}
+.gate-overall .arrow {
+  margin-right: 6px;
+  color: var(--faint);
+}
+.gate-strip .view-toggle {
+  margin-left: auto;
+}

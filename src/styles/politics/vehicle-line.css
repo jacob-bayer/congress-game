@@ -1,0 +1,85 @@
+/* ---------- Vehicle line (above the first section) ---------- */
+
+.vehicle-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: start;
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 13px;
+}
+.vehicle-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.vehicle-field label {
+  font-weight: 700;
+  color: var(--ink);
+}
+.select {
+  max-width: 100%;
+  padding: 4px 8px;
+  font: 13px var(--sans);
+  color: var(--btn-text);
+  background: var(--btn-bg);
+  border: 1px solid var(--control-border);
+  border-radius: 3px;
+}
+.vehicle-pick {
+  color: var(--text);
+}
+.vehicle-desc,
+.vehicle-carry,
+.vehicle-note {
+  margin: 6px 0 0;
+  max-width: 46em;
+  color: var(--muted);
+}
+.vehicle-note {
+  font-style: italic;
+}
+.vehicle-carry strong {
+  font-weight: 600;
+  color: var(--text);
+}
+/* "Show options wanted by": the empty state (one template for every side). What the filter hides:
+   politics/trades.css. */
+.filter-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border: 1px dashed var(--rule);
+  background: var(--bg);
+}
+.filter-empty[hidden] {
+  display: none;
+}
+.filter-empty p {
+  margin: 0;
+  color: var(--text);
+}
+.vehicle-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+.vehicle-meta .btn {
+  margin-top: 4px;
+}
+.asof {
+  color: var(--muted);
+}
+.asof.is-stale {
+  color: var(--text);
+  font-style: italic;
+}

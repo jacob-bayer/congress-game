@@ -58,9 +58,9 @@ describe('theme rules', () => {
 declare const process: { getBuiltinModule(id: 'node:fs'): { readFileSync(path: URL, encoding: 'utf8'): string } };
 const read = (path: string) => process.getBuiltinModule('node:fs').readFileSync(new URL(path, import.meta.url), 'utf8');
 
-describe('theme wiring in index.html and styles.css', () => {
+describe('theme wiring in index.html and styles/tokens.css', () => {
   const html = read('../../index.html');
-  const css = read('../styles.css');
+  const css = read('../styles/tokens.css');
 
   it('the no-flash inline script uses the same storage key and attribute', () => {
     const head = html.slice(0, html.indexOf('</head>'));
