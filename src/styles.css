@@ -2098,6 +2098,11 @@ html.has-sheet {
   margin: 2px 0 0 18px;
   color: var(--text);
 }
+/* Why a side that still needs asks gets no chip (its asks need another bill, would replace part of the plan, …). */
+.ledger-held {
+  margin: 2px 0 0 18px;
+  color: var(--muted);
+}
 .ledger-suggest {
   display: flex;
   flex-wrap: wrap;

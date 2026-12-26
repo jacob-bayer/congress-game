@@ -293,6 +293,16 @@ export interface PoliticsCopy {
   ledgerReopens: string;
   /** `{actor}` (in-sentence label), `{what}` (a shortfall line or a standing label): what a suggestion would cost another needed side. */
   ledgerEffect: string;
+  /** Why a side short of asks gets no suggestion. `{options}`, `{vehicle}` (forms), `{carrier}` (another bill's short name). */
+  ledgerHeldVehicle: string;
+  /** `{options}`, `{replaced}` */
+  ledgerHeldReplace: string;
+  /** `{options}`: asks that would make something the side has ruled out apply. */
+  ledgerHeldUndercut: string;
+  /** `{actor}` (in-sentence label): the side wants no option in the game. */
+  ledgerHeldNone: string;
+  /** `{actor}` (in-sentence label): every option the side wants is already in the plan. */
+  ledgerHeldAllIn: string;
   balanceTitle: string;
   /** `{party}`, `{count}` */
   balanceLabel: string;
@@ -706,6 +716,8 @@ export interface LedgerRow {
    * then larger long-year savings.
    */
   suggestions: LedgerSuggestion[];
+  /** Why no suggestion is offered for a shortfall; null when one is, or none is needed. */
+  held: HeldAsks | null;
 }
 
 /** A suggested ask and what adding it would do (ux P1-1). The budget effect is the option's own savings. */
@@ -715,6 +727,24 @@ export interface LedgerSuggestion {
   reopens: string[];
   /** Other needed roles it would leave worse off by gate rating, actor order. */
   effects: LedgerEffect[];
+}
+
+/**
+ * Why a needed role short of asks gets no suggestion (ux P2-1): each option it wants that isn't counted yet,
+ * by what stops it. All lists empty: every option it wants is already in the plan (`anyWanted`), or it wants none.
+ */
+export interface HeldAsks {
+  /** Wanted options this vehicle can't carry (selected or not) that `carrier` can, page order. */
+  offVehicle: string[];
+  /** The other vehicle that can carry the most of the plan, then of these asks (table order breaks ties); null when none can. */
+  carrier: Vehicle | null;
+  /** Wanted options that can't be added without deselecting part of the plan, and the selected options they'd replace. */
+  replacing: string[];
+  replaced: string[];
+  /** Wanted options that would make one of the role's own rules-out cells fire. */
+  undercut: string[];
+  /** The role wants at least one option in the game. */
+  anyWanted: boolean;
 }
 
 /** One needed role made worse off by a suggestion, in terms of what it would then need. */

@@ -31,6 +31,8 @@ export interface LedgerRowDisplay {
   settled: boolean;
   /** "the President has ruled out …, which a trade can't offset". */
   rulesOut?: string;
+  /** Why a side short of asks gets no chip: its asks can't ride this bill, would replace part of the plan, … */
+  held?: string;
   /** Chips that reopen no closed gap, then (under their own label) those that would. */
   suggestions: SuggestionDisplay[];
   reopening: SuggestionDisplay[];
@@ -123,6 +125,7 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
               h('span', { class: 'ledger-parts' }, [...row.parts, row.rulesOut ? '' : row.shortfall].filter(Boolean).join(' · ')),
             ),
             row.rulesOut && h('p', { class: 'ledger-rulesout' }, row.rulesOut),
+            row.held && h('p', { class: 'ledger-held' }, row.held),
             suggestRow(d.suggestLabel, row.suggestions, ''),
             suggestRow(d.reopensLabel, row.reopening, ' is-reopening'),
           ),

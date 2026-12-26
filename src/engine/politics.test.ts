@@ -194,7 +194,7 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     // p16 has no position from the President, who supports a plan of p1 alone: he would slip to divided.
     const short = row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority');
     expect(short.suggestions).toEqual([{ id: 'p16', reopens: [], effects: [{ role: 'president', kind: 'standing', standing: 'divided', shortfall: 0 }] }]);
-    expect(describeLedgerRow(p, ix, short).suggestions).toEqual([{ id: 'p16', effects: ['Then the President: Divided, or no position found'] }]);
+    expect(describeLedgerRow(p, ix, short, 'sixty-vote-bill').suggestions).toEqual([{ id: 'p16', effects: ['Then the President: Divided, or no position found'] }]);
     // An ask one side wants that another needed side opposes raises that side's shortfall.
     const f = parts();
     const wants = (id: string, actor: Role, factIds: string[]) => ({ ...clone(f.facts.positions.positions[3]!), id, actor, appliesTo: { factIds } });
@@ -202,7 +202,7 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     const q = build(f);
     const smin = row(tradeLedger(q, ix, pick(['p14'], ix), 'sixty-vote-bill'), 'senate-minority');
     expect(smin.suggestions[0]).toEqual({ id: 'p1', reopens: [], effects: [{ role: 'house-majority', kind: 'asks', standing: 'opposed', shortfall: 1 }] });
-    expect(describeLedgerRow(q, ix, smin).suggestions[0]!.effects).toEqual(['Then House Democrats: 1 more ask needed']);
+    expect(describeLedgerRow(q, ix, smin, 'sixty-vote-bill').suggestions[0]!.effects).toEqual(['Then House Democrats: 1 more ask needed']);
     // An ask that fires another needed role's rules-out (p10 is a tax: the President's pledge applies) says so.
     const hmaj = row(tradeLedger(q, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority');
     // (Senate Republicans, who want p1, have no position on p10: they would slip to divided.)
@@ -210,7 +210,7 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
       { role: 'president', kind: 'ruled-out', standing: 'ruled-out', shortfall: 0 },
       { role: 'senate-minority', kind: 'standing', standing: 'divided', shortfall: 0 },
     ]);
-    expect(describeLedgerRow(q, ix, hmaj).suggestions.find((sug) => sug.id === 'p10')!.effects).toEqual([
+    expect(describeLedgerRow(q, ix, hmaj, 'sixty-vote-bill').suggestions.find((sug) => sug.id === 'p10')!.effects).toEqual([
       'Then the President: Ruled out',
       'Then Senate Republicans: Divided, or no position found',
     ]);
@@ -231,6 +231,50 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
       ['p5', ['2031']],
     ]);
   });
+  it('a side short of asks with no suggestion says why, with the same templates for every side (ux P2-1)', () => {
+    // p16 can't ride the funding bill. Reconciliation could carry it but not p1; the bill named is the one that
+    // carries the most of the plan, then of the asks.
+    const funding = row(tradeLedger(p, ix, pick(['p1'], ix), 'funding-bill'), 'house-majority');
+    expect(funding.held).toEqual({ offVehicle: ['p16'], carrier: 'sixty-vote-bill', replacing: [], replaced: [], undercut: [], anyWanted: true });
+    expect(describeLedgerRow(p, ix, funding, 'funding-bill').held).toBe("Their asks: “Placeholder add-on that increases the deficit” can't ride the funding bill; a bipartisan bill can.");
+    // A side that wants nothing in the game (Senate Republicans in the fixture) is told so.
+    const smin = row(tradeLedger(p, ix, pick(['p14'], ix), 'sixty-vote-bill'), 'senate-minority');
+    expect(smin.held).toMatchObject({ offVehicle: [], replacing: [], undercut: [], anyWanted: false });
+    expect(describeLedgerRow(p, ix, smin, 'sixty-vote-bill').held).toBe("No option in this game is listed as wanted by Senate Republicans, so there's no trade to suggest.");
+    // An ask that would deselect part of the plan names what it would replace; both reasons can show.
+    const f = parts();
+    const record = (id: string, stance: 'wants' | 'opposes', appliesTo: { factIds: string[] } | { area: string }) => ({ ...clone(f.facts.positions.positions[3]!), id, stance, appliesTo });
+    f.facts.positions.positions.push(record('hmaj-p2', 'wants', { factIds: ['p2'] }), record('hmaj-newtax', 'opposes', { area: 'a-newtax' }));
+    const q = build(f);
+    const both = row(tradeLedger(q, ix, pick(['p1', 'p3'], ix), 'funding-bill'), 'house-majority');
+    expect(both.held).toMatchObject({ offVehicle: ['p16'], replacing: ['p2'], replaced: ['p3'] });
+    expect(describeLedgerRow(q, ix, both, 'funding-bill').held).toBe(
+      "Their asks: “Placeholder add-on that increases the deficit” can't ride the funding bill; a bipartisan bill can. Their asks: “Placeholder ladder, milder step” would replace “Placeholder ladder, stronger step” in your plan.",
+    );
+    // Every option it wants already counts, yet it is still short (two opposed areas, one ask): said so.
+    const g = parts();
+    g.facts.positions.positions.push({ ...clone(g.facts.positions.positions[3]!), id: 'hmaj-newtax', stance: 'opposes', appliesTo: { area: 'a-newtax' } });
+    const allIn = row(tradeLedger(build(g), ix, pick(['p1', 'p14', 'p16'], ix), 'sixty-vote-bill'), 'house-majority');
+    expect(allIn).toMatchObject({ shortfall: 1, suggestions: [], held: { offVehicle: [], replacing: [], undercut: [], anyWanted: true } });
+    expect(describeLedgerRow(build(g), ix, allIn, 'sixty-vote-bill').held).toBe('Every option listed as wanted by House Democrats is already in your plan.');
+    // An ask that would make the side's own scoped rules-out fire is held back and named. p5 made a tax cut, so a
+    // plan of p5, p9 and p8 is no net tax increase until p14 (a tax the President is made to want) is added.
+    const raw = clone(rawPlaceholder) as { categories: Array<{ items: Array<{ id?: string; kind?: string; savings?: Record<string, number> }> }> };
+    Object.assign(raw.categories[0]!.items.find((o) => o.id === 'p5')!, { kind: 'tax', savings: { '2031': -100, '2046': -300 } });
+    const ix2 = indexDataset(parseDataset(raw));
+    const h = parts();
+    h.facts.positions.positions.push(
+      { ...clone(h.facts.positions.positions[3]!), id: 'pres-p14', actor: 'president', appliesTo: { factIds: ['p14'] } },
+      { ...clone(h.facts.positions.positions[3]!), id: 'pres-mixed', actor: 'president', stance: 'opposes', appliesTo: { area: 'a-mixed' } },
+    );
+    const r = compilePolitics(h.facts, h.content, ix2, { today: '2026-12-24' });
+    const pres = row(tradeLedger(r, ix2, pick(['p5', 'p9', 'p8'], ix2), 'reconciliation'), 'president');
+    expect(pres).toMatchObject({ standing: 'opposed', shortfall: 1, suggestions: [], held: { offVehicle: ['p1', 'p6', 'p7'], carrier: 'sixty-vote-bill', undercut: ['p14'] } });
+    expect(describeLedgerRow(r, ix2, pres, 'reconciliation').held).toMatch(/ a bipartisan bill can\. Their asks: adding “Placeholder new tax” would trigger something they have ruled out\.$/);
+    // A row with a suggestion, or with no shortfall, holds nothing back.
+    expect(row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority').held).toBeNull();
+    expect(row(tradeLedger(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill'), 'house-majority').held).toBeNull();
+  });
   it('a rules-out is not offsettable: no suggestions', () => {
     const pres = row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president');
     expect(pres).toMatchObject({ standing: 'ruled-out', ruledOut: ['p9'], suggestions: [] });
@@ -248,11 +292,11 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     expect(b.map((x) => describeBalance(p, x))).toEqual([expect.stringMatching(/1 more ask needed$/), expect.stringMatching(/no more asks needed$/)]);
   });
   it('describes ledger rows from content', () => {
-    const d = describeLedgerRow(p, ix, row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority'));
+    const d = describeLedgerRow(p, ix, row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority'), 'sixty-vote-bill');
     expect(d.shortfall).toBe('1 more ask needed');
     expect(d.wanted).toBeNull();
     expect(d.opposed).toBe('Opposes: fixture spending');
-    const r = describeLedgerRow(p, ix, row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president'));
+    const r = describeLedgerRow(p, ix, row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president'), 'sixty-vote-bill');
     expect(r.rulesOut).toMatch(/^the President has ruled out /);
   });
   it('seat charts: seats from procedure, the vehicle threshold, each caucus shaded by its standing', () => {

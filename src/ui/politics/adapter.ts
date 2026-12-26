@@ -171,7 +171,7 @@ export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selec
   const rows: LedgerRowDisplay[] = ledger
     .filter((r) => r.needed)
     .map((r) => {
-      const d = describeLedgerRow(p, index, r);
+      const d = describeLedgerRow(p, index, r, vehicle);
       // Each chip carries its budget effect (the option's own savings, as on its row) and what it would cost other needed sides.
       const chips = r.suggestions.map((sug, i): { chip: SuggestionDisplay; reopens: boolean } => {
         const option = index.optionsById.get(sug.id);
@@ -189,6 +189,7 @@ export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selec
         shortfall: d.shortfall,
         settled: r.shortfall === 0 && r.ruledOut.length === 0,
         ...(d.rulesOut ? { rulesOut: capitalize(d.rulesOut) } : {}),
+        ...(d.held ? { held: d.held } : {}),
         suggestions: chips.filter((c) => !c.reopens).map((c) => c.chip),
         reopening: chips.filter((c) => c.reopens).map((c) => c.chip),
       };

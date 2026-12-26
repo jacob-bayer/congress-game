@@ -28,6 +28,7 @@ import {
   type Evidence,
   type Gate,
   type GateResult,
+  type HeldAsks,
   type OverlapPlan,
   type OverrideResult,
   type Politics,
@@ -659,6 +660,22 @@ const standingRank = (p: Politics, s: RoleStanding) => rank(p.content.rules.gate
 /** Wanted items still missing: opposed areas minus wanted items, floored at 0. */
 const shortfallOf = (s: RoleStanding) => Math.max(0, s.opposedAreas.length - s.wanted.length);
 
+const rides = (p: Politics, optionId: string, vehicle: Vehicle) => eligibilityFor(p, optionId, vehicle).status !== 'ineligible';
+
+/**
+ * The other vehicle to name for asks this one can't carry: of those that carry at least one, the one that
+ * carries the most of the plan, then the most of the asks, then table order. Null when none carries any.
+ */
+function carrierFor(p: Politics, asks: readonly string[], plan: Selection, vehicle: Vehicle): Vehicle | null {
+  let best: { v: Vehicle; plan: number; asks: number } | null = null;
+  for (const { id: v } of p.vehicles) {
+    if (v === vehicle) continue;
+    const n = { v, plan: [...plan].filter((id) => rides(p, id, v)).length, asks: asks.filter((id) => rides(p, id, v)).length };
+    if (n.asks > 0 && (!best || n.plan > best.plan || (n.plan === best.plan && n.asks > best.asks))) best = n;
+  }
+  return best?.v ?? null;
+}
+
 /** What adding an option would cost each other needed role: a higher shortfall, a fired rules-out, or a worse standing. */
 function effectsOf(p: Politics, role: Role, needed: Set<Role>, before: Map<Role, RoleStanding>, after: Map<Role, RoleStanding>): LedgerEffect[] {
   return ROLES.flatMap((r): LedgerEffect[] => {
@@ -679,7 +696,9 @@ function effectsOf(p: Politics, role: Role, needed: Set<Role>, before: Map<Role,
  * role wants that isn't selected, can ride the vehicle and can be added without dropping a selected
  * option. Each carries what adding it would do: the target years whose closed gap it would reopen, and
  * the other needed roles it would leave worse off. Ones that reopen no gap come first, then ones with
- * no effect on another role, then larger long-year savings.
+ * no effect on another role, then larger long-year savings. A row short of asks with no suggestion says
+ * why in `held`: what it wants can't ride this vehicle, would replace part of the plan, would fire one of
+ * its own rules-out cells, is all in the plan already, or doesn't exist in the game.
  */
 export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): LedgerRow[] {
   const before = standingsFor(p, index, selection, vehicle);
@@ -703,16 +722,35 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
     const s = before.get(role)!;
     const shortfall = shortfallOf(s);
     let suggestions: LedgerSuggestion[] = [];
+    let held: HeldAsks | null = null;
     if (needed.has(role) && shortfall > 0 && !s.ruledOut.length) {
-      suggestions = index.options
-        .filter((o) => !selection.has(o.id) && eligibilityFor(p, o.id, vehicle).status !== 'ineligible')
-        .filter((o) => resolve(p, role, o.id, fires)?.stance === 'wants')
-        .filter((o) => selectWithChanges(index, selection, o.id).deselected.length === 0)
-        .filter((o) => afterAdding(o.id).standings.get(role)!.standing !== 'ruled-out')
-        .map((o): LedgerSuggestion => {
-          const after = afterAdding(o.id);
-          return { id: o.id, reopens: after.reopens, effects: effectsOf(p, role, needed, before, after.standings) };
-        })
+      // Every option the role wants that the plan doesn't count yet is a suggestion, or held back for a reason the row names.
+      const wanted = index.options.filter((o) => resolve(p, role, o.id, fires)?.stance === 'wants').map((o) => o.id);
+      const offVehicle: string[] = [];
+      const replacing: string[] = [];
+      const replaced = new Set<string>();
+      const undercut: string[] = [];
+      const candidates: LedgerSuggestion[] = [];
+      for (const id of wanted) {
+        if (!rides(p, id, vehicle)) {
+          offVehicle.push(id);
+          continue;
+        }
+        if (selection.has(id)) continue;
+        const { deselected } = selectWithChanges(index, selection, id);
+        if (deselected.length) {
+          replacing.push(id);
+          for (const d of deselected) replaced.add(d.option.id);
+          continue;
+        }
+        const after = afterAdding(id);
+        if (after.standings.get(role)!.standing === 'ruled-out') {
+          undercut.push(id);
+          continue;
+        }
+        candidates.push({ id, reopens: after.reopens, effects: effectsOf(p, role, needed, before, after.standings) });
+      }
+      suggestions = candidates
         .sort(
           (a, b) =>
             Number(a.reopens.length > 0) - Number(b.reopens.length > 0) ||
@@ -721,6 +759,17 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
             index.order.get(a.id)! - index.order.get(b.id)!,
         )
         .slice(0, 3);
+      if (!suggestions.length) {
+        const carrier = carrierFor(p, offVehicle, selection, vehicle);
+        held = {
+          offVehicle: carrier ? offVehicle.filter((id) => rides(p, id, carrier)) : [],
+          carrier,
+          replacing,
+          replaced: index.options.map((o) => o.id).filter((id) => replaced.has(id)),
+          undercut,
+          anyWanted: wanted.length > 0,
+        };
+      }
     }
     return {
       role,
@@ -732,6 +781,7 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
       shortfall,
       ruledOut: [...s.ruledOut],
       suggestions,
+      held,
     };
   });
 }
@@ -789,12 +839,44 @@ function shortfallText(p: Politics, n: number): string {
   return n === 0 ? copy.ledgerSettled : n === 1 ? copy.ledgerShortfallOne : countText(copy.ledgerShortfall, n);
 }
 
-/** A ledger row's lines, filled from content, and each suggestion's effects on other needed roles ("Then Senate Democrats: 1 more ask needed"). */
+/** Why a row short of asks offers no suggestion, as sentences (ux P2-1). */
+function describeHeld(p: Politics, index: DatasetIndex, row: LedgerRow, vehicle: Vehicle): string | null {
+  const held = row.held;
+  if (!held) return null;
+  const { copy } = p.content;
+  const actor = p.actorsByRole.get(row.role)!.inlineLabel;
+  const v = p.vehiclesById.get(vehicle)!;
+  const out: string[] = [];
+  if (held.offVehicle.length && held.carrier) {
+    const carrier = p.vehiclesById.get(held.carrier)!.short;
+    out.push(fill(copy.ledgerHeldVehicle, (n, form) => (n === 'options' ? titles(index, held.offVehicle) : n === 'vehicle' ? (form === 'short' ? v.short : v.name) : n === 'carrier' ? carrier : undefined)));
+  }
+  if (held.replacing.length) {
+    out.push(fill(copy.ledgerHeldReplace, (n) => (n === 'options' ? titles(index, held.replacing) : n === 'replaced' ? titles(index, held.replaced) : undefined)));
+  }
+  if (held.undercut.length) out.push(fill(copy.ledgerHeldUndercut, (n) => (n === 'options' ? titles(index, held.undercut) : undefined)));
+  if (!out.length) out.push(fill(held.anyWanted ? copy.ledgerHeldAllIn : copy.ledgerHeldNone, (n) => (n === 'actor' ? actor : undefined)));
+  return out.join(' ');
+}
+
+/**
+ * A ledger row's lines, filled from content: what it opposes and gets, the shortfall, a rules-out, why
+ * no suggestion is offered (`held`), and each suggestion's effects on other needed roles ("Then Senate
+ * Democrats: 1 more ask needed"). `vehicle` is the bill the ledger was computed on.
+ */
 export function describeLedgerRow(
   p: Politics,
   index: DatasetIndex,
   row: LedgerRow,
-): { opposed: string | null; wanted: string | null; shortfall: string; rulesOut: string | null; suggestions: Array<{ id: string; effects: string[] }> } {
+  vehicle: Vehicle,
+): {
+  opposed: string | null;
+  wanted: string | null;
+  shortfall: string;
+  rulesOut: string | null;
+  held: string | null;
+  suggestions: Array<{ id: string; effects: string[] }>;
+} {
   const { copy } = p.content;
   const actor = p.actorsByRole.get(row.role)!;
   const effect = (e: LedgerEffect) =>
@@ -806,6 +888,7 @@ export function describeLedgerRow(
     wanted: row.wanted.length ? fill(copy.ledgerWanted, (n) => (n === 'options' ? titles(index, row.wanted) : undefined)) : null,
     shortfall: shortfallText(p, row.shortfall),
     rulesOut: row.ruledOut.length ? fill(copy.ledgerRulesOut, (n) => (n === 'actor' ? actor.inlineLabel : n === 'options' ? titles(index, row.ruledOut) : undefined)) : null,
+    held: describeHeld(p, index, row, vehicle),
     suggestions: row.suggestions.map((sug) => ({ id: sug.id, effects: sug.effects.map(effect) })),
   };
 }

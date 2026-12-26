@@ -250,6 +250,11 @@ The user asked for more help with trades: a balance indicator and a member-by-me
   - Each chip says what adding it would cost every other needed role, in terms of needs: a higher shortfall ("Then Senate Democrats: 1 more ask needed"), a rules-out it would fire, or a slide in standing with no new need (e.g. supports → divided). One rule for every role.
   - A chip that would reopen a gap the plan has closed, in either year, is not hidden: it is listed after the others, under "Would reopen your gap:", with the reopened year in bold.
   - Order: chips that reopen no gap, then chips that cost no other needed role, then the largest FY2036 savings, then page order. (Dec 25, ux P1-1: a chip used to reopen a closed gap and lower another rating with no warning.)
+- **No chip, and why** (Dec 25, ux P2-1): when a needed role is short of asks but no chip qualifies, one muted line says what holds each of its asks back, from the same templates for every role:
+  - the bill can't carry it: the line names another bill that can, the one that carries the most of the plan, then the most of those asks (table order breaks ties), so the advice never drops the plan's own items;
+  - adding it would replace part of the plan: the line names what it would replace;
+  - adding it would fire one of the role's own rules-out cells;
+  - none left: every option the role wants is already in the plan, or no option in the game is listed as wanted by it.
 - **Balance bar** (`partyBalance`): per party, over its needed roles, with the President counted with his party as in the coverage audit. It holds counts only: opposed areas, wanted items, the shortfall, and roles with a rules-out.
 - **Tags** (`wantedBy`): the roles that want or are open to an option.
 - **Seat charts** (`chamberSeats`): seats by party per chamber from `procedure.json` (vacancies counted), the vehicle's threshold computed as for the gates, and each caucus's standing on the plan. Independents count with the caucus they sit with. **The chart shades seats by party standing. It is not a vote prediction:** every seat of a caucus gets the same shade. Member-level modeling stays deferred (§2, v2).
