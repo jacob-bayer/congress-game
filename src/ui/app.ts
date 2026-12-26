@@ -16,6 +16,8 @@ import {
   type VehicleChoice,
   type View,
 } from '../engine';
+import { createAnnouncer } from './announcer';
+import { copyFromButton } from './clipboard';
 import { createCompletion } from './completion';
 import { externalLink, h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
@@ -40,30 +42,6 @@ export interface AppOptions {
 function shareUrl(hash: string): string {
   const { origin, pathname, search } = window.location;
   return `${origin}${pathname}${search}${hash ? `#${hash}` : ''}`;
-}
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Clipboard API unavailable (insecure context, old browser, permission): fall back to a hidden
-    // textarea. Selecting it steals focus, so give focus back to whatever had it (the button).
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const area = h('textarea', { readonly: true, 'aria-hidden': 'true', tabindex: '-1', class: 'clipboard-fallback' });
-    area.value = text;
-    document.body.append(area);
-    area.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      ok = false;
-    }
-    area.remove();
-    previous?.focus({ preventScroll: true });
-    return ok;
-  }
 }
 
 export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOptions = {}) {
@@ -95,55 +73,35 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   /** The share link's hash: the plan, plus the view and vehicle when the political layer is on. */
   const currentHash = () => encodeShare(index, selection, politics ? { view, vehicle } : {});
 
-  // The one live region: every change is announced here, in a single message.
-  const status = h('div', { class: 'visually-hidden', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
-  let announceTimer = 0;
-  const announce = (message: string) => {
-    // Clear first so repeating the same message is still announced.
-    window.clearTimeout(announceTimer);
-    status.textContent = '';
-    // While a panel is open the page behind it is inert, its live region too: speak from the panel.
-    const region = layer?.liveRegion() ?? status;
-    region.textContent = '';
-    announceTimer = window.setTimeout(() => (region.textContent = message), 50);
-  };
+  // Every change is announced in one message (announcer.ts), from the open panel if there is one.
+  const announcer = createAnnouncer(() => layer?.liveRegion() ?? null);
+  const announce = announcer.announce;
 
   // A visible notice that fades, for changes the player might not see: overlapping options
   // deselected elsewhere on the page, or stale ids in a link. Screen readers get the same text
-  // through `status`. Reset's notice also offers Undo.
+  // through the live region. Reset's notice also offers Undo.
   const toast = createToast();
-  const showNotice = (message: string) => toast.show(message);
-
-  const copyTimers = new WeakMap<HTMLButtonElement, number>();
-  /** Copies text, then shows the result on the button for 2 seconds and announces it. */
-  async function copyFrom(button: HTMLButtonElement, text: string, labels: { idle: string; done: string; announced: string; failed: string }) {
-    const ok = await copyText(text);
-    window.clearTimeout(copyTimers.get(button));
-    button.textContent = ok ? labels.done : 'Copy failed';
-    announce(ok ? labels.announced : labels.failed);
-    copyTimers.set(button, window.setTimeout(() => (button.textContent = labels.idle), 2000));
-  }
 
   async function copyLink(button: HTMLButtonElement) {
     if (selection.size === 0) return;
-    await copyFrom(button, shareUrl(currentHash()), {
+    await copyFromButton(button, shareUrl(currentHash()), {
       idle: 'Copy link',
       done: 'Link copied',
       announced: 'Link to your plan copied to the clipboard.',
       failed: 'Could not copy the link. Copy it from the address bar instead.',
-    });
+    }, announce);
   }
 
   /** "Copy summary" (O-7): a factual paragraph about the plan, then its link. */
   async function copySummary(button: HTMLButtonElement) {
     if (selection.size === 0) return;
     const text = planSummary({ title: dataset.title, totals, choices: selection.size, url: shareUrl(currentHash()) });
-    await copyFrom(button, text, {
+    await copyFromButton(button, text, {
       idle: 'Copy summary',
       done: 'Summary copied',
       announced: 'A summary of your plan, with its link, copied to the clipboard.',
       failed: 'Could not copy the summary.',
-    });
+    }, announce);
   }
 
   /**
@@ -221,7 +179,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     const overlaps = describeDeselections(change.deselected);
     if (overlaps.length) {
       parts.push(...overlaps);
-      showNotice(overlaps.join(' '));
+      toast.show(overlaps.join(' '));
     }
     parts.push(progress());
     if (totals.done && !wasDone) parts.push('You closed both gaps. Your plan summary is at the end of the page.');
@@ -310,7 +268,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       notes,
     ),
     toast.el,
-    status,
+    announcer.el,
     ...(layer?.sheets ?? []),
     ...(feedback ? [feedback.dialog] : []),
   );
@@ -394,7 +352,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     // Someone else's link, or an entry from before one: it says what to show.
     pageHistory.adopt();
     const notices = linkNotices(decoded);
-    if (notices.length) showNotice(notices.join(' '));
+    if (notices.length) toast.show(notices.join(' '));
     const parts = [...notices];
     const planChanged = encodeShare(index, decoded.selection) !== encodeShare(index, selection);
     const viewChanged = !!layer && decoded.view !== view;
@@ -479,7 +437,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   if (initialNotices.length) {
     const message = initialNotices.join(' ');
     if (initial.unknown.length) console.warn(`Unknown ids: ${initial.unknown.join(', ')}`);
-    showNotice(message);
+    toast.show(message);
     announce(message);
   }
 }
