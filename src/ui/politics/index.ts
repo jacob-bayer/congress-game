@@ -19,7 +19,7 @@ import { createDebrief } from './debrief';
 import type { AssessmentDisplay } from './display';
 import { createCompactGates, createGateStrip } from './gate-strip';
 import { renderMethod } from './method';
-import { createSheet } from './sheet';
+import { createSheetGroup } from './sheet';
 import { createStanceBlock } from './stance-line';
 import { renderStandTable, type StandTableDisplay } from './stand-table';
 import { fill, formatDate } from './text';
@@ -46,10 +46,11 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   /** The neutral state for an empty plan (lead decision): no rating until something is picked. */
   const emptyText = copy.emptyPlan;
 
-  // ---- Panels: drawer on desktop, bottom sheet on phones
-  const debriefSheet = createSheet({ id: 'debrief', title: copy.debriefTitle });
-  const tableSheet = createSheet({ id: 'stand-table', title: copy.tableTitle, wide: true });
-  const methodSheet = createSheet({ id: 'method', title: copy.methodTitle, wide: true });
+  // ---- Panels: drawer on desktop, bottom sheet on phones; at most one open at a time
+  const panels = createSheetGroup();
+  const debriefSheet = panels.create({ id: 'debrief', title: copy.debriefTitle });
+  const tableSheet = panels.create({ id: 'stand-table', title: copy.tableTitle, wide: true });
+  const methodSheet = panels.create({ id: 'method', title: copy.methodTitle, wide: true });
   const debrief = createDebrief(index, p, { onLoad: actions.onLoad }, emptyText);
   debriefSheet.body.append(debrief.el);
 
@@ -81,8 +82,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       tableSheet.body.append(renderStandTable(standTable()));
       tableBuilt = true;
     }
-    methodSheet.close();
-    debriefSheet.close();
     tableSheet.open(from);
   };
   const openMethod = (from: HTMLElement | null) => {
@@ -90,8 +89,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       methodSheet.body.append(renderMethod(p));
       methodBuilt = true;
     }
-    tableSheet.close();
-    debriefSheet.close();
     methodSheet.open(from);
   };
 
@@ -104,8 +101,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
   const openDebrief = (from: HTMLElement | null) => {
     if (!assessment || !totals) return;
-    tableSheet.close();
-    methodSheet.close();
     debrief.render(selection, totals, assessment, choice);
     debriefSheet.open(from);
     renderTrades();
@@ -221,7 +216,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     focusLaw: () => toggle.el.querySelector<HTMLButtonElement>('[data-view="law"]'),
     focusBudget: () => splitLink,
     closeAll() {
-      for (const s of [debriefSheet, tableSheet, methodSheet]) s.close();
+      panels.closeAll();
     },
     /** The player changed the plan by hand: a pending "Back to my plan" no longer applies. */
     planEdited() {

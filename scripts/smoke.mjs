@@ -366,6 +366,28 @@ try {
     await page.evaluate((h) => (location.hash = h), planPart);
     await page.waitForTimeout(150);
     same(await liveText(), 'Your budget', 'a hash change back to "Your budget" is announced');
+
+    // ---- debrief package: panels, the debrief, the gate strip, the vehicle line and the filter ----
+    console.log('panels and debrief');
+    const dp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    dp.on('pageerror', (e) => errors.push(e.message));
+    await dp.goto(`${base}${polQuery}#s=${polQuery ? 'p1' : 'd1'}&v=law`);
+    await dp.waitForSelector('.stance');
+    const panelState = () =>
+      dp.evaluate(() => ({
+        open: [...document.querySelectorAll('dialog.sheet[open]')].map((d) => d.id),
+        locked: document.documentElement.classList.contains('has-sheet'),
+        focus: document.activeElement?.textContent?.trim().slice(0, 20) ?? '',
+      }));
+    // B4: one panel replacing another keeps the page locked once the first one's close event lands.
+    await dp.locator('.vehicle-line button', { hasText: 'How we rate' }).first().click();
+    await dp.evaluate(() => [...document.querySelectorAll('.vehicle-line button')].find((b) => b.textContent.includes('Where they stand')).click());
+    await dp.waitForTimeout(80);
+    same(await panelState(), { open: ['stand-table'], locked: true, focus: 'Where they stand' }, 'opening one panel from another closes the first and keeps the page locked');
+    await dp.keyboard.press('Escape');
+    await dp.waitForTimeout(80);
+    same(await panelState(), { open: [], locked: false, focus: 'Where they stand ▸' }, 'closing it unlocks the page and returns focus to its opener');
+    await dp.close();
   }
 
   same(errors, [], 'no page errors');
