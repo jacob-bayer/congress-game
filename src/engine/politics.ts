@@ -17,6 +17,7 @@ export {
   describeBalance,
   describeConcession,
   describeLedgerRow,
+  describeLedgerScope,
   describeLeftOut,
   describeReason,
   describeSeatThreshold,

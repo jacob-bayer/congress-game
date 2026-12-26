@@ -393,6 +393,22 @@ try {
     }));
     check(offsetGlyphs.rows > 0 && offsetGlyphs.half === 0 && offsetGlyphs.key === 1, `a trade in place has its own glyph: ${JSON.stringify(offsetGlyphs)}`);
     check(offsetGlyphs.notNeeded.length > 0, `a side the bill doesn't need is named: ${JSON.stringify(offsetGlyphs.notNeeded)}`);
+    const visibleScopes = () => tr.$$eval('.trades-scope', (cs) => cs.filter((c) => c.offsetParent !== null).map((c) => c.closest('#debrief .ledger') ? 'debrief rows' : c.closest('#debrief') ? 'debrief visuals' : 'ledger'));
+    same(await visibleScopes(), [], 'no scope caption when the bill carries the whole plan');
+    // When the chosen bill can't carry part of the plan, the ledger, its balance and the seat chart say they rate
+    // only what it carries: one caption over the ledger, and in the debrief one over the balance and seat chart
+    // and one over the rows.
+    await tr.goto('about:blank');
+    await tr.goto(`${base}#s=o1.d1.h11.r1&v=law&veh=funding-bill`);
+    await tr.waitForSelector('.trades .ledger-row');
+    same(await visibleScopes(), ['ledger'], 'a bill that cannot carry the whole plan puts one scope caption over the ledger');
+    await tr.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
+    await tr.waitForTimeout(200);
+    const debriefScopes = await tr.$$eval('#debrief .trades-scope', (cs) => cs.filter((c) => !c.hidden).map((c) => ({ text: c.textContent, beforeSeats: !!(c.compareDocumentPosition(document.querySelector('#debrief .seat-chart')) & Node.DOCUMENT_POSITION_FOLLOWING) })));
+    check(
+      debriefScopes.length === 2 && debriefScopes.every((c) => /2 of 4/.test(c.text)) && debriefScopes[0].beforeSeats,
+      `the debrief has the caption above the seat chart and above the rows: ${JSON.stringify(debriefScopes)}`,
+    );
     await tr.close();
 
     // Back to "Your budget": the hash drops the view, and an old-style link still opens the budget view.

@@ -3,6 +3,7 @@
  * template from data/content/politics-2026.json with option titles, actor and party labels and numbers.
  */
 import type { DatasetIndex } from './dataset';
+import { selectedOptions, type Selection } from './engine';
 import type { FactSource } from './facts';
 import type {
   ChamberSeats,
@@ -19,7 +20,7 @@ import type {
   Vehicle,
   Window,
 } from './politics-types';
-import { resolveSource } from './politics-cells';
+import { resolveSource, ridingOptions } from './politics-cells';
 import { PARAM_FORMS, TEMPLATE_PARAMS } from './politics-validate';
 import { fillTemplate, joinList } from './template';
 
@@ -197,6 +198,20 @@ export function describeLedgerRow(
     notNeeded: row.needed ? null : describeNotNeeded(p, row.role, vehicle),
     suggestions: row.suggestions.map((sug) => ({ id: sug.id, effects: sug.effects.map(effect) })),
   };
+}
+
+/**
+ * The caption over the ledger and the seat chart when the bill can't carry the whole plan: they rate only the
+ * options it carries (as the gates do), so say how many those are. Null when it carries every choice.
+ */
+export function describeLedgerScope(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): string | null {
+  const plan = selectedOptions(index, selection);
+  const count = ridingOptions(p, plan, vehicle).length;
+  if (count === plan.length) return null;
+  const v = p.vehiclesById.get(vehicle)!;
+  return fillTemplate(p.content.copy.ledgerScope, (n, form) =>
+    n === 'vehicle' ? (form === 'short' ? v.short : v.name) : n === 'count' ? count.toLocaleString('en-US') : n === 'total' ? plan.length.toLocaleString('en-US') : undefined,
+  );
 }
 
 /** The balance bar's label for one party. */
