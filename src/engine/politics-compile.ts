@@ -27,6 +27,7 @@ import {
 import { validatePoliticsContent, validatePositions, validateProcedure } from './politics-validate';
 import { fillTemplate } from './template';
 import type { Option } from './types';
+import { FULL_DATE_PATTERN } from './validation';
 
 export class PoliticsError extends Error {
   constructor(readonly problems: string[]) {
@@ -215,7 +216,7 @@ export function compilePolitics(rawFacts: RawPoliticsFacts, rawContent: unknown,
     if (v.deadline === undefined) return;
     const value = claims.get(v.deadline)?.value;
     if (!claims.has(v.deadline)) problems.push(`content.vehicles[${i}] (${v.id}): claim "${v.deadline}" is not in data/facts/context.json`);
-    else if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) problems.push(`content.vehicles[${i}] (${v.id}): claim "${v.deadline}" has no YYYY-MM-DD value`);
+    else if (typeof value !== 'string' || !FULL_DATE_PATTERN.test(value)) problems.push(`content.vehicles[${i}] (${v.id}): claim "${v.deadline}" has no YYYY-MM-DD value`);
   });
   for (const id of content.staleness.deadlines) if (!claims.has(id)) problems.push(`content.staleness.deadlines: claim "${id}" is not in data/facts/context.json`);
 

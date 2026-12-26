@@ -22,6 +22,7 @@ import {
   type Vehicle,
 } from './politics-types';
 import type { Option } from './types';
+import { FULL_DATE_PATTERN } from './validation';
 
 // ---- Ratings ----------------------------------------------------------------------------------------
 
@@ -67,7 +68,6 @@ export function resolveSource(p: Politics, s: FactSource): ResolvedSource {
   return r;
 }
 
-const FULL_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** Days since 1970 for "2026", "2026-12" or "2026-12-10" (partial dates count from their start). */
 function dayNumber(date: string): number {
   const [y, m = '01', d = '01'] = date.split('-');
@@ -83,7 +83,7 @@ export function staleInfo(p: Politics, pos: CompiledPosition, today: string): St
   let deadline: string | undefined;
   for (const id of deadlines) {
     const value = p.claims.get(id)?.value;
-    if (typeof value !== 'string' || !FULL_DATE.test(value)) continue; // e.g. "FY2028": no exact date to count down to
+    if (typeof value !== 'string' || !FULL_DATE_PATTERN.test(value)) continue; // e.g. "FY2028": no exact date to count down to
     const until = dayNumber(value) - t;
     if (until >= 0 && until <= staleness.deadlineWithinDays) {
       limitDays = staleness.nearDeadlineDays;
