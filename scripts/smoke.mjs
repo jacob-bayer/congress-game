@@ -410,6 +410,18 @@ try {
       c = await covered();
       same([c.hash, c.covered, c.focus], [`#s=${small}`, false, `opt-${small}`], '"Use this instead" swaps it in and keeps focus on its row');
     }
+    // The intro leads with the task (desktop shows the context too); the 2010 fixture has no task line.
+    const masthead = () =>
+      bl.evaluate(() => ({
+        first: document.querySelector('.masthead h1')?.nextElementSibling?.className ?? '',
+        intro: !!document.querySelector('.masthead .intro')?.offsetParent,
+        toggle: !!document.querySelector('.intro-toggle')?.offsetParent,
+      }));
+    same(await masthead(), { first: 'task', intro: true, toggle: false }, 'desktop: the task line comes first, then the context');
+    await bl.goto(`${base}?data=2010`);
+    await bl.waitForSelector('.option');
+    same(await masthead(), { first: 'intro', intro: true, toggle: false }, 'the 2010 fixture keeps its plain intro');
+
     // Per-option sources: a link on every option that has one, an "Estimate" tag exactly where the
     // figures aren't CBO's own year values; following the link doesn't tick the box.
     await bl.goto(base);
@@ -462,6 +474,12 @@ try {
       };
     });
     check(stacked.nameShare >= 95 && stacked.amountsBelow && stacked.overflow === 0, `the phone completion table stacks each choice: ${JSON.stringify(stacked)}`);
+
+    // On a phone the context folds behind "More context".
+    const fold = () => blPhone.evaluate(() => [!!document.querySelector('.masthead .intro').offsetParent, document.querySelector('.intro-toggle').getAttribute('aria-expanded')]);
+    same(await fold(), [false, 'false'], 'phone: the context starts folded under the task');
+    await blPhone.click('.intro-toggle');
+    same(await fold(), [true, 'true'], '"More context" shows it');
     await blPhone.close();
   }
 

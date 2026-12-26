@@ -145,6 +145,7 @@ export function compileDataset(facts: Facts, content: Content): Dataset {
     categories,
   };
   if (content.placeholder !== undefined) dataset.placeholder = content.placeholder;
+  if (content.task !== undefined) dataset.task = content.task;
   if (content.credits !== undefined) dataset.credits = content.credits;
 
   try {

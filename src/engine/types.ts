@@ -73,6 +73,8 @@ export interface Dataset {
   /** Marks dummy content; the UI shows a banner. */
   placeholder?: boolean;
   title: string;
+  /** The player's task in one sentence, shown first (in bold) under the title. Optional. */
+  task?: string;
   intro: string;
   /** e.g. "billions of 2010 dollars". */
   unit: string;

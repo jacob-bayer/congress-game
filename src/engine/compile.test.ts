@@ -88,6 +88,15 @@ describe('compileDataset', () => {
     expect(compileDataset(facts, content).boxScale).toBe(50); // 3,200 / 10 = 320 > 100
   });
 
+  it('passes the optional task line through, and rejects an empty one', () => {
+    const { facts, content } = parts();
+    expect(compileDataset(facts, content).task).toBeUndefined();
+    content.task = 'Close both gaps.';
+    expect(compileDataset(facts, content).task).toBe('Close both gaps.');
+    content.task = '';
+    expect(validateContent(content)).toContain('content: "task" must be a non-empty string');
+  });
+
   it('shows a citation only when the content gives the option a source label', () => {
     const { facts, content } = parts();
     const ds = compileDataset(facts, content);

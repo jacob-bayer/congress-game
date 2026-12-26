@@ -120,6 +120,7 @@ export function parseDataset(raw: unknown): Dataset {
     if (!isNonEmptyString(raw[key])) fail(`"${key}" must be a non-empty string`);
   }
   if (raw.placeholder !== undefined && typeof raw.placeholder !== 'boolean') fail('"placeholder" must be a boolean');
+  if (raw.task !== undefined && !isNonEmptyString(raw.task)) fail('"task" must be a non-empty string');
   if (raw.credits !== undefined && typeof raw.credits !== 'string') fail('"credits" must be a string');
 
   const years = raw.years;

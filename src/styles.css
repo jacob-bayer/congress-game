@@ -288,6 +288,50 @@ a {
   font: 400 17px/1.5 var(--serif);
   color: var(--text);
 }
+/* The task in one sentence, before the context (src/ui/masthead.ts). */
+.task {
+  margin: 0 0 10px;
+  max-width: 40em;
+  font: 700 18px/1.4 var(--serif);
+  color: var(--ink);
+}
+/* Phones only: folds the context paragraph so the first option shows on the first screen. */
+.intro-toggle {
+  display: none;
+  min-height: 44px;
+  margin: -6px 0 0;
+  padding: 0;
+  font: 14px var(--sans);
+  color: var(--link);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.intro-toggle::after {
+  content: ' ▸';
+  display: inline-block;
+  margin-left: 4px;
+  text-decoration: none;
+}
+.intro-toggle[aria-expanded='true']::after {
+  transform: rotate(90deg);
+}
+@media (max-width: 719.98px) {
+  .task {
+    font-size: 17px;
+  }
+  .intro-toggle {
+    display: block;
+  }
+  .masthead.has-task:not(.is-expanded) .intro {
+    display: none;
+  }
+  .masthead.has-task .intro {
+    margin-bottom: 4px;
+  }
+}
 .placeholder-banner {
   margin: 0 0 16px;
   padding: 8px 12px;

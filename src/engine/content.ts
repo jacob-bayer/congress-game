@@ -56,6 +56,8 @@ export interface Content {
   id: string;
   placeholder?: boolean;
   title: string;
+  /** The player's task in one sentence, shown first under the title (before `intro`). */
+  task?: string;
   intro: string;
   notes: string[];
   credits?: string;
@@ -112,6 +114,7 @@ export function validateContent(raw: unknown): string[] {
     if (!isNonEmptyString(raw[key])) problems.add(`content: "${key}" must be a non-empty string`);
   }
   if (raw.placeholder !== undefined && typeof raw.placeholder !== 'boolean') problems.add('content: "placeholder" must be true or false');
+  if (raw.task !== undefined && !isNonEmptyString(raw.task)) problems.add('content: "task" must be a non-empty string');
   if (raw.credits !== undefined && typeof raw.credits !== 'string') problems.add('content: "credits" must be a string');
   if (!Array.isArray(raw.notes) || !raw.notes.every((n) => typeof n === 'string')) problems.add('content: "notes" must be an array of strings');
   if (!Array.isArray(raw.sources)) problems.add('content: "sources" must be an array');
