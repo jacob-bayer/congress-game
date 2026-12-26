@@ -21,13 +21,17 @@ export interface StandTableDisplay {
 }
 
 function cell(c: CellDisplay): HTMLElement {
-  const word = h('span', { class: 'stand-word' }, c.stanceLabel);
+  // "No public position found" in most cells would crowd out the positions there are (and pushed the
+  // last column out of the drawer): those cells show the "?" glyph, explained by the key, with the
+  // words kept for screen readers and as a tooltip.
+  const none = c.stance === 'none';
+  const word = h('span', { class: none ? 'stand-word is-none' : 'stand-word' }, c.stanceLabel);
   const source = c.sources.find((s) => s.url);
   const label = source ? h('a', { href: source.url!, target: '_blank', rel: 'noopener noreferrer', title: source.text }, word) : word;
   return h(
     'td',
     null,
-    h('span', { class: 'stand-cell' }, stanceGlyph(c.stance, { inferred: c.inferred }), label),
+    h('span', { class: none ? 'stand-cell is-none' : 'stand-cell', ...(none ? { title: c.stanceLabel } : {}) }, stanceGlyph(c.stance, { inferred: c.inferred }), label),
     // Keep "Nov 10," together so narrow phone columns wrap a date onto two lines, not three.
     c.date && h('span', { class: c.stale ? 'stand-date is-stale-text' : 'stand-date' }, c.date.replace(/^(\S+) /, '$1\u00a0')),
   );

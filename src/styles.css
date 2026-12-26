@@ -1875,8 +1875,23 @@ html.has-sheet {
 }
 .stand-cell {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 5px;
+}
+.stand-cell .glyph {
+  /* On the first line's center when a long word ("Has ruled it out") wraps in a narrow column. */
+  margin-top: 0.15em;
+}
+.stand-cell.is-none .glyph {
+  color: var(--muted);
+}
+/* Unknown cells: the "?" alone on every screen; the words stay for screen readers. */
+.stand-word.is-none {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
 }
 .stand-date {

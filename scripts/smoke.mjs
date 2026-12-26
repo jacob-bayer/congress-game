@@ -385,6 +385,20 @@ try {
       const noneWhy = sp.locator(`.stance[data-id="${lines[0]?.id}"] .stance-why`);
       await noneWhy.click();
       same(await sp.locator(`.stance[data-id="${lines[0]?.id}"] .why-item`).count(), 5, 'its "Why" still lists the five actors');
+      // "Where they stand" fits its drawer on desktop and iPad: all five actor columns, no sideways scroll.
+      for (const width of [1280, 820]) {
+        await sp.setViewportSize({ width, height: 900 });
+        await sp.locator('.vehicle-line button', { hasText: 'Where they stand' }).first().click();
+        await sp.waitForTimeout(150);
+        const fit = await sp.evaluate(() => {
+          const wrap = document.querySelector('#stand-table .stand-wrap');
+          const last = document.querySelector('#stand-table thead th:last-child').getBoundingClientRect();
+          return { overflow: wrap.scrollWidth - wrap.clientWidth, lastInside: last.right <= wrap.getBoundingClientRect().right + 1 };
+        });
+        same(fit, { overflow: 0, lastInside: true }, `"Where they stand" fits the drawer at ${width}px`);
+        await sp.keyboard.press('Escape');
+        await sp.waitForTimeout(80);
+      }
       await sp.close();
     }
   }
