@@ -19,12 +19,13 @@ import { createViewToggle, linkButton } from './controls';
 import { createDebrief, type LoadKind } from './debrief';
 import type { AssessmentDisplay } from './display';
 import { createCompactGates, createGateStrip } from './gate-strip';
+import { createLedger } from './ledger';
 import { renderMethod } from './method';
+import { createSeatChart } from './seat-chart';
 import { createSheetGroup } from './sheet';
 import { createStanceBlock } from './stance-line';
 import { renderStanceKey, renderStandTable, type LegendItem, type StandTableDisplay } from './stand-table';
 import { fill, formatDate } from './text';
-import { createLedger, createSeatChart } from './trades';
 import { createVehicleLine } from './vehicle-line';
 
 export interface PoliticsLayerActions {
@@ -60,16 +61,13 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   const trades = h('section', { class: 'trades law-only', 'aria-label': copy.ledgerTitle }, ledger.el);
   // "Ask" is used everywhere in this view: say once, under the ledger's heading, what one is (ux P2-6).
   const asksNote = h('p', { class: 'caption asks-note' }, copy.asksExplained);
-  const ledgerHeading = ledger.el.querySelector('.ledger-title');
-  if (ledgerHeading) ledgerHeading.after(asksNote);
-  else trades.append(asksNote);
+  ledger.heading.after(asksNote);
   const debriefLedger = createLedger((id) => actions.onAdd(id), { id: 'ledger-debrief' });
   const seatChart = createSeatChart();
   // In the debrief the pictures come first (ux P2-4): the ledger's balance of asks moves up beside the
   // seat charts, and the ledger's rows follow as "What each side needs". The ledger still updates its
   // own balance element wherever it sits.
-  const debriefBalance = debriefLedger.el.querySelector<HTMLElement>('.balance');
-  debrief.slots.visuals.append(...(debriefBalance ? [debriefBalance] : []), seatChart.el);
+  debrief.slots.visuals.append(debriefLedger.balance, seatChart.el);
   debrief.slots.needs.append(debriefLedger.el);
   const renderTrades = () => {
     if (!assessment) return;

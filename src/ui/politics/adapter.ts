@@ -30,8 +30,22 @@ import {
   tradeLedger,
   wantedBy,
 } from '../../engine';
-import type { ChamberSeatsDisplay, LedgerDisplay, LedgerRowDisplay, SuggestionDisplay } from './trades';
-import type { ActorDisplay, AssessmentDisplay, CellDisplay, ConcessionDisplay, LinkDisplay, ListDisplay, OptionDisplay, RatingDisplay, ReasonDisplay, StepDisplay } from './display';
+import type {
+  ActorDisplay,
+  AssessmentDisplay,
+  CellDisplay,
+  ChamberSeatsDisplay,
+  ConcessionDisplay,
+  LedgerDisplay,
+  LedgerRowDisplay,
+  LinkDisplay,
+  ListDisplay,
+  OptionDisplay,
+  RatingDisplay,
+  ReasonDisplay,
+  StepDisplay,
+  SuggestionDisplay,
+} from './display';
 import { fill, formatDate } from './text';
 
 /**
