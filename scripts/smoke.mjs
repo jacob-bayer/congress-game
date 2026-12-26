@@ -1038,6 +1038,16 @@ async function fixPolitics() {
   check(states.strip.length > 0 && states.strip.every((b) => b && b.length > 0), `each "Needs a trade" step in the strip names its state: ${JSON.stringify(states.strip)}`);
   check(states.picker.length > 0 && states.picker.every((t) => /Needs a trade \(.+\)/.test(t)), `the bill picker names the state too: ${JSON.stringify(states.picker)}`);
   check(/Trade in place: no more asks needed/.test(states.offsetRow), `the ledger's offset row uses the key's words: "${states.offsetRow}"`);
+  // P3 #4, #14, #5, #1: the ledger key is labelled; the strip's separators aren't read aloud; a Why row says its
+  // date once, with the short evidence label; the entry link uses the view's own name.
+  const polish = await fp.evaluate(() => ({ key: document.querySelector('.trades .ledger-key')?.textContent ?? '', entry: document.querySelector('.split-link')?.textContent ?? '' }));
+  check(/^Key:/.test(polish.key), `the ledger's key is labelled: "${polish.key}"`);
+  same(polish.entry, 'Could it pass? ▸', 'the entry link uses the view\'s name');
+  const stripAria = await fp.locator('.gate-strip .gates').ariaSnapshot();
+  check(!/listitem: "?·/.test(stripAria), `the strip's steps read without a "·": ${JSON.stringify(stripAria.split('\n').map((l) => l.trim()))}`);
+  await fp.locator('.stance[data-id="o1"] .stance-why').click();
+  const metas = await fp.$$eval('.stance[data-id="o1"] .why-meta', (ms) => ms.map((m) => m.textContent));
+  check(metas.length > 0 && metas.every((m) => (m.match(/\b[A-Z][a-z]{2} \d{1,2}, \d{4}/g) ?? []).length <= 1 && !/\(a budget/.test(m)), `each Why row says its date once, with a short evidence label: ${JSON.stringify(metas)}`);
   await vehicleButton(fp, 'Check my plan').click();
   await fp.waitForTimeout(150);
   const debrief = await fp.evaluate(() => ({
