@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Option } from '../engine';
-import { coveredNote, replacesNote } from './sections';
+import { coveredNote, estimateNote, isEstimate, replacesNote } from './sections';
 
 const opt = (id: string, title: string): Option => ({ type: 'option', id, title, savings: { '2030': 1, '2036': 2 }, kind: 'spending' });
 const big = opt('big', 'Cut the whole budget');
@@ -35,5 +35,22 @@ describe('covered options (P2-3)', () => {
   it('says what picking a bigger option replaces', () => {
     expect(replacesNote([third])).toBe('Choosing it replaces “Trim grants” in your plan.');
     expect(replacesNote([])).toBeNull();
+  });
+});
+
+describe('per-option sources (P2-16)', () => {
+  it('tags every figure that is not a CBO year value as an estimate', () => {
+    expect(isEstimate({ ...big, confidence: 'cbo-year' })).toBe(false);
+    for (const confidence of ['cbo-10yr-estimated-years', 'secondary', 'scaled', 'rough']) {
+      expect(isEstimate({ ...big, confidence }), confidence).toBe(true);
+    }
+  });
+
+  it('never tags a dataset that has no confidence levels (the 2010 fixture)', () => {
+    expect(isEstimate(big)).toBe(false);
+  });
+
+  it('explains the tag with the dataset years', () => {
+    expect(estimateNote(['2030', '2036'])).toBe('Not the Congressional Budget Office’s own figures for 2030 and 2036; derived from the source.');
   });
 });

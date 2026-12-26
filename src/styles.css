@@ -942,6 +942,40 @@ a {
   }
 }
 
+/* Per-option citation: "Estimate" where the figures aren't CBO's own year values, then the source. */
+.opt-source {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.opt-source-link {
+  color: var(--muted);
+  text-decoration-color: var(--rule);
+  text-underline-offset: 2px;
+}
+.opt-source-link:hover {
+  color: var(--link);
+  text-decoration-color: currentColor;
+}
+.opt-source-link .ext {
+  text-decoration: none;
+}
+.estimate-tag {
+  display: inline-block;
+  margin-right: 2px;
+  padding: 0 5px;
+  font: 700 9.5px/1.6 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  vertical-align: 1px;
+  cursor: help;
+}
+
 /* ---------- Bottom actions, completion panel, notes ---------- */
 
 /* Only where the scoreboard (and its buttons) scrolls away: narrow or short screens. */

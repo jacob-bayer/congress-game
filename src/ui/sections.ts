@@ -80,6 +80,49 @@ export function replacesNote(includes: readonly Option[]): string | null {
   return includes.length ? `Choosing it replaces ${quotedList(includes)} in your plan.` : null;
 }
 
+/**
+ * True when an option's figures aren't CBO's own values for each target year (facts `confidence`
+ * other than `cbo-year`): another group's estimate, a 10-year total spread over the years, a
+ * scaled or a rough calculation. Datasets without `confidence` (the 2010 fixture) never say so.
+ */
+export function isEstimate(option: Option): boolean {
+  return option.confidence !== undefined && option.confidence !== 'cbo-year';
+}
+
+/** Why an option carries the "Estimate" tag, for its tooltip and for screen readers. */
+export function estimateNote(years: readonly string[]): string {
+  return `Not the Congressional Budget Office’s own figures for ${years.join(' and ')}; derived from the source.`;
+}
+
+/**
+ * The option's citation line: an "Estimate" tag where it applies, then "Source: …", linked when
+ * the source has a URL. Inside the row's <label>: a link there follows the link and never ticks
+ * the box. Null when the option has neither.
+ */
+function sourceLine(option: Option, years: readonly string[]): HTMLElement | null {
+  const estimate = isEstimate(option);
+  if (!option.source && !estimate) return null;
+  const tag = estimate
+    ? [
+        h('span', { class: 'estimate-tag', title: estimateNote(years) }, 'Estimate'),
+        h('span', { class: 'visually-hidden' }, `: ${estimateNote(years)}`),
+        option.source ? ' ' : null,
+      ]
+    : null;
+  const cite = option.source
+    ? option.source.url
+      ? h(
+          'a',
+          { class: 'opt-source-link', href: option.source.url, target: '_blank', rel: 'noopener noreferrer' },
+          `Source: ${option.source.text}`,
+          h('span', { class: 'ext', 'aria-hidden': 'true' }, ' ↗'),
+          h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),
+        )
+      : h('span', { class: 'opt-source-text' }, `Source: ${option.source.text}`)
+    : null;
+  return h('span', { class: 'opt-source' }, tag, cite);
+}
+
 function kindPhrase(option: Option): string {
   if (addsToDeficit(option)) return '';
   const fraction = taxFraction(option);
@@ -151,6 +194,7 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
         note && h('span', { class: 'kind-note' }, note),
         overlapNote && h('span', { class: 'overlap-note', id: `${base}-overlap` }, overlapNote),
         replaces,
+        sourceLine(option, years),
         h('span', { class: 'visually-hidden', id: `${base}-sr` }, `${amountsPhrase(option, years)} ${kindPhrase(option)}`.trim()),
       ),
       h(

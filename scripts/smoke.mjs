@@ -410,6 +410,31 @@ try {
       c = await covered();
       same([c.hash, c.covered, c.focus], [`#s=${small}`, false, `opt-${small}`], '"Use this instead" swaps it in and keeps focus on its row');
     }
+    // Per-option sources: a link on every option that has one, an "Estimate" tag exactly where the
+    // figures aren't CBO's own year values; following the link doesn't tick the box.
+    await bl.goto(base);
+    await bl.waitForSelector('.option');
+    const cites = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      const shown = (sel) => [...document.querySelectorAll(sel)].map((e) => e.closest('.option').dataset.id);
+      return {
+        links: shown('.opt-source-link'),
+        withUrl: index.options.filter((o) => o.source?.url).map((o) => o.id),
+        tags: shown('.estimate-tag'),
+        estimates: index.options.filter((o) => o.confidence && o.confidence !== 'cbo-year').map((o) => o.id),
+      };
+    });
+    same(cites.links, cites.withUrl, `every option with a source links to it (${cites.links.length})`);
+    same(cites.tags, cites.estimates, `"Estimate" tags the options whose figures aren't CBO year values (${cites.tags.length})`);
+    const first = await bl.$eval('.opt-source-link', (a) => a.closest('.option').dataset.id);
+    await bl.context().route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+    const tab = bl.context().waitForEvent('page', { timeout: 3000 }).catch(() => null);
+    await bl.click(`.option[data-id="${first}"] .opt-source-link`);
+    const opened = await tab;
+    await opened?.close();
+    check(!!opened && !(await bl.isChecked(`#opt-${first}`)), `a source link opens a new tab and doesn't tick ${first}`);
     await bl.close();
   }
 

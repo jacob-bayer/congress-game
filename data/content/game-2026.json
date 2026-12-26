@@ -8,7 +8,7 @@
     "The baseline is current law: the Congressional Budget Office’s February 2026 projections, adjusted for CBO’s July 2026 estimate of the Supreme Court’s tariff ruling and the replacement tariffs. It assumes temporary policies expire on schedule and that Social Security benefits are paid in full. Extending expiring policies is one of the choices in the last section. A pending court challenge to the replacement tariffs could widen both gaps by roughly $100 billion a year.",
     "Savings on interest are not counted. A real plan would also lower interest costs, so early savings are worth more than shown.",
     "Each option is scored on its own. Options that touch the same tax base or program interact, so combining several of them, especially stacked tax increases on the same income, overstates the total somewhat. Where one option already contains another, you can’t count both.",
-    "Most figures are the Congressional Budget Office’s own estimates for 2030 and 2036, from its December 2026 report, Options for Reducing the Deficit: 2027 to 2036, and its June 2026 analysis of the president’s budget. The rest come from other published estimates, often spread over the years from a 10-year total, or, for the two spending freezes and Golden Dome, from rough calculations. All the sources are listed below."
+    "Most figures are the Congressional Budget Office’s own estimates for 2030 and 2036, from its December 2026 report, Options for Reducing the Deficit: 2027 to 2036, and its June 2026 analysis of the president’s budget. The rest, tagged “Estimate” on their rows, come from other published estimates, often spread over the years from a 10-year total, or, for the two spending freezes and Golden Dome, from rough calculations. Each option links to its source, and all the sources are listed below."
   ],
   "sources": [
     {
@@ -237,7 +237,7 @@
       "group": "g-nondefense",
       "title": "Freeze spending on domestic agencies",
       "description": "Funding for nondefense agencies would stay at the 2026 dollar level for 10 years, with no increase for inflation. That is gentler than the president’s cuts at first, but the squeeze grows every year as prices rise. Supporters call it a simple way to restrain spending; opponents say it would steadily erode services.",
-      "sourceLabel": "Estimate from CBO’s February 2026 baseline (not a CBO score)",
+      "sourceLabel": "Calculated from CBO’s February 2026 baseline (not a CBO score)",
       "excludes": [
         "i1",
         "o3",
@@ -306,7 +306,7 @@
       "group": "g-defense",
       "title": "Freeze the defense budget",
       "description": "The Pentagon’s budget would stay at its 2026 dollar level for 10 years, with no increase for inflation. Supporters say a freeze would force the military to set priorities. Opponents say rising pay, health and weapons costs would steadily shrink its buying power at a dangerous time.",
-      "sourceLabel": "Estimate from CBO’s February 2026 baseline (not a CBO score)",
+      "sourceLabel": "Calculated from CBO’s February 2026 baseline (not a CBO score)",
       "excludes": [
         "d3",
         "d4",

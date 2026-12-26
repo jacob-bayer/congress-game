@@ -39,7 +39,10 @@ export interface Option {
    * other, even if only one side lists it.
    */
   excludes?: string[];
-  /** How solid the figures are, e.g. "CBO-10; years est." (docs/02 §4.0). Not shown in the UI yet. */
+  /**
+   * How solid the figures are: a facts `confidence` level (docs/05), e.g. "cbo-year" for CBO's own
+   * year values. Anything else shows an "Estimate" tag on the option's row.
+   */
   confidence?: string;
 }
 
