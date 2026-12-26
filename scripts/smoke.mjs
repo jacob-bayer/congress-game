@@ -506,6 +506,29 @@ try {
       JSON.stringify(dropped.checked) === '["opt-i1"]' && /2 options that can't be combined/.test(dropped.notice) && dropped.live.includes(dropped.notice),
       `a link with overlapping options keeps the last one and says so: ${JSON.stringify(dropped)}`,
     );
+
+    // "Could it pass?" below 1000px tall: the full scoreboard scrolls away and the compact bar takes
+    // over; on taller screens the scoreboard stays sticky.
+    const stuck = async (height) => {
+      await sp.setViewportSize({ width: 1280, height });
+      await sp.goto(`${base}#s=o1.d1&v=law`);
+      await sp.waitForSelector('.option');
+      await sp.mouse.wheel(0, 1800);
+      await sp.waitForTimeout(400);
+      return sp.evaluate(() => {
+        const sb = document.querySelector('.scoreboard');
+        const compact = document.querySelector('.compact');
+        return {
+          scoreboard: getComputedStyle(sb).position,
+          compact: compact.classList.contains('is-revealed') && getComputedStyle(compact).display !== 'none',
+          top: Math.round(Math.max(getComputedStyle(sb).position === 'sticky' ? sb.getBoundingClientRect().bottom : 0, compact.getBoundingClientRect().bottom)),
+        };
+      });
+    };
+    const laptop = await stuck(900);
+    check(laptop.scoreboard === 'static' && laptop.compact && laptop.top < 130, `at 1280x900 in "Could it pass?" the compact bar replaces the sticky scoreboard: ${JSON.stringify(laptop)}`);
+    const tall = await stuck(1100);
+    check(tall.scoreboard === 'sticky' && !tall.compact, `at 1280x1100 the full scoreboard stays sticky: ${JSON.stringify(tall)}`);
     await sp.close();
   }
 

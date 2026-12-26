@@ -1079,6 +1079,20 @@ a {
     display: flex;
   }
 }
+/* "Could it pass?" adds the gate strip to the sticky scoreboard: about 210px, plus a section header,
+   close to a third of a laptop screen. Below 1000px tall, the full scoreboard scrolls away there
+   too, and the compact bar, with its "Could it pass?" row, takes over (P2-11). */
+@media (max-height: 999.98px) {
+  .view-law .scoreboard {
+    position: static;
+  }
+  .view-law .compact {
+    display: block;
+  }
+  .view-law .bottom-actions {
+    display: flex;
+  }
+}
 
 @media (max-width: 719.98px) {
   :root {
