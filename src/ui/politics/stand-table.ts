@@ -16,7 +16,8 @@ function cell(c: CellDisplay): HTMLElement {
     null,
     h('span', { class: none ? 'stand-cell is-none' : 'stand-cell', ...(none ? { title: c.stanceLabel } : {}) }, stanceGlyph(c.stance, { inferred: c.inferred }), label),
     // Keep "Nov 10," together so narrow phone columns wrap a date onto two lines, not three.
-    c.date && h('span', { class: c.stale ? 'stand-date is-stale-text' : 'stand-date' }, c.date.replace(/^(\S+) /, '$1\u00a0')),
+    // An italic date is stale: the note under the key says what that means, and the tooltip names the date.
+    c.date && h('span', { class: c.stale ? 'stand-date is-stale-text' : 'stand-date', ...(c.stale ? { title: c.stale } : {}) }, c.date.replace(/^(\S+) /, '$1\u00a0')),
   );
 }
 
@@ -33,11 +34,12 @@ export function renderStanceKey(label: string, items: LegendItem[]): HTMLElement
 }
 
 /** The full "Where they stand" table: one row per policy area, one column per actor in the fixed order. */
-export function renderStandTable(d: StandTableDisplay): DocumentFragment {
+export function renderStandTable(d: StandTableDisplay, keyLabel = 'Key'): DocumentFragment {
   const frag = document.createDocumentFragment();
   frag.append(
     ...d.intro.map((p) => h('p', null, p)),
-    legendList(d.legend, { 'aria-label': 'Key' }),
+    legendList(d.legend, { 'aria-label': keyLabel }),
+    d.staleNote ? h('p', { class: 'caption stand-stale' }, h('em', null, d.staleNote)) : '',
     h(
       'div',
       { class: 'stand-wrap', tabindex: '0', role: 'region', 'aria-label': d.areaHeading },

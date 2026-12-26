@@ -1,4 +1,4 @@
-import { h, setText } from '../dom';
+import { h } from '../dom';
 import { disclosure, linkButton } from './controls';
 import type { CellDisplay, OptionDisplay } from './display';
 import { stanceGlyph } from './glyphs';
@@ -26,12 +26,15 @@ export function noKnownPositions(cells: readonly Pick<CellDisplay, 'stance'>[]):
   return cells.length > 0 && cells.every((c) => c.stance === 'none');
 }
 
+/** The name of one option's glyph list, "Where they stand: <option>", so 64 lists don't share one name (code review B6). */
+export const stanceListLabel = (heading: string, optionTitle: string) => `${heading}: ${optionTitle}`;
+
 /**
  * The glyph line, grouped by institution: "President ○ · House D ● R ○ · Senate D ● R ◐". Screen
  * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations; a
  * pointer hovering over an actor gets the same words as a tooltip.
  */
-function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement {
+function glyphLine(cells: CellDisplay[], label?: string): HTMLUListElement {
   const groups = new Map<string, CellDisplay[]>();
   for (const cell of cells) {
     if (!groups.has(cell.actor.group)) groups.set(cell.actor.group, []);
@@ -39,7 +42,7 @@ function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement 
   }
   return h(
     'ul',
-    { class: 'stance-actors', ...(labelledBy ? { 'aria-labelledby': labelledBy } : {}) },
+    { class: 'stance-actors', ...(label ? { 'aria-label': label } : {}) },
     [...groups].map(([group, members]) => {
       const solo = members.length === 1 && members[0]!.actor.short === group;
       return h(
@@ -60,6 +63,14 @@ function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement 
   );
 }
 
+/**
+ * The date a Why row shows on its own, once (ux-retest P3 #5): none when a source link already ends with it
+ * ("Office of Management and Budget, Apr 3, 2026") or when the stale line repeats it ("Last confirmed …").
+ */
+export function whyDate(cell: Pick<CellDisplay, 'date' | 'stale' | 'sources'>): string | undefined {
+  return cell.date && !cell.stale && !cell.sources.some((s) => s.text.endsWith(cell.date!)) ? cell.date : undefined;
+}
+
 function whyItem(cell: CellDisplay): HTMLElement {
   const meta: Node[] = [];
   const push = (node: Node | string | undefined) => {
@@ -68,7 +79,7 @@ function whyItem(cell: CellDisplay): HTMLElement {
     meta.push(typeof node === 'string' ? document.createTextNode(node) : node);
   };
   push(cell.evidence);
-  push(cell.date);
+  push(whyDate(cell));
   for (const source of cell.sources) push(sourceLink(source));
   return h(
     'li',
@@ -95,10 +106,12 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
   // "Why" alone is ambiguous in a list of 64 rows; screen readers hear which option it is about. A
   // label, not hidden text: hidden text is absolutely positioned, so Chrome joins it with a stray space.
   why.setAttribute('aria-label', `${labels.why}: ${optionTitle}`);
+  // "Can't ride a reconciliation bill" (and, in the plan, that it stays there uncounted): first in the block, so
+  // it sits right under the row it marks (ux-retest P2-C).
   const vehicle = h('p', { class: 'stance-vehicle', hidden: true });
   const info = h('p', { class: 'stance-note', hidden: true });
   const panel = h('div', { class: 'why-panel', id: `${base}-why` });
-  const el = h('div', { class: 'stance law-only', 'data-id': optionId }, line, vehicle, info, panel);
+  const el = h('div', { class: 'stance law-only', 'data-id': optionId }, vehicle, line, info, panel);
 
   let current: OptionDisplay | null = null;
   let glyphs: HTMLElement | null = null;
@@ -123,13 +136,18 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
       current = display;
       panelDirty = true;
       // Five "?" in a row is noise (most rows, in places): one plain line instead, "Why ▸" still lists each actor.
-      const next = noKnownPositions(display.cells) ? h('span', { class: 'stance-none' }, labels.none) : glyphLine(display.cells, headingId);
+      // Named by a label, not the visible heading: every row's heading reads "Where they stand", and a label (like
+      // the Why button's) avoids the stray space Chrome adds around hidden text.
+      const next = noKnownPositions(display.cells) ? h('span', { class: 'stance-none' }, labels.none) : glyphLine(display.cells, stanceListLabel(labels.heading, optionTitle));
       if (glyphs) glyphs.replaceWith(next);
       else line.insertBefore(next, null);
       glyphs = next;
       if (!why.isConnected) line.append(why);
-      vehicle.hidden = !display.ineligible;
-      setText(vehicle, display.ineligible ?? '');
+      vehicle.hidden = !display.rideTag;
+      vehicle.replaceChildren(
+        ...(display.rideTag ? [h('span', { class: 'tag ride-tag' }, display.rideTag)] : []),
+        ...(display.ineligible ? [' ', display.ineligible] : []),
+      );
       info.hidden = display.optionNotes.length === 0;
       info.replaceChildren(
         ...display.optionNotes.flatMap((n, i) => [

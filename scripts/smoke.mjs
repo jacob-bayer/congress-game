@@ -1242,6 +1242,195 @@ async function fixBudget() {
   await cp.close();
 }
 
+/** fix-politics (wave 4): fixes from the fresh re-test (ux-retest.md). Shipped data. */
+async function fixPolitics() {
+  console.log('fix-politics');
+  const fp = await newPage(DESKTOP);
+  // P1-A: every "Needs a trade" says which state it is, in the strip, the debrief, the picker and How we rate.
+  await load(fp, `${base}#s=o1.x1&v=law&veh=sixty-vote-bill`, '.gate-strip .gate');
+  const states = await fp.evaluate(() => ({
+    strip: [...document.querySelectorAll('.gate-strip .gate .rating.is-trade')].map((r) => r.closest('.rated')?.querySelector('.rating-basis')?.textContent ?? null),
+    picker: [...document.querySelectorAll('#vehicle option')].map((o) => o.textContent).filter((t) => /Needs a trade/.test(t)),
+    offsetRow: document.querySelector('.trades .ledger-row.is-offset .ledger-parts')?.textContent ?? '',
+  }));
+  check(states.strip.length > 0 && states.strip.every((b) => b && b.length > 0), `each "Needs a trade" step in the strip names its state: ${JSON.stringify(states.strip)}`);
+  check(states.picker.length > 0 && states.picker.every((t) => /Needs a trade \(.+\)/.test(t)), `the bill picker names the state too: ${JSON.stringify(states.picker)}`);
+  check(/Trade in place: no more asks needed/.test(states.offsetRow), `the ledger's offset row uses the key's words: "${states.offsetRow}"`);
+  // P3 #4, #14, #5, #1: the ledger key is labelled; the strip's separators aren't read aloud; a Why row says its
+  // date once, with the short evidence label; the entry link uses the view's own name.
+  const polish = await fp.evaluate(() => ({ key: document.querySelector('.trades .ledger-key')?.textContent ?? '', entry: document.querySelector('.split-link')?.textContent ?? '' }));
+  check(/^Key:/.test(polish.key), `the ledger's key is labelled: "${polish.key}"`);
+  same(polish.entry, 'Could it pass? ▸', 'the entry link uses the view\'s name');
+  const stripAria = await fp.locator('.gate-strip .gates').ariaSnapshot();
+  check(!/listitem: "?·/.test(stripAria), `the strip's steps read without a "·": ${JSON.stringify(stripAria.split('\n').map((l) => l.trim()))}`);
+  await fp.locator('.stance[data-id="o1"] .stance-why').click();
+  const metas = await fp.$$eval('.stance[data-id="o1"] .why-meta', (ms) => ms.map((m) => m.textContent));
+  check(metas.length > 0 && metas.every((m) => (m.match(/\b[A-Z][a-z]{2} \d{1,2}, \d{4}/g) ?? []).length <= 1 && !/\(a budget/.test(m)), `each Why row says its date once, with a short evidence label: ${JSON.stringify(metas)}`);
+  // P3 #6: italic (stale) dates in "Where they stand" are explained under the key.
+  await vehicleButton(fp, 'Where they stand').click();
+  await fp.waitForTimeout(150);
+  const staleNote = await fp.evaluate(() => ({ italic: document.querySelectorAll('#stand-table .stand-date.is-stale-text').length, note: document.querySelector('#stand-table .stand-stale')?.textContent ?? '' }));
+  check(staleNote.italic === 0 || /^Dates in italics /.test(staleNote.note), `italic dates in the table are explained: ${JSON.stringify(staleNote)}`);
+  await fp.keyboard.press('Escape');
+  await fp.waitForTimeout(150);
+  await vehicleButton(fp, 'Check my plan').click();
+  await fp.waitForTimeout(150);
+  const debrief = await fp.evaluate(() => ({
+    verdict: document.querySelector('#debrief .debrief-verdict')?.textContent ?? '',
+    overlap: [...document.querySelectorAll('#debrief .pol-section > h3')].map((h) => h.textContent)[0] ?? '',
+    wanted: [...document.querySelectorAll('#debrief .concession-asks .reason-lead')].map((p) => p.textContent),
+  }));
+  check(/^Your plan on .+: Needs a trade \(.+\)$/.test(debrief.verdict), `the verdict names the bill and the state: "${debrief.verdict}"`);
+  check(/Needs a trade/.test(debrief.overlap) && !/with a path/.test(debrief.overlap), `the overlap plan is named by the rating it gets: "${debrief.overlap}"`);
+  // P2-B: the asks lists say what each side wants.
+  check(debrief.wanted.length > 0 && debrief.wanted.every((t) => /^Wanted by /.test(t)), `"What it would take" lists what each side wants: ${JSON.stringify(debrief.wanted)}`);
+  await fp.keyboard.press('Escape');
+  await fp.waitForTimeout(150);
+  await vehicleButton(fp, 'How we rate').click();
+  await fp.waitForTimeout(150);
+  const method = await fp.$$eval('#method .plan-table td .rating.is-trade', (rs) => rs.map((r) => r.closest('.rated')?.querySelector('.rating-basis')?.textContent ?? null));
+  check(method.length > 0 && method.every(Boolean), `How we rate shows the state after each "Needs a trade": ${JSON.stringify(method)}`);
+  // Its text keeps a readable measure in the wide drawer (44em), while its tables use the full width.
+  const measure = await fp.evaluate(() => {
+    const p = document.querySelector('#method .sheet-body > p');
+    const table = document.querySelector('#method .plan-table');
+    return { ems: Math.round(p.getBoundingClientRect().width / parseFloat(getComputedStyle(p).fontSize)), tableWider: table.getBoundingClientRect().width > p.getBoundingClientRect().width };
+  });
+  same(measure, { ems: 44, tableWider: true }, 'How we rate keeps its lines to 44em in the wide drawer');
+  await fp.keyboard.press('Escape');
+  await fp.waitForTimeout(150);
+
+  // Empty overlap plan (the funding bill today): no "Saves $0 billion", and nothing to load.
+  await fp.selectOption('#vehicle', 'funding-bill');
+  await fp.waitForTimeout(100);
+  await vehicleButton(fp, 'Check my plan').click();
+  await fp.waitForTimeout(150);
+  const overlap = await fp.evaluate(() => {
+    const section = document.querySelector('#debrief .debrief-rest .pol-section');
+    return { figure: section?.querySelector('.debrief-figure')?.textContent ?? '', names: section?.querySelectorAll('.plan-names li').length ?? 0, load: !!section?.querySelector('[data-action="load"]') };
+  });
+  if (overlap.names === 0) check(!/\$0/.test(overlap.figure) && !overlap.load, `an empty overlap plan says why, with nothing to load: ${JSON.stringify(overlap)}`);
+  else check(/^(On .+, it saves|Saves) /.test(overlap.figure), `the funding bill has an overlap plan: ${JSON.stringify(overlap)}`);
+  await fp.keyboard.press('Escape');
+  await fp.waitForTimeout(150);
+
+  // Chip colors: a cost on a chip is ink, not the budget view's red.
+  await load(fp, `${base}#s=o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1&v=law`, '.trades .chip');
+  const chipInk = await fp.evaluate(() => {
+    const cost = document.querySelector('.trades .chip-amount.is-cost');
+    const ink = document.querySelector('.gate-strip .rating');
+    return { cost: cost && getComputedStyle(cost).color, ink: ink && getComputedStyle(ink).color, text: cost?.textContent ?? '' };
+  });
+  check(!!chipInk.cost && chipInk.cost === chipInk.ink && /^\d{4}: −\$/.test(chipInk.text), `chip costs are ink with a minus sign: ${JSON.stringify(chipInk)}`);
+  // P3 #3: a party's count needed in two places says where, so one ask clearing two asks makes sense.
+  const tally = await fp.$$eval('.trades .balance-labels span', (s) => s.map((x) => x.textContent));
+  check(tally.some((t) => /more asks needed \((House|Senate|President) \d+, (House|Senate|President) \d+\)$/.test(t)), `the balance splits a party's count by where it's needed: ${JSON.stringify(tally)}`);
+
+  // P2-C: on a bill that can't carry part of the plan, tags mark those rows, and the strip offers to remove them
+  // (with Undo, when the app wires it) or to switch to a bill that carries it all.
+  await load(fp, `${base}#s=o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1&v=law&veh=reconciliation`, '.gate-strip .gate');
+  const planIds = () => fp.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id.replace('opt-', '')).sort().join('.'));
+  const before = await planIds();
+  const gate = await fp.evaluate(() => ({
+    tagged: [...document.querySelectorAll('.option.is-selected + .stance .ride-tag')].map((t) => t.closest('.stance').dataset.id),
+    remove: (() => { const b = document.querySelector('.gate-remove'); return b && !b.hidden ? b.textContent : null; })(),
+    switchTo: (() => { const b = document.querySelector('.gate-switch'); return b && !b.hidden ? b.textContent : null; })(),
+  }));
+  check(gate.tagged.length === 3, `each choice the bill can't carry is tagged on its row: ${JSON.stringify(gate.tagged)}`);
+  check(gate.switchTo === 'Switch to a bipartisan bill', `the strip offers a bill that carries the whole plan: "${gate.switchTo}"`);
+  if (gate.remove) {
+    check(gate.remove === 'Remove these 3', `the strip offers "Remove these 3": "${gate.remove}"`);
+    await fp.focus('.gate-remove');
+    await fp.keyboard.press('Enter');
+    await fp.waitForTimeout(150);
+    const removed = await fp.evaluate(() => ({
+      ids: [...document.querySelectorAll('.check:checked')].map((c) => c.id.replace('opt-', '')),
+      toast: document.querySelector('.notice-text')?.textContent ?? '',
+      focus: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '',
+      gone: document.querySelector('.gate-actions')?.hidden ?? true,
+    }));
+    check(removed.ids.every((id) => !gate.tagged.includes(id)) && removed.ids.length === before.split('.').length - 3 && /^Removed 3 /.test(removed.toast) && removed.gone, `"Remove these 3" takes exactly those out and says so: ${JSON.stringify(removed)}`);
+    same(removed.focus, 'Undo remove', 'from the keyboard, focus moves to Undo');
+    await fp.keyboard.press('Enter');
+    await fp.waitForTimeout(150);
+    same(await planIds(), before, 'Undo puts the plan back exactly');
+  } else console.log('  note: "Remove these N" is not wired by the app shell on this branch (PoliticsLayerActions.onRemove)');
+  await fp.click('.gate-switch');
+  await fp.waitForTimeout(150);
+  same([await fp.$eval('#vehicle', (s) => s.value), await planIds()], ['sixty-vote-bill', before], 'switching bills keeps the plan');
+  // P2-D: the bill picker comes before "What each side needs"; on wide screens the ledger is whole.
+  const wide = await fp.evaluate(() => ({
+    billFirst: !!(document.querySelector('.vehicle-line').compareDocumentPosition(document.querySelector('.trades')) & Node.DOCUMENT_POSITION_FOLLOWING),
+    summary: !!document.querySelector('.ledger-summary').offsetParent,
+    ledger: !!document.querySelector('.trades .ledger').offsetParent,
+  }));
+  same(wide, { billFirst: true, summary: false, ledger: true }, 'the bill picker comes first, and the whole ledger shows on wide screens');
+  // B6 (code review): each option's glyph list is named after the option, so no two lists share a name.
+  const listNames = await fp.$$eval('.stance-actors', (ls) => ls.map((l) => l.getAttribute('aria-label') ?? ''));
+  check(listNames.length > 20 && new Set(listNames).size === listNames.length && listNames.every((n) => /^Where they stand: \S/.test(n)), `each glyph list names its option (${listNames.length} lists, e.g. "${listNames[0]}")`);
+  const snapshot = await fp.locator('.stance[data-id="o1"]').ariaSnapshot();
+  check(/list "Where they stand: [^"]+"/.test(snapshot), 'screen readers hear the option in the list name');
+  await fp.close();
+
+  // P2-D on a phone: the inline ledger is one summary line whose link opens the debrief at its ledger.
+  const pp = await newPage(PHONE);
+  await load(pp, `${base}#s=o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1&v=law`, '.gate-strip .gate');
+  const narrow = await pp.evaluate(() => ({
+    summary: document.querySelector('.ledger-summary').offsetParent ? document.querySelector('.ledger-summary-text').textContent : null,
+    ledger: !!document.querySelector('.trades .ledger').offsetParent,
+  }));
+  check(!!narrow.summary && /more asks needed/.test(narrow.summary) && !narrow.ledger, `on a phone the ledger is one line: ${JSON.stringify(narrow)}`);
+  await pp.locator('.ledger-summary-link').click();
+  await pp.waitForTimeout(250);
+  const needs = await pp.evaluate(() => {
+    const d = document.getElementById('debrief');
+    const head = d.querySelector('.sheet-head').getBoundingClientRect();
+    return { open: d.open, focus: document.activeElement?.id, headShown: head.bottom > 0 && head.top >= d.getBoundingClientRect().top - 1, outerScroll: d.scrollHeight - d.clientHeight <= 1 };
+  });
+  // P3 #13: the sheet has one scroll area, so scrolling to the ledger keeps its head in place.
+  same(needs, { open: true, focus: 'ledger-debrief-h', headShown: true, outerScroll: true }, '"What each side needs ▸" opens the debrief at its ledger, head still showing');
+  await pp.close();
+
+  // Touch screens: the law view's link buttons, chips, toggle and pickers are 44px targets (as fix-budget's are in
+  // "Your budget"), and the per-option "Why" never reaches into the option row below it.
+  for (const [name, viewport] of [['iPad', { width: 820, height: 1180 }], ['phone', PHONE]]) {
+    const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: name === 'phone' });
+    const tp = watch(await ctx.newPage());
+    await load(tp, `${base}#s=o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1&v=law&veh=reconciliation`, '.stance');
+    const sizes = {};
+    for (const [label, selector] of [
+      ['strip Why', '.gate-why'],
+      ['Where they stand', '.vehicle-meta .link-btn'],
+      ['How we rate', '.vehicle-meta .link-btn:last-of-type'],
+      ['option Why', '.stance-why'],
+      ['view toggle', '.view-toggle-btn'],
+      ['Bill', '#vehicle'],
+      ['Remove these 3', '.gate-remove'],
+      ...(name === 'phone' ? [['What each side needs', '.ledger-summary-link']] : [['chip', '.trades .chip']]),
+    ]) {
+      sizes[label] = await tapArea(tp, await tp.$(selector));
+    }
+    const intoNextRow = await tp.evaluate(() => {
+      let px = 0;
+      for (const why of [...document.querySelectorAll('.stance-why')].filter((w) => w.offsetParent)) {
+        const stance = why.closest('.stance');
+        const next = [stance.nextElementSibling, stance.nextElementSibling?.nextElementSibling].find((e) => e?.matches?.('.option'));
+        if (!next) continue;
+        why.scrollIntoView({ block: 'center' });
+        const w = why.getBoundingClientRect();
+        const r = next.getBoundingClientRect();
+        for (let y = r.top; y <= Math.min(r.bottom, w.bottom + 60); y += 0.5) {
+          const hit = document.elementFromPoint(w.left + Math.min(w.width / 2, 20), y);
+          if (hit && (hit === why || why.contains(hit))) px += 0.5;
+        }
+      }
+      return px;
+    });
+    check(Object.values(sizes).every((px) => px >= 44) && intoNextRow === 0, `${name}: 44px tap targets in "Could it pass?", none reaching the next row: ${JSON.stringify({ ...sizes, intoNextRow })}`);
+    await ctx.close();
+  }
+}
+
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await newPage(DESKTOP, { consoleErrors: true });
@@ -1254,6 +1443,7 @@ try {
   await budgetList();
   await uiRefactorFixes();
   await fixBudget();
+  await fixPolitics();
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));

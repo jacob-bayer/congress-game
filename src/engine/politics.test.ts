@@ -17,9 +17,11 @@ import {
   describeLeftOut,
   describeReason,
   describeSeatThreshold,
+  describeTradeBasis,
   optionNotes,
   overlapPlan,
   partyBalance,
+  tradeBases,
   tradeLedger,
   uncodedOptions,
   wantedBy,
@@ -124,6 +126,25 @@ describe('rules', () => {
     expect(assessPlan(p, ix, pick(['p14'], ix), 'reconciliation').contested).toEqual(['p14']);
     expect(assessPlan(p, ix, pick(['p2'], ix)).vehicle).toBe('funding-bill');
   });
+  it('names which state a "Needs a trade" is, per step and for the plan, without changing a rating (ux P1-A)', () => {
+    // A trade in place in the House, no position found in the Senate and for the President.
+    const offset = assessPlan(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill');
+    expect([offset.overall, offset.gates.map((g) => g.rating)]).toEqual(['trade', ['trade', 'trade', 'trade']]);
+    expect(tradeBases(offset)).toEqual(['offset', 'divided']);
+    expect([tradeBases(offset, 'house'), tradeBases(offset, 'senate'), tradeBases(offset, 'president')]).toEqual([['offset'], ['divided'], ['divided']]);
+    expect(offset.byVehicle.find((b) => b.vehicle === 'sixty-vote-bill')!.bases).toEqual(['offset', 'divided']);
+    // An unsettled bill is the bill step's own state, and part of the plan's.
+    const contested = assessPlan(p, ix, pick(['p14'], ix), 'reconciliation');
+    expect([tradeBases(contested, 'bill'), tradeBases(contested)]).toEqual([['contested'], ['divided', 'contested']]);
+    // Some votes from a side that opposes part of the plan (a minority at a part-share step).
+    const minority = assessPlan(p, ix, pick(['p14'], ix), 'sixty-vote-bill');
+    expect(tradeBases(minority, 'senate')).toEqual(['divided', 'opposed']);
+    // Any other rating has none.
+    const longShot = assessPlan(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
+    expect([longShot.overall, tradeBases(longShot), tradeBases(longShot, 'house'), tradeBases(longShot, 'bill')]).toEqual(['long-shot', [], [], []]);
+    expect(describeTradeBasis(p, tradeBases(offset))).toBe('trade in place; divided or no position found');
+    expect(describeTradeBasis(p, [])).toBeNull();
+  });
   it('reasons are filled from content with no leftover placeholders', () => {
     const a = assessPlan(p, ix, pick(['p1', 'p9'], ix), 'sixty-vote-bill');
     const texts = a.reasons.map((r) => describeReason(p, ix, r).text);
@@ -134,7 +155,7 @@ describe('rules', () => {
     expect(p.actorsByRole.get('president')!.inlineLabel).toBe('the President');
     expect(p.actorsByRole.get('house-majority')!.inlineLabel).toBe(p.actorsByRole.get('house-majority')!.label);
     const text = describeReason(p, ix, { template: 'asks', params: { actor: { type: 'actor', role: 'president' }, options: { type: 'options', ids: ['p1'] } }, sources: [] }).text;
-    expect(text).toMatch(/^Asks of the President in this game: /);
+    expect(text).toMatch(/^Wanted by the President in this game: /);
   });
   it('the overlap plan leaves out options no role has coded: an unknown is not a path', () => {
     // a-ladder (p2, p3) and a-mixed (p4, p5, p8) have no record for any role in the fixture.
@@ -212,7 +233,7 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
       { role: 'senate-minority', kind: 'standing', standing: 'divided', shortfall: 0 },
     ]);
     expect(describeLedgerRow(q, ix, hmaj, 'sixty-vote-bill').suggestions.find((sug) => sug.id === 'p10')!.effects).toEqual([
-      'Then the President: Ruled out',
+      'Then the President: Has ruled it out',
       'Then Senate Republicans: Divided, or no position found',
     ]);
   });
@@ -287,14 +308,14 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     }
   });
   it("the settled line agrees with a step that still rates below Has a path (ux P2-2)", () => {
-    // A trade in place: no more asks, and it says what that counts as.
+    // A trade in place: no more asks, in the words of the glyph key (ux P1-A).
     const offset = row(tradeLedger(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill'), 'house-majority');
     expect(offset).toMatchObject({ standing: 'offset', share: 'whole', rating: 'trade' });
-    expect(describeLedgerRow(p, ix, offset, 'sixty-vote-bill').shortfall).toBe('No more asks needed. A trade in place counts as Needs a trade.');
+    expect(describeLedgerRow(p, ix, offset, 'sixty-vote-bill').shortfall).toBe('Trade in place: no more asks needed');
     // No position on part of the plan, at a whole-share step.
     const divided = row(tradeLedger(p, ix, pick(['p2'], ix), 'sixty-vote-bill'), 'house-majority');
     expect(divided).toMatchObject({ standing: 'divided', divided: ['p2'], rating: 'trade' });
-    expect(describeLedgerRow(p, ix, divided, 'sixty-vote-bill').shortfall).toBe('No more asks needed. Divided or no position found on 1 of your choices counts as Needs a trade.');
+    expect(describeLedgerRow(p, ix, divided, 'sixty-vote-bill').shortfall).toBe('Divided or no position found on 1 of your choices: no more asks needed');
     // The same standing at a part-share step has a path, so the plain line stands.
     const minority = row(tradeLedger(p, ix, pick(['p2'], ix), 'sixty-vote-bill'), 'senate-minority');
     expect(minority).toMatchObject({ standing: 'divided', share: 'part', rating: 'path' });
@@ -322,9 +343,9 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
         .reasons.filter((r) => r.template === 'asks')
         .map((r) => describeReason(q, ix, r).text)
         .filter((t) => t.includes('Senate Republicans'));
-    expect(asksText(['p7', 'p14'])).toEqual(['Asks of Senate Republicans in this game: “Placeholder spending cut A” (covered by your plan).']);
+    expect(asksText(['p7', 'p14'])).toEqual(['Wanted by Senate Republicans in this game: “Placeholder spending cut A” (covered by your plan).']);
     // Not covered: no mark.
-    expect(asksText(['p14'])).toEqual(['Asks of Senate Republicans in this game: “Placeholder spending cut A”.']);
+    expect(asksText(['p14'])).toEqual(['Wanted by Senate Republicans in this game: “Placeholder spending cut A”.']);
   });
   it("when the bill can't carry the whole plan, the ledger and seat chart say they rate only what it carries", () => {
     // p9 (a tax) can't ride the funding bill; the bipartisan bill carries everything.
@@ -349,6 +370,16 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
       { party: 'R', roles: ['president', 'senate-minority'], opposed: 0, wanted: 1, shortfall: 0, ruledOut: 1 },
     ]);
     expect(b.map((x) => describeBalance(p, x))).toEqual([expect.stringMatching(/1 more ask needed$/), expect.stringMatching(/no more asks needed$/)]);
+  });
+  it('splits a party\'s count by where its asks are needed, when that is more than one place (ux-retest P3 #3)', () => {
+    const ledger = tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
+    const [d] = partyBalance(p, ledger);
+    const split = ledger.map((r) => (r.role === 'house-majority' ? { ...r, shortfall: 2 } : r.role === 'senate-majority' ? { ...r, shortfall: 3 } : r));
+    expect(describeBalance(p, { ...d!, shortfall: 5 }, split)).toBe('Democrats: 5 more asks needed (House 2, Senate 3)');
+    // One place, or no ledger: the total alone.
+    const one = ledger.map((r) => (r.role === 'house-majority' ? { ...r, shortfall: 1 } : r.role === 'senate-majority' ? { ...r, shortfall: 0 } : r));
+    expect(describeBalance(p, { ...d!, shortfall: 1 }, one)).toBe('Democrats: 1 more ask needed');
+    expect(describeBalance(p, { ...d!, shortfall: 5 })).toBe('Democrats: 5 more asks needed');
   });
   it('describes ledger rows from content', () => {
     const d = describeLedgerRow(p, ix, row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority'), 'sixty-vote-bill');

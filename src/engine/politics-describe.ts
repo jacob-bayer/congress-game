@@ -17,6 +17,7 @@ import type {
   Reason,
   ReasonParam,
   Role,
+  TradeBasis,
   Vehicle,
   Window,
 } from './politics-types';
@@ -92,7 +93,21 @@ export function describeConcession(p: Politics, index: DatasetIndex, concession:
   return { heading, asks };
 }
 
+/**
+ * The words that say which state a "Needs a trade" is ("trade in place; bill rules unsettled"), from
+ * content.tradeBases in the given order, or null when there are none (any other rating). Same words for every actor.
+ */
+export function describeTradeBasis(p: Politics, bases: readonly TradeBasis[]): string | null {
+  return bases.length ? bases.map((b) => p.content.tradeBases[b]).join('; ') : null;
+}
+
 // ---- Debrief copy ---------------------------------------------------------------------------------------
+
+/** The line in place of the overlap plan's savings when it has no options on its bill ("No option the funding bill can carry qualifies, …"). */
+export function describeOverlapEmpty(p: Politics, plan: OverlapPlan): string {
+  const v = p.vehiclesById.get(plan.vehicle)!;
+  return fillTemplate(p.content.copy.overlapEmpty, (n, form) => (n === 'vehicle' ? (form === 'short' ? v.short : v.name) : undefined));
+}
 
 /** The line under the overlap plan naming how many options were left out, or null when none were. */
 export function describeLeftOut(p: Politics, plan: OverlapPlan): string | null {
@@ -214,12 +229,23 @@ export function describeLedgerScope(p: Politics, index: DatasetIndex, selection:
   );
 }
 
-/** The balance bar's label for one party. */
-export function describeBalance(p: Politics, b: PartyBalance): string {
+/**
+ * The balance bar's label for one party. Given the ledger, a count needed in more than one place says where
+ * ("Democrats: 5 more asks needed (House 2, Senate 3)"): one ask can count in both chambers, so the total can
+ * drop by two after one pick (ux-retest P3 #3).
+ */
+export function describeBalance(p: Politics, b: PartyBalance, ledger: readonly LedgerRow[] = []): string {
   const { copy, parties } = p.content;
   const name = parties[b.party]?.plural ?? b.party;
   const t = b.shortfall === 0 ? copy.balanceSettled : b.shortfall === 1 ? copy.balanceLabelOne : copy.balanceLabel;
-  return fillTemplate(t, (n) => (n === 'party' ? name : n === 'count' ? b.shortfall.toLocaleString('en-US') : undefined));
+  const total = fillTemplate(t, (n) => (n === 'party' ? name : n === 'count' ? b.shortfall.toLocaleString('en-US') : undefined));
+  const short = ledger.filter((r) => b.roles.includes(r.role) && r.shortfall > 0);
+  if (short.length < 2) return total;
+  const parts = short.map((r) => {
+    const actor = p.actorsByRole.get(r.role)!;
+    return fillTemplate(copy.balanceSplitPart, (n) => (n === 'where' ? (actor.group ?? actor.shortLabel) : n === 'count' ? r.shortfall.toLocaleString('en-US') : undefined));
+  });
+  return fillTemplate(copy.balanceSplit, (n) => (n === 'total' ? total : n === 'parts' ? parts.join(', ') : undefined));
 }
 
 /** "218 needed" under a chamber chart. */

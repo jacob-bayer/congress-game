@@ -86,7 +86,11 @@ html.has-sheet {
   background: var(--row-hover);
   border-color: var(--rule);
 }
+/* position: relative keeps the body's visually hidden text (absolutely positioned) inside its own scroll area.
+   Without it those spans overflowed the dialog, which then scrolled too: a second scroll area that a
+   programmatic scroll could move, hiding the sheet's head (ux-retest P3 #13). */
 .sheet-body {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -195,4 +199,16 @@ html.has-sheet {
 }
 .sheet .plan-table {
   margin: 8px 0 12px;
+}
+
+/* "How we rate" opens in the wide drawer (940px), where its paragraphs ran to about 140 characters a line.
+   Text keeps a readable measure; the tables still use the full width. (The old `.method` rule never matched:
+   the panel is #method.) */
+#method p,
+#method li {
+  max-width: 44em;
+}
+/* Each standing row names its glyph, as the ledger's key does (ux P1-A). */
+.method-standing .glyph {
+  margin-right: 5px;
 }

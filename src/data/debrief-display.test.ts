@@ -4,8 +4,8 @@
  * "What it would take" rows (what the figure is, which asks the plan already has).
  */
 import { describe, expect, it } from 'vitest';
-import { assessPlan, decodeSelection, eligibilityFor, indexDataset, whatItWouldTake, type Vehicle } from '../engine';
-import { assessmentDisplay, concessionDisplay, reasonDisplay } from '../ui/politics/adapter';
+import { assessOption, assessPlan, decodeSelection, describeOverlapEmpty, eligibilityFor, indexDataset, overlapPlan, tradeBases, whatItWouldTake, type Vehicle } from '../engine';
+import { assessmentDisplay, billActionsDisplay, concessionDisplay, optionDisplay, ratingText, reasonDisplay } from '../ui/politics/adapter';
 import { shippedPolitics } from './politics';
 import { shippedDataset } from './shipped';
 
@@ -127,6 +127,16 @@ describe.skipIf(!p)('"What it would take" (ux P2-5)', () => {
     expect(marked).toBeGreaterThan(0);
   });
 
+  it('heads each list as what that side wants, not as asks made of it (ux-retest P2-B)', () => {
+    for (const c of take) {
+      const d = concessionDisplay(politics, index, c, selection);
+      if (d.asks) expect(d.asks.lead).toMatch(/^Wanted by \S/);
+    }
+    const asks = assessPlan(politics, index, plan(SPEND)).reasons.filter((r) => r.template === 'asks');
+    expect(asks.length).toBeGreaterThan(0);
+    for (const r of asks) expect(reasonDisplay(politics, index, 'Step', r).text).toMatch(/^Wanted by \S.* in this game: /);
+  });
+
   it('never calls an option that only overlaps with the plan "covered"', () => {
     // d1 (a Pentagon cut) and x5 (the President's defense level) list each other: one replaces the other.
     if (!index.optionsById.has('d1') || !index.optionsById.has('x5')) return;
@@ -135,5 +145,84 @@ describe.skipIf(!p)('"What it would take" (ux P2-5)', () => {
       const x5 = items.find((i) => i.text === index.optionsById.get('x5')!.title);
       if (x5) expect(x5.mark).toBeUndefined();
     }
+  });
+});
+
+describe.skipIf(!p)('every "Needs a trade" says which state it is (ux P1-A)', () => {
+  const politics = p!;
+  const { copy, ratings, rules, tradeBases: words } = politics.content;
+  const trade = ratings.trade.label;
+
+  it('on each step, in the verdict and on an option alone, with the same words for every actor', () => {
+    let seen = 0;
+    for (const o of index.options) {
+      for (const v of politics.vehicles) {
+        const a = assessOption(politics, index, o.id, v.id);
+        const d = assessmentDisplay(politics, index, a);
+        for (const step of [...d.steps, { rating: d.overall }]) {
+          // A "Needs a trade" always carries its state, in content's words; nothing else carries one.
+          expect(!!step.rating.basis, `${o.id} on ${v.id}`).toBe(step.rating.key === 'trade');
+          if (step.rating.basis) for (const part of step.rating.basis.split('; ')) expect(Object.values(words)).toContain(part);
+        }
+        if (a.overall === 'trade') {
+          seen++;
+          expect(d.verdict).toContain(`${trade} (`);
+          expect(ratingText(d.overall)).toBe(`${trade} (${tradeBases(a).map((b) => words[b]).join('; ')})`);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('names the overlap plan, its caption and "What it would take" by the rating its options are held to', () => {
+    const floor = ratings[rules.overlapFloor].label;
+    for (const text of [copy.debriefOverlap, copy.overlapCaption, copy.concessionAdded]) expect(text).toContain(floor);
+    expect(copy.debriefOverlap).not.toMatch(/with a path/);
+  });
+
+  it('says why a bill has no overlap plan instead of "Saves $0"', () => {
+    for (const v of politics.vehicles) {
+      const plan = overlapPlan(politics, index, v.id);
+      if (plan.ids.length) continue;
+      const text = describeOverlapEmpty(politics, plan);
+      expect(text).toContain(v.short);
+      expect(text).not.toMatch(/[{}$]/);
+    }
+  });
+});
+
+describe.skipIf(!p)('the bill gate offers a way out (ux-retest P2-C)', () => {
+  const politics = p!;
+  const copy = politics.content.copy;
+  // The retest's plan: a reconciliation bill can't carry three of its choices.
+  const selection = plan('o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1');
+  const onRecon = assessPlan(politics, index, selection, 'reconciliation');
+
+  it('"Remove these N" names exactly what the bill can\'t carry, and another bill that carries it all', () => {
+    const d = billActionsDisplay(politics, selection, onRecon);
+    expect(onRecon.ineligible.length).toBeGreaterThan(1);
+    expect(d.remove!.ids).toEqual(onRecon.ineligible);
+    expect(d.remove!.label).toBe(copy.removeIneligible.replace('{count}', String(onRecon.ineligible.length)));
+    expect(d.remove!.notice).toContain(String(onRecon.ineligible.length));
+    for (const id of selection) expect(eligibilityFor(politics, id, d.switchTo!.vehicle as Vehicle).status).not.toBe('ineligible');
+    expect(d.switchTo!.label).toContain(politics.vehiclesById.get(d.switchTo!.vehicle as Vehicle)!.short);
+  });
+
+  it('offers nothing when the bill carries the whole plan', () => {
+    expect(billActionsDisplay(politics, selection, assessPlan(politics, index, selection, 'sixty-vote-bill'))).toEqual({});
+  });
+
+  it('tags each option the bill in use can\'t carry, and says a selected one stays in the plan', () => {
+    const show = (id: string, choice: Vehicle | 'best', inUse?: Vehicle) => optionDisplay(politics, index, id, selection, choice, assessOption(politics, index, id, choice), inUse);
+    const [out] = onRecon.ineligible;
+    const picked = show(out!, 'reconciliation', 'reconciliation');
+    expect([!!picked.rideTag, !!picked.ineligible, picked.dimmed]).toEqual([true, true, true]);
+    // Under "Best available", only the plan's own options are tagged, and nothing is dimmed.
+    const unselected = index.options.find((o) => !selection.has(o.id) && eligibilityFor(politics, o.id, 'reconciliation').status === 'ineligible')!;
+    expect(show(unselected.id, 'best', 'reconciliation').rideTag).toBeUndefined();
+    expect([!!show(out!, 'best', 'reconciliation').rideTag, show(out!, 'best', 'reconciliation').dimmed]).toEqual([true, undefined]);
+    // Picked by the player, an option outside the plan gets the tag but not the "stays in your plan" line.
+    const other = show(unselected.id, 'reconciliation', 'reconciliation');
+    expect([!!other.rideTag, other.ineligible]).toEqual([true, undefined]);
   });
 });

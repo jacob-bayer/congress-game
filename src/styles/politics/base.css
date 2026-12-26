@@ -10,7 +10,7 @@
   display: none;
 }
 
-/* A button that reads as a quiet text link: "Could this pass? ▸", "Why ▸". */
+/* A button that reads as a quiet text link: "Could it pass? ▸", "Why ▸". */
 .link-btn {
   padding: 0;
   font: inherit;
@@ -38,21 +38,50 @@
 @media (pointer: coarse) {
   .view-link,
   .gate-why,
-  .vehicle-meta .link-btn {
+  .vehicle-meta .link-btn,
+  .ledger-summary-link {
     position: relative;
   }
   .view-link::after,
   .gate-why::after,
-  .vehicle-meta .link-btn::after {
+  .vehicle-meta .link-btn::after,
+  .ledger-summary-link::after {
     content: '';
     position: absolute;
     inset: -13px -5px;
   }
   /* The view toggle can wrap right under "Why", and "Check my plan" sits under the vehicle box's
-     links: stop 4px below them, within the gap. */
+     links: stop 4px below them, within the gap, and reach further up instead (only text sits above
+     them), so the area is still 44px. */
   .gate-why::after,
   .vehicle-meta .link-btn::after {
+    top: -22px;
     bottom: -4px;
+  }
+  /* The per-option "Why" pads itself 6px (10px on phones) above its line; its hit area goes on down from
+     there into its own stance block, never up into the option's row, whose taps tick the box. */
+  .stance-why {
+    position: relative;
+  }
+  .stance-why::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+  }
+  /* Suggestion chips, the debrief's collapsed "Why" steps, the view toggle and the two pickers (bill, "wanted
+     by"): 44px tall, as phones already had for the toggle and pickers. */
+  .chip,
+  .why-step > summary,
+  .view-toggle-btn,
+  .select {
+    min-height: 44px;
+  }
+  .why-step > summary {
+    box-sizing: border-box;
+    padding: 12px 0;
   }
 }
 
@@ -132,6 +161,15 @@
 }
 .rating.is-path {
   color: var(--accent);
+}
+/* "Needs a trade (trade in place)": the state a "Needs a trade" is, muted, and free to wrap (ux P1-A). */
+.rated {
+  white-space: normal;
+}
+.rated,
+.rating-basis {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 /* Stance glyphs (src/ui/politics/glyphs.ts) */

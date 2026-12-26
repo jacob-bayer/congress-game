@@ -20,7 +20,7 @@ export function createViewToggle(labels: Record<View, string>, onChange: (view: 
   };
 }
 
-/** A button styled as a quiet text link, e.g. "Could this pass? ▸". */
+/** A button styled as a quiet text link, e.g. "Could it pass? ▸". */
 export function linkButton(label: string, onClick: (button: HTMLButtonElement) => void, extraClass = ''): HTMLButtonElement {
   const button = h('button', { type: 'button', class: `link-btn${extraClass ? ` ${extraClass}` : ''}` }, label, h('span', { class: 'caret', 'aria-hidden': 'true' }, ' ▸'));
   button.addEventListener('click', () => onClick(button));

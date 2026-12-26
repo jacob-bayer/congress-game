@@ -4,7 +4,7 @@ import { s } from '../dom';
  * Stance glyphs (docs/politics/00-synthesis.md §1 step 3, §4.6 "Display"): the shape carries the
  * stance. Drawn as inline SVG in `currentColor`, so they look the same in every font, follow the
  * theme, and survive forced-colors mode and grayscale printing. They are ink everywhere except the
- * seat-chart legend, where CSS tints them with the party color (styles.css, `data-party`).
+ * seat-chart legend, where CSS tints them with the party color (src/styles/politics/trades.css, `data-party`).
  *
  *   ● wants or open to   ◐ divided   ○ opposes   ⊘ has ruled it out   ? no public position found
  *

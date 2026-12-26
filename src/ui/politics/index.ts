@@ -11,7 +11,7 @@ import {
   type View,
 } from '../../engine';
 import { h } from '../dom';
-import { assessmentDisplay, optionDisplay, optionKey, stanceLegend, standTableDisplay, vehicleInfo, wantedTags } from './adapter';
+import { assessmentDisplay, billActionsDisplay, optionDisplay, optionKey, ratingDisplay, ratingText, stanceLegend, standTableDisplay, vehicleInfo, wantedTags } from './adapter';
 import { ledgerDisplay, seatsDisplay } from './adapter-trades';
 import { createViewToggle, linkButton } from './controls';
 import { createDebrief, type LoadKind } from './debrief';
@@ -65,7 +65,12 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
   // ---- Trades: "What each side needs" under the gate strip and in the debrief, seats in the debrief
   const ledger = createLedger((id) => actions.onAdd(id), { id: 'ledger-main', compact: true });
-  const trades = h('section', { class: 'trades law-only', 'aria-label': copy.ledgerTitle }, ledger.el);
+  // On phones the inline ledger collapses to one line (ux-retest P2-D): the balance of asks, and "What each side
+  // needs ▸", which opens the debrief at its ledger. CSS picks which shows; wider screens keep the whole ledger.
+  const summaryText = h('span', { class: 'ledger-summary-text' });
+  const summary = h('p', { class: 'ledger-summary' }, summaryText, ' ', linkButton(copy.ledgerTitle, (b) => openNeeds(b), 'ledger-summary-link'));
+  // A plain box, not a region: the ledger inside is already a region named "What each side needs" (ux-retest P3 #14).
+  const trades = h('div', { class: 'trades law-only' }, summary, ledger.el);
   // "Ask" is used everywhere in this view: say once, under the ledger's heading, what one is (ux P2-6).
   const asksNote = h('p', { class: 'caption asks-note' }, copy.asksExplained);
   ledger.heading.after(asksNote);
@@ -83,6 +88,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     if (empty) return;
     const d = ledgerDisplay(p, index, selection, assessment.vehicle);
     ledger.update(d);
+    summaryText.textContent = d.balance.parties.map((b) => b.text).join(' · ');
     if (debriefSheet.isOpen) {
       debriefLedger.update(d);
       seatChart.update(seatsDisplay(p, index, selection, assessment.vehicle), copy.seatCaption);
@@ -100,7 +106,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       sheet.open(from);
     };
   };
-  const openTable = builtOnFirstOpen(tableSheet, () => renderStandTable(standTableDisplay(p, index, legend)));
+  const openTable = builtOnFirstOpen(tableSheet, () => renderStandTable(standTableDisplay(p, index, legend), copy.keyLabel));
   const openMethod = builtOnFirstOpen(methodSheet, () => renderMethod(p));
 
   // ---- State mirrored from the app (set by update)
@@ -116,10 +122,25 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     debriefSheet.open(from);
     renderTrades();
   };
+  /** The debrief, scrolled to "What each side needs" (the phone ledger's summary line opens it). */
+  const openNeeds = (from: HTMLElement) => {
+    openDebrief(from);
+    debriefLedger.heading.scrollIntoView({ block: 'start' });
+    debriefLedger.heading.focus({ preventScroll: true });
+  };
 
   // ---- Scoreboard: the gate strip (with the view toggle) and the compact bar's third row
   const toggle = createViewToggle({ budget: copy.viewBudget, law: copy.viewLaw }, (view) => actions.onView(view));
-  const strip = createGateStrip({ heading: copy.viewLaw, beta: copy.betaLabel, why: WHY }, (b) => openDebrief(b), toggle.el);
+  const strip = createGateStrip(
+    { heading: copy.viewLaw, beta: copy.betaLabel, why: WHY },
+    {
+      onWhy: (b) => openDebrief(b),
+      // The button goes once its options are out of the plan: focus returns to the strip's "Why" after the toast.
+      ...(actions.onRemove ? { onRemove: (ids: string[], notice: string, viaKeyboard: boolean) => actions.onRemove!(ids, notice, strip.why, viaKeyboard) } : {}),
+      onSwitch: (vehicle) => actions.onVehicle(vehicle as VehicleChoice),
+    },
+    toggle.el,
+  );
   const compact = createCompactGates(copy.viewLaw, () => openDebrief(strip.why));
 
   // ---- Entry points in "Your budget": one quiet line under the split, the same in the completion panel
@@ -156,9 +177,8 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     blocks.set(option.id, { block, row, key: '' });
     const tags = tagsById.get(option.id) ?? [];
     if (tags.length) {
-      block.el.insertBefore(
+      block.el.querySelector('.stance-line')!.after(
         h('p', { class: 'wanted-tags' }, h('span', { class: 'pol-label' }, copy.wantedBy), tags.map((t) => h('span', { class: 'tag' }, t.short))),
-        block.el.children[1] ?? null,
       );
     }
     return block.el;
@@ -204,6 +224,9 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       debrief.clearRestore();
     },
     update(next: Selection, nextTotals: Totals, nextChoice: VehicleChoice) {
+      // The bill picker comes before "What each side needs", which depends on the bill (ux-retest P2-D),
+      // whichever order the app placed them in.
+      if (trades.parentNode && trades.parentNode === vehicleLine.el.parentNode && vehicleLine.el.nextElementSibling !== trades) trades.before(vehicleLine.el);
       selection = next;
       totals = nextTotals;
       choice = nextChoice;
@@ -214,7 +237,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
         strip.empty(emptyText);
         compact.empty(emptyText);
       } else {
-        strip.update(display);
+        strip.update(display, billActionsDisplay(p, selection, assessment));
         compact.update(display);
       }
 
@@ -225,7 +248,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
         description: vehicle.description,
         canCarry: vehicle.canCarry,
         note: vehicle.note,
-        ratings: Object.fromEntries(assessment.byVehicle.map((b) => [b.vehicle, p.content.ratings[b.overall].label])),
+        ratings: Object.fromEntries(assessment.byVehicle.map((b) => [b.vehicle, ratingText(ratingDisplay(p, b.overall, b.bases))])),
       });
 
       // The bill in use: the one picked, or the plan's best one (none yet for an empty plan).
@@ -233,7 +256,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       for (const [id, entry] of blocks) {
         const d = optionDisplay(p, index, id, selection, choice, own(id), inUse);
         const key = optionKey(d);
-        entry.row.classList.toggle('is-ineligible', !!d.ineligible);
+        entry.row.classList.toggle('is-ineligible', !!d.dimmed);
         if (key === entry.key) continue;
         entry.key = key;
         entry.block.update(d);
