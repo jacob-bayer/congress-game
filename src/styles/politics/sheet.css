@@ -3,6 +3,100 @@
 html.has-sheet {
   overflow: hidden;
 }
+.sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(580px, 100vw);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-left: 1px solid var(--rule);
+  box-shadow: -6px 0 24px var(--shadow);
+}
+.sheet.is-wide {
+  width: min(940px, 100vw);
+}
+.sheet[open] {
+  animation: sheet-in-side 0.18s ease-out;
+}
+.sheet::backdrop {
+  background: var(--backdrop, rgba(0, 0, 0, 0.45));
+}
+@keyframes sheet-in-side {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+@keyframes sheet-in-up {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+.sheet-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.sheet-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 10px 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.sheet-grip {
+  display: none;
+}
+.sheet-title {
+  flex: 1;
+  margin: 0;
+  font: 400 22px/1.2 var(--serif);
+  color: var(--ink);
+}
+.sheet-title:focus {
+  outline: none;
+}
+.sheet-title:focus-visible {
+  outline: 3px solid var(--accent);
+}
+.sheet-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: 400 26px/1 var(--sans);
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.sheet-close:hover {
+  color: var(--ink);
+  background: var(--row-hover);
+  border-color: var(--rule);
+}
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 22px 32px;
+  font-size: 14px;
+}
+.sheet-body > :first-child {
+  margin-top: 0;
+}
 /* Phones: drag the handle row down to close the bottom sheet; a short drag springs back. */
 @media (max-width: 719.98px) {
   .sheet {
@@ -23,4 +117,39 @@ html.has-sheet {
   .sheet {
     transition: none;
   }
+}
+
+/* Shared inside the panels */
+.pol-section {
+  margin-top: 22px;
+}
+.pol-section > h3 {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  font: 400 13px/1.3 var(--serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--heading);
+  border-bottom: 2px solid var(--ink);
+}
+.pol-section p {
+  margin: 0 0 8px;
+}
+.caption {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--muted);
+}
+.source-link {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pol-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.sheet .plan-table {
+  margin: 8px 0 12px;
 }
