@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Totals, YearTotals } from '../engine';
-import { droppedIdsMessage, linkNotices, planSummary, unknownIdsMessage, unknownVehicleMessage } from './messages';
+import type { Option, SelectionChange, Totals, YearTotals } from '../engine';
+import { droppedIdsMessage, joinAnd, linkNotices, planSummary, progressText, savedPhrase, toggleAnnouncement, unknownIdsMessage, unknownVehicleMessage } from './messages';
 
 describe('link notices', () => {
   it('count options that no longer exist, and options a later choice replaced', () => {
@@ -63,6 +63,53 @@ describe('planSummary: the text "Copy summary" copies', () => {
   it('says what is left for an unfinished plan', () => {
     expect(planSummary({ title: 'Fix the Budget', totals: totals([['2030', 790, 800], ['2036', 1370, 900]], [10, 90]), choices: 3, url })).toBe(
       'My Fix the Budget plan so far: 3 choices, the 2030 gap closed and $470 billion left to close in 2036. https://example.test/#s=d1',
+    );
+  });
+});
+
+describe('sentence pieces', () => {
+  it('joins a list for a sentence', () => {
+    expect(joinAnd([])).toBe('');
+    expect(joinAnd(['A'])).toBe('A');
+    expect(joinAnd(['A', 'B'])).toBe('A and B');
+    expect(joinAnd(['A', 'B', 'C'])).toBe('A, B and C');
+  });
+
+  it('says what a year saves, with its surplus', () => {
+    const [near, long] = totals([['2030', 790, 820], ['2036', 1370, 1370]], [0, 100]).years;
+    expect(savedPhrase(near!)).toBe('$820 billion in 2030 (a $30 billion surplus)');
+    expect(savedPhrase(long!)).toBe('$1,370 billion in 2036');
+  });
+});
+
+describe('progressText: where the plan stands', () => {
+  it('says what is left, what is closed and any surplus, one sentence per year', () => {
+    expect(progressText(totals([['2030', 790, 100], ['2036', 1370, 0]], [0, 0]))).toBe('2030: $690 billion left. 2036: $1,370 billion left.');
+    expect(progressText(totals([['2030', 790, 820], ['2036', 1370, 1370]], [0, 100]))).toBe('2030 gap closed, $30 billion surplus. 2036 gap closed.');
+  });
+});
+
+describe('toggleAnnouncement: what a tick changed, in one message', () => {
+  const opt = (id: string, title: string): Option => ({ type: 'option', id, title, savings: { '2030': 1, '2036': 2 }, kind: 'spending' });
+  const a = opt('a', 'Cut A');
+  const b = opt('b', 'Cut B');
+  const open = totals([['2030', 790, 100], ['2036', 1370, 0]], [0, 0]);
+  const change = (selected: Option[], deselected: SelectionChange['deselected']): SelectionChange => ({ selection: new Set(selected.map((o) => o.id)), selected, deselected });
+
+  it('names what was selected, replaced in its group, or removed, then the progress', () => {
+    expect(toggleAnnouncement({ change: change([a], []), overlaps: [], totals: open, justClosed: false })).toBe('Selected Cut A. 2030: $690 billion left. 2036: $1,370 billion left.');
+    expect(toggleAnnouncement({ change: change([a], [{ option: b, reason: { type: 'group', by: a, group: { type: 'group', id: 'g', label: 'Cuts', exclusive: true, options: [a, b] } } }]), overlaps: [], totals: open, justClosed: false })).toBe(
+      'Selected Cut A. Replaced Cut B. 2030: $690 billion left. 2036: $1,370 billion left.',
+    );
+    expect(toggleAnnouncement({ change: change([], [{ option: a, reason: { type: 'toggled' } }]), overlaps: [], totals: open, justClosed: false })).toBe(
+      'Removed Cut A. 2030: $690 billion left. 2036: $1,370 billion left.',
+    );
+  });
+
+  it('adds the overlap notices, the closing line and the verdict, in that order', () => {
+    const closed = totals([['2030', 790, 820], ['2036', 1370, 1370]], [0, 100]);
+    expect(toggleAnnouncement({ change: change([a], []), overlaps: ['Deselected “Cut B”: already included in “Cut A”.'], totals: closed, justClosed: true, verdict: 'Your plan: Long shot (a bipartisan bill)' })).toBe(
+      'Selected Cut A. Deselected “Cut B”: already included in “Cut A”. 2030 gap closed, $30 billion surplus. 2036 gap closed. You closed both gaps. Your plan summary is at the end of the page. Your plan: Long shot (a bipartisan bill)',
     );
   });
 });

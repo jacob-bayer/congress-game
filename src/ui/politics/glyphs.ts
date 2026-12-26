@@ -14,7 +14,7 @@ import { s } from '../dom';
 export type GlyphShape = 'filled' | 'half' | 'empty' | 'ruled-out' | 'unknown';
 
 /** The shape for each engine stance value. `wants` and `open` share one shape; the label tells them apart. */
-export const STANCE_SHAPES: Record<string, GlyphShape> = {
+const STANCE_SHAPES: Record<string, GlyphShape> = {
   wants: 'filled',
   open: 'filled',
   divided: 'half',
@@ -62,4 +62,29 @@ export function glyph(shape: GlyphShape, options: { inferred?: boolean } = {}): 
 
 export function stanceGlyph(stance: string, options: { inferred?: boolean } = {}): SVGSVGElement {
   return glyph(STANCE_SHAPES[stance] ?? 'unknown', options);
+}
+
+/**
+ * The glyph for an actor's standing on the plan (the ledger, the seat chart): the stance glyphs'
+ * shapes, plus one of its own for a trade in place (`offset`): the opposed ring with a dot for the
+ * ask that offsets it, so it never reads as "divided" (ux P2-2, P3 #10).
+ */
+export type StandingShape = GlyphShape | 'offset';
+export const STANDING_SHAPES: Record<string, StandingShape> = {
+  supports: 'filled',
+  divided: 'half',
+  offset: 'offset',
+  opposed: 'empty',
+  'ruled-out': 'ruled-out',
+};
+
+export function standingGlyph(standing: string): SVGSVGElement {
+  const shape = STANDING_SHAPES[standing] ?? 'unknown';
+  if (shape !== 'offset') return glyph(shape);
+  return s(
+    'svg',
+    { class: 'glyph glyph-offset', viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' },
+    s('circle', { class: 'glyph-ring', cx: 8, cy: 8, r: 6 }),
+    s('circle', { class: 'glyph-fill', cx: 8, cy: 8, r: 2.6 }),
+  );
 }

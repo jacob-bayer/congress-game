@@ -1,6 +1,5 @@
+import type { View } from '../../engine';
 import { h } from '../dom';
-
-export type View = 'budget' | 'law';
 
 /**
  * The two-view switch, "Your budget | Could it pass?" (synthesis §1). Two toggle buttons in a group;
@@ -47,6 +46,5 @@ export function disclosure(button: HTMLButtonElement, panel: HTMLElement, onOpen
     get open() {
       return button.getAttribute('aria-expanded') === 'true';
     },
-    set,
   };
 }

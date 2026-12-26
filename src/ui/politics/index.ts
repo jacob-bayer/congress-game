@@ -1,8 +1,6 @@
 import {
-  areaCell,
-  areaOverrides,
+  assessOption,
   assessPlan,
-  STANCES,
   type Assessment,
   type DatasetIndex,
   type Option,
@@ -13,25 +11,27 @@ import {
   type View,
 } from '../../engine';
 import { h } from '../dom';
-import { assessmentDisplay, cellDisplay, ledgerDisplay, optionDisplay, optionKey, ownAssessment, seatsDisplay, vehicleInfo, wantedTags } from './adapter';
+import { assessmentDisplay, optionDisplay, optionKey, stanceLegend, standTableDisplay, vehicleInfo, wantedTags } from './adapter';
+import { ledgerDisplay, seatsDisplay } from './adapter-trades';
 import { createViewToggle, linkButton } from './controls';
-import { createDebrief } from './debrief';
+import { createDebrief, type LoadKind } from './debrief';
 import type { AssessmentDisplay } from './display';
 import { createCompactGates, createGateStrip } from './gate-strip';
+import { createLedger } from './ledger';
 import { renderMethod } from './method';
-import { createSheetGroup } from './sheet';
+import { createSeatChart } from './seat-chart';
+import { createSheetGroup, type Sheet } from './sheet';
 import { createStanceBlock } from './stance-line';
-import { renderStanceKey, renderStandTable, type LegendItem, type StandTableDisplay } from './stand-table';
-import { fill, formatDate } from './text';
-import { createLedger, createSeatChart } from './trades';
+import { renderStanceKey, renderStandTable } from './stand-table';
 import { createVehicleLine } from './vehicle-line';
+import { createWantedFilter } from './wanted-filter';
 
 export interface PoliticsLayerActions {
   /** Switch views. `then` runs after the switch (e.g. open the debrief). */
   onView(view: View, then?: () => void): void;
   onVehicle(choice: VehicleChoice): void;
   /** Replace the plan (Load in the debrief). */
-  onLoad(ids: string[], kind: 'overlap' | 'restore'): void;
+  onLoad(ids: string[], kind: LoadKind): void;
   /** Add one option to the plan (a suggestion chip in "What each side needs"). */
   onAdd(id: string): void;
 }
@@ -45,6 +45,9 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   const copy = p.content.copy;
   /** The neutral state for an empty plan (lead decision): no rating until something is picked. */
   const emptyText = copy.emptyPlan;
+  // Two labels the content file doesn't carry, each used in two places.
+  const WHY = 'Why';
+  const CHECK = 'Check my plan';
 
   // ---- Panels: drawer on desktop, bottom sheet on phones; at most one open at a time
   const panels = createSheetGroup();
@@ -59,16 +62,13 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   const trades = h('section', { class: 'trades law-only', 'aria-label': copy.ledgerTitle }, ledger.el);
   // "Ask" is used everywhere in this view: say once, under the ledger's heading, what one is (ux P2-6).
   const asksNote = h('p', { class: 'caption asks-note' }, copy.asksExplained);
-  const ledgerHeading = ledger.el.querySelector('.ledger-title');
-  if (ledgerHeading) ledgerHeading.after(asksNote);
-  else trades.append(asksNote);
+  ledger.heading.after(asksNote);
   const debriefLedger = createLedger((id) => actions.onAdd(id), { id: 'ledger-debrief' });
   const seatChart = createSeatChart();
   // In the debrief the pictures come first (ux P2-4): the ledger's balance of asks moves up beside the
   // seat charts, and the ledger's rows follow as "What each side needs". The ledger still updates its
   // own balance element wherever it sits.
-  const debriefBalance = debriefLedger.el.querySelector<HTMLElement>('.balance');
-  debrief.slots.visuals.append(...(debriefBalance ? [debriefBalance] : []), seatChart.el);
+  debrief.slots.visuals.append(debriefLedger.balance, seatChart.el);
   debrief.slots.needs.append(debriefLedger.el);
   const renderTrades = () => {
     if (!assessment) return;
@@ -83,22 +83,19 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     }
   };
 
-  let tableBuilt = false;
-  let methodBuilt = false;
-  const openTable = (from: HTMLElement | null) => {
-    if (!tableBuilt) {
-      tableSheet.body.append(renderStandTable(standTable()));
-      tableBuilt = true;
-    }
-    tableSheet.open(from);
+  // The table and "How we rate" don't change with the plan: each is built the first time it opens.
+  const builtOnFirstOpen = (sheet: Sheet, build: () => Node) => {
+    let built = false;
+    return (from: HTMLElement | null) => {
+      if (!built) {
+        sheet.body.append(build());
+        built = true;
+      }
+      sheet.open(from);
+    };
   };
-  const openMethod = (from: HTMLElement | null) => {
-    if (!methodBuilt) {
-      methodSheet.body.append(renderMethod(p));
-      methodBuilt = true;
-    }
-    methodSheet.open(from);
-  };
+  const openTable = builtOnFirstOpen(tableSheet, () => renderStandTable(standTableDisplay(p, index, legend)));
+  const openMethod = builtOnFirstOpen(methodSheet, () => renderMethod(p));
 
   // ---- State mirrored from the app (set by update)
   let selection: Selection = new Set();
@@ -116,7 +113,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
   // ---- Scoreboard: the gate strip (with the view toggle) and the compact bar's third row
   const toggle = createViewToggle({ budget: copy.viewBudget, law: copy.viewLaw }, (view) => actions.onView(view));
-  const strip = createGateStrip({ heading: copy.viewLaw, beta: copy.betaLabel, why: 'Why' }, (b) => openDebrief(b), toggle.el);
+  const strip = createGateStrip({ heading: copy.viewLaw, beta: copy.betaLabel, why: WHY }, (b) => openDebrief(b), toggle.el);
   const compact = createCompactGates(copy.viewLaw, () => openDebrief(strip.why));
 
   // ---- Entry points in "Your budget": one quiet line under the split, the same in the completion panel
@@ -125,14 +122,14 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     b.addEventListener('click', () => actions.onView('law', then));
     return b;
   };
-  const completionCheck = linkButton('Check my plan', (b) => openDebrief(b), 'view-link law-only');
+  const completionCheck = linkButton(CHECK, (b) => openDebrief(b), 'view-link law-only');
   const splitLink = entry('split-link');
   const completionLink = entry('completion-link', () => openDebrief(completionCheck));
 
   // ---- Vehicle line, above the first section
   const vehicleLine = createVehicleLine(
     [{ key: 'best', label: p.content.bestAvailable }, ...p.vehicles.map((v) => ({ key: v.id, label: v.name }))],
-    { vehicle: copy.vehicleLabel, table: copy.tableTitle, method: copy.methodTitle, check: 'Check my plan', canCarry: copy.methodCanCarry },
+    { vehicle: copy.vehicleLabel, table: copy.tableTitle, method: copy.methodTitle, check: CHECK, canCarry: copy.methodCanCarry },
     {
       onVehicle: (key) => actions.onVehicle(key as VehicleChoice),
       onTable: (b) => openTable(b),
@@ -142,17 +139,14 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   );
   // The glyph key ("● Wants / Open to …"), drawn last in the vehicle box (CSS order), so the row
   // glyphs are readable without opening the table.
-  const legend: LegendItem[] = [
-    ...STANCES.filter((s) => s !== 'open').map((s) => ({ stance: s, label: s === 'wants' ? `${p.content.stances.wants.label} / ${p.content.stances.open.label}` : p.content.stances[s].label })),
-    { stance: 'opposes', label: p.content.evidence.inferred, inferred: true },
-  ];
+  const legend = stanceLegend(p);
   vehicleLine.el.append(renderStanceKey(copy.tableTitle, legend));
 
   // ---- One stance block per option, placed by sections.ts after the option's label
   const blocks = new Map<string, { block: ReturnType<typeof createStanceBlock>; row: HTMLElement; key: string }>();
   const tagsById = new Map(index.options.map((o) => [o.id, wantedTags(p, o.id)]));
   const decorate = (option: Option, row: HTMLElement) => {
-    const block = createStanceBlock(option.id, option.title, { heading: copy.tableTitle, why: 'Why', method: copy.methodTitle, none: copy.stanceNoneFound }, (b) => openMethod(b));
+    const block = createStanceBlock(option.id, option.title, { heading: copy.tableTitle, why: WHY, method: copy.methodTitle, none: copy.stanceNoneFound }, (b) => openMethod(b));
     blocks.set(option.id, { block, row, key: '' });
     const tags = tagsById.get(option.id) ?? [];
     if (tags.length) {
@@ -164,49 +158,9 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     return block.el;
   };
 
-  // "Show options wanted by: [actor]": hides the other rows in this view only (the plan never changes).
-  // Every side is listed with its count, and one empty-state template serves every side (ux P1-3).
-  const wantedCount = (role: string) => [...tagsById.values()].filter((tags) => tags.some((t) => t.role === role)).length;
-  const filter = h(
-    'select',
-    { id: 'wanted-filter', class: 'select' },
-    h('option', { value: '' }, copy.filterAll),
-    p.actors.map((a) => h('option', { value: a.role }, `${a.label} (${wantedCount(a.role)})`)),
-  );
-  const filterEmptyText = h('p', null);
-  const showAll = h('button', { type: 'button', class: 'btn' }, copy.filterShowAll);
-  const filterEmpty = h('div', { class: 'filter-empty', hidden: true }, filterEmptyText, showAll);
-  /** Groups and sections, with their rows: hidden too once the filter leaves them empty. */
-  let containers: Map<HTMLElement, HTMLElement[]> | null = null;
-  const applyFilter = () => {
-    const role = filter.value;
-    let shown = 0;
-    for (const [id, entry] of blocks) {
-      const hidden = !!role && !(tagsById.get(id) ?? []).some((t) => t.role === role);
-      entry.row.classList.toggle('is-filtered', hidden);
-      entry.block.el.classList.toggle('is-filtered', hidden);
-      if (!hidden) shown++;
-    }
-    if (!containers) {
-      containers = new Map();
-      for (const { row } of blocks.values()) {
-        for (const box of [row.closest<HTMLElement>('.group'), row.closest<HTMLElement>('.category')]) {
-          if (box) containers.set(box, [...(containers.get(box) ?? []), row]);
-        }
-      }
-    }
-    for (const [box, rows] of containers) box.classList.toggle('is-filtered', rows.every((r) => r.classList.contains('is-filtered')));
-    const actor = p.actors.find((a) => a.role === role);
-    filterEmpty.hidden = !role || shown > 0;
-    filterEmptyText.textContent = actor && shown === 0 ? fill(copy.filterEmpty, { actor: actor.label }) : '';
-  };
-  filter.addEventListener('change', applyFilter);
-  showAll.addEventListener('click', () => {
-    filter.value = '';
-    applyFilter();
-    filter.focus();
-  });
-  vehicleLine.el.append(h('div', { class: 'vehicle-field wanted-field' }, h('label', { for: 'wanted-filter' }, copy.wantedFilter), filter), filterEmpty);
+  // "Show options wanted by: [actor]", in the vehicle box.
+  const filter = createWantedFilter(p, tagsById, blocks);
+  vehicleLine.el.append(filter.field, filter.empty);
 
   // Own ratings depend only on the vehicle choice.
   const ownCache = new Map<VehicleChoice, Map<string, Assessment>>();
@@ -214,30 +168,11 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     let byId = ownCache.get(choice);
     if (!byId) ownCache.set(choice, (byId = new Map()));
     let a = byId.get(id);
-    if (!a) byId.set(id, (a = ownAssessment(p, index, id, choice)));
+    if (!a) byId.set(id, (a = assessOption(p, index, id, choice)));
     return a;
   };
 
-  function standTable(): StandTableDisplay {
-    const rows: StandTableDisplay['rows'] = [];
-    for (const area of p.areas) {
-      rows.push({ area: area.label, cells: p.actors.map((a) => cellDisplay(p, areaCell(p, area.id, a.role))) });
-      for (const o of areaOverrides(p, area.id)) {
-        const title = index.optionsById.get(o.optionId)?.title ?? o.optionId;
-        rows.push({ area: fill(copy.tableOverride, { option: title }), cells: o.cells.map((c) => cellDisplay(p, c)), sub: true });
-      }
-    }
-    return {
-      intro: [p.checkedOn ? fill(copy.positionsAsOf, { date: formatDate(p.checkedOn) }) : '', copy.tableIntro].filter(Boolean),
-      legend,
-      areaHeading: copy.tableArea,
-      actors: p.actors.map((a) => ({ role: a.role, label: a.label, group: a.group ?? a.shortLabel, short: a.shortLabel })),
-      rows,
-    };
-  }
-
   return {
-    toggle,
     strip: strip.el,
     compactRow: compact.el,
     vehicleLine: vehicleLine.el,
@@ -262,7 +197,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     planEdited() {
       debrief.clearRestore();
     },
-    openDebrief,
     update(next: Selection, nextTotals: Totals, nextChoice: VehicleChoice) {
       selection = next;
       totals = nextTotals;

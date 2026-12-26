@@ -3,11 +3,10 @@
  * them from the engine's structured output and the content wording, so these components never
  * compose political copy themselves (synthesis §3 "UI", §4.6 copy rules).
  */
-
-export type RatingKey = 'path' | 'trade' | 'long-shot' | 'no-path';
+import type { Rating } from '../../engine';
 
 export interface RatingDisplay {
-  key: RatingKey;
+  key: Rating;
   label: string;
   /** Shorter form for the phone bar, if content has one. */
   short?: string;
@@ -64,6 +63,24 @@ export interface OptionDisplay {
   foot?: string;
 }
 
+/** One entry of the glyph key: "● Wants / Open to". */
+export interface LegendItem {
+  stance: string;
+  label: string;
+  inferred?: boolean;
+}
+
+export interface StandTableDisplay {
+  /** "Positions as of …", the method summary, etc. */
+  intro: string[];
+  legend: LegendItem[];
+  /** Column header for the area column, e.g. "Policy area". */
+  areaHeading: string;
+  actors: ActorDisplay[];
+  /** `sub` rows are option-level overrides shown under their area. */
+  rows: { area: string; cells: CellDisplay[]; sub?: boolean }[];
+}
+
 /**
  * One step of the path, in order: the bill (only when it limits the plan), then the House, the Senate
  * and the President. When the bill can't carry part of the plan, the later steps are not reached.
@@ -117,4 +134,84 @@ export interface AssessmentDisplay {
   verdict: string;
   /** When the overall rating is below every step's (an eligibility cap), the engine's reason text for it. */
   cap?: string;
+}
+
+// ---- Trades: "What each side needs", the balance of asks, the seat chart -------------------------
+
+export interface LedgerRowDisplay {
+  actor: ActorDisplay;
+  standing: string;
+  standingLabel: string;
+  /** The visible text already says the standing ("Opposes: …", a rules-out line), so screen readers skip the label (ux P3 #7). */
+  standingInText: boolean;
+  /** "Opposes Medicare premiums", "Gets “x” they want": either may be absent. */
+  parts: string[];
+  /** "2 more asks needed" / "No more asks needed". */
+  shortfall: string;
+  settled: boolean;
+  /** "the President has ruled out …, which a trade can't offset". */
+  rulesOut?: string;
+  /** Why a side short of asks gets no chip: its asks can't ride this bill, would replace part of the plan, … */
+  held?: string;
+  /** Chips that reopen no closed gap, then (under their own label) those that would. */
+  suggestions: SuggestionDisplay[];
+  reopening: SuggestionDisplay[];
+}
+
+/** One suggestion chip: the option, its budget effect in each target year, and what it would cost other needed sides. */
+export interface SuggestionDisplay {
+  id: string;
+  title: string;
+  /** "2030: −$339B" (short, shown) and "2030: −$339 billion" (read out); `reopens` marks a year whose closed gap it reopens. */
+  amounts: { text: string; long: string; cost: boolean; reopens: boolean }[];
+  /** "Then Senate Democrats: 1 more ask needed" */
+  effects: string[];
+}
+
+export interface BalanceDisplay {
+  title: string;
+  /** The two parties, in the fixed order. `party` is the code ("D"), for the party color. */
+  parties: { party: string; label: string; shortfall: number; ruledOut: number; text: string }[];
+  /** "= one more ask that side needs", drawn after a box. */
+  key: string;
+  /** "= a ruled-out item, …", drawn after ⊘ (shown only when one is on the bar). */
+  keyRuledOut: string;
+}
+
+export interface LedgerDisplay {
+  title: string;
+  /**
+   * Set when the bill can't carry the whole plan ("These rate only the choices in your plan that the funding bill
+   * can carry: 2 of 4."). The ledger, its balance and the seat chart rate only what the bill carries, as the gates do.
+   */
+  scope?: string;
+  suggestLabel: string;
+  /** "Would reopen your gap:" */
+  reopensLabel: string;
+  rows: LedgerRowDisplay[];
+  /** What each glyph in the rows means: the standings present, in a fixed order. */
+  key: { standing: string; label: string }[];
+  /** One muted line per side whose votes this bill doesn't need ("House Republicans: not needed to pass the House on …"). */
+  notNeeded: string[];
+  balance: BalanceDisplay;
+}
+
+export interface SeatGroupDisplay {
+  /** "Democrats" */
+  label: string;
+  /** The seat holders' party code ("D", "I"), for the party color. */
+  party: string;
+  seats: number;
+  standing: string;
+  standingLabel: string;
+}
+
+export interface ChamberSeatsDisplay {
+  name: string;
+  size: number;
+  groups: SeatGroupDisplay[];
+  vacancies: number;
+  threshold: number;
+  /** "218 needed" */
+  thresholdLabel: string;
 }
