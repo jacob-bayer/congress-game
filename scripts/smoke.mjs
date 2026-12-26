@@ -511,6 +511,9 @@ try {
     await dp.goto(`${base}#s=o2&v=law`);
     await dp.waitForSelector('.gate-strip .gate');
     same(await dp.$$eval('.gate-strip .gate.is-bill', (b) => b.length), 0, 'a bill that carries the whole plan is not a step');
+    // P3 #4: the phone bar's third row reads "Label: rating" and says "Needs trade", not "Trade".
+    const compactText = await dp.evaluate(() => document.querySelector('.compact-gates')?.textContent ?? '');
+    check(/^House: .+ · Senate \(.+\): .+ · President: .+$/.test(compactText) && !/(^|: )Trade\b/.test(compactText), `the phone bar names each step with its rating: "${compactText}"`);
     await dp.close();
 
     // ---- stance: the glyph key, glyph tooltips, the all-unknown line and the "Where they stand" table (shipped data)

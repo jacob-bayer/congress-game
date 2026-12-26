@@ -142,7 +142,7 @@
     },
     "trade": {
       "label": "Needs a trade",
-      "short": "Trade"
+      "short": "Needs trade"
     },
     "long-shot": {
       "label": "Long shot",

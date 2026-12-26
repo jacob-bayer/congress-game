@@ -95,7 +95,8 @@ export function createCompactGates(heading: string, onOpen: () => void) {
     },
     update(a: AssessmentDisplay) {
       overall.replaceChildren(ratingEl(a.overall, true));
-      steps.textContent = a.steps.map((step) => `${step.label} ${step.reached ? (step.rating.short ?? step.rating.label) : '—'}`).join(' · ');
+      // "House: Path · Senate (60): Needs trade · President: Long shot"; "—" for a step not reached.
+      steps.textContent = a.steps.map((step) => `${step.label}: ${step.reached ? (step.rating.short ?? step.rating.label) : '—'}`).join(' · ');
     },
   };
 }
