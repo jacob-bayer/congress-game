@@ -46,6 +46,5 @@ export function disclosure(button: HTMLButtonElement, panel: HTMLElement, onOpen
     get open() {
       return button.getAttribute('aria-expanded') === 'true';
     },
-    set,
   };
 }

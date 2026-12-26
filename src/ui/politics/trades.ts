@@ -260,17 +260,15 @@ const GAP = 6;
  */
 function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
   const parts: SVGElement[] = [];
-  let col = 0;
   let x = 0;
   let seat = 0;
   let step: string | null = null;
-  const groups: { label: string; party?: string; seats: number; shape: StandingShape | 'vacant'; x0: number }[] = [
-    ...d.groups.map((g) => ({ label: g.label, party: g.party, seats: g.seats, shape: STANDING_SHAPES[g.standing] ?? 'unknown', x0: 0 })),
-    ...(d.vacancies ? [{ label: '', seats: d.vacancies, shape: 'vacant' as const, x0: 0 }] : []),
+  const groups: { party?: string; seats: number; shape: StandingShape | 'vacant' }[] = [
+    ...d.groups.map((g) => ({ party: g.party, seats: g.seats, shape: STANDING_SHAPES[g.standing] ?? 'unknown' })),
+    ...(d.vacancies ? [{ seats: d.vacancies, shape: 'vacant' as const }] : []),
   ];
   const r = DOT;
   for (const g of groups) {
-    g.x0 = x;
     // One <g> per party group, so its color comes from one `data-party` (vacant seats have none).
     const dots: SVGElement[] = [];
     for (let i = 0; i < g.seats; i++) {
@@ -296,9 +294,7 @@ function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
       }
     }
     parts.push(s('g', { class: 'seat-group', 'data-party': g.party }, ...dots));
-    const cols = Math.ceil(g.seats / rows);
-    col += cols;
-    x += cols * PITCH + GAP;
+    x += Math.ceil(g.seats / rows) * PITCH + GAP;
   }
   const width = x - GAP;
   const height = rows * PITCH;

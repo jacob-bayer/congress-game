@@ -1,5 +1,4 @@
 import {
-  assessOption,
   cellsFor,
   describeConcession,
   describeReason,
@@ -230,10 +229,6 @@ export function optionDisplay(
     display.ineligible = fill(p.content.copy.notOnVehicle, { vehicle: vehicle.short });
   }
   return display;
-}
-
-export function ownAssessment(p: Politics, index: DatasetIndex, optionId: string, choice: VehicleChoice): Assessment {
-  return assessOption(p, index, optionId, choice);
 }
 
 /** A cheap fingerprint, so a row's DOM is rebuilt only when what it shows changed. */

@@ -1,6 +1,7 @@
 import {
   areaCell,
   areaOverrides,
+  assessOption,
   assessPlan,
   STANCES,
   type Assessment,
@@ -13,7 +14,7 @@ import {
   type View,
 } from '../../engine';
 import { h } from '../dom';
-import { assessmentDisplay, cellDisplay, ledgerDisplay, optionDisplay, optionKey, ownAssessment, seatsDisplay, vehicleInfo, wantedTags } from './adapter';
+import { assessmentDisplay, cellDisplay, ledgerDisplay, optionDisplay, optionKey, seatsDisplay, vehicleInfo, wantedTags } from './adapter';
 import { createViewToggle, linkButton } from './controls';
 import { createDebrief, type LoadKind } from './debrief';
 import type { AssessmentDisplay } from './display';
@@ -214,7 +215,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     let byId = ownCache.get(choice);
     if (!byId) ownCache.set(choice, (byId = new Map()));
     let a = byId.get(id);
-    if (!a) byId.set(id, (a = ownAssessment(p, index, id, choice)));
+    if (!a) byId.set(id, (a = assessOption(p, index, id, choice)));
     return a;
   };
 
@@ -237,7 +238,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   }
 
   return {
-    toggle,
     strip: strip.el,
     compactRow: compact.el,
     vehicleLine: vehicleLine.el,
@@ -262,7 +262,6 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     planEdited() {
       debrief.clearRestore();
     },
-    openDebrief,
     update(next: Selection, nextTotals: Totals, nextChoice: VehicleChoice) {
       selection = next;
       totals = nextTotals;

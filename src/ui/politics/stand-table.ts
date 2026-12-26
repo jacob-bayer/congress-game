@@ -17,7 +17,7 @@ export interface StandTableDisplay {
   areaHeading: string;
   actors: ActorDisplay[];
   /** `sub` rows are option-level overrides shown under their area. */
-  rows: { area: string; cells: CellDisplay[]; notes?: string[]; sub?: boolean }[];
+  rows: { area: string; cells: CellDisplay[]; sub?: boolean }[];
 }
 
 function cell(c: CellDisplay): HTMLElement {
@@ -77,7 +77,7 @@ export function renderStandTable(d: StandTableDisplay): DocumentFragment {
             h(
               'tr',
               row.sub ? { class: 'is-sub' } : null,
-              h('th', { scope: 'row' }, row.area, (row.notes ?? []).map((n) => h('span', { class: 'stand-date' }, n))),
+              h('th', { scope: 'row' }, row.area),
               row.cells.map(cell),
             ),
           ),
