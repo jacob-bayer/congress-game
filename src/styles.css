@@ -2595,8 +2595,7 @@ html.has-sheet {
   border: 1px solid var(--rule);
   font-size: 13px;
 }
-.trades[hidden],
-.debrief-trades[hidden] {
+.trades[hidden] {
   display: none;
 }
 .ledger-title {
@@ -2638,6 +2637,15 @@ html.has-sheet {
 /* A side whose votes this bill doesn't need: one muted line, after the needed sides. */
 .ledger-row.is-not-needed {
   color: var(--muted);
+}
+/* "These rate only the choices in your plan that the funding bill can carry: 2 of 4." Upright, so it reads as a
+   statement about the ratings below, not a footnote. */
+.trades-scope {
+  margin: 0 0 6px;
+  font-style: normal;
+}
+.trades-scope[hidden] {
+  display: none;
 }
 /* What the row glyphs mean (only the standings shown). */
 .ledger-key {
@@ -2801,9 +2809,6 @@ html.has-sheet {
   vertical-align: -1px;
 }
 
-.debrief-trades {
-  margin-top: 20px;
-}
 .seat-chambers {
   display: grid;
   gap: 16px;

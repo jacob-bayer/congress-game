@@ -78,6 +78,11 @@ export interface BalanceDisplay {
 
 export interface LedgerDisplay {
   title: string;
+  /**
+   * Set when the bill can't carry the whole plan ("These rate only the choices in your plan that the funding bill
+   * can carry: 2 of 4."). The ledger, its balance and the seat chart rate only what the bill carries, as the gates do.
+   */
+  scope?: string;
   suggestLabel: string;
   /** "Would reopen your gap:" */
   reopensLabel: string;
@@ -97,7 +102,11 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
   const balance = createBalance(`${options.id}-balance`);
   // The glyphs' key. Hidden from screen readers: every row already says its standing in words.
   const key = h('p', { class: 'ledger-key', 'aria-hidden': 'true' });
-  const el = h('section', { class: `ledger${options.compact ? ' is-compact' : ''}`, 'aria-labelledby': headingId }, heading, balance.el, list, key);
+  // The scope caption sits at the top of the balance, so it heads the whole ledger here and, where the debrief
+  // moves the balance up beside the seat chart, heads both of those. This copy, under the heading, shows only
+  // when the balance has been moved out, for the rows left behind.
+  const ownScope = h('p', { class: 'caption trades-scope', hidden: true });
+  const el = h('section', { class: `ledger${options.compact ? ' is-compact' : ''}`, 'aria-labelledby': headingId }, heading, ownScope, balance.el, list, key);
   let lastKey = '';
 
   const chip = (sug: SuggestionDisplay) => {
@@ -138,7 +147,9 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
     el,
     update(d: LedgerDisplay) {
       setText(heading, d.title);
-      balance.update(d.balance);
+      balance.update(d.balance, d.scope);
+      setText(ownScope, d.scope ?? '');
+      ownScope.hidden = !d.scope || el.contains(balance.el);
       const fingerprint = JSON.stringify([d.rows, d.key, d.notNeeded]);
       if (fingerprint === lastKey) return;
       lastKey = fingerprint;
@@ -174,6 +185,7 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
  * box looks the same for both parties; only the side and the label say whose it is.
  */
 export function createBalance(id: string) {
+  const scope = h('p', { class: 'caption trades-scope', hidden: true });
   const title = h('p', { class: 'balance-title', id: `${id}-t` });
   const left = h('span', { class: 'balance-side is-left', 'aria-hidden': 'true' });
   const right = h('span', { class: 'balance-side is-right', 'aria-hidden': 'true' });
@@ -182,6 +194,7 @@ export function createBalance(id: string) {
   const el = h(
     'div',
     { class: 'balance', role: 'group', 'aria-labelledby': `${id}-t` },
+    scope,
     title,
     h('div', { class: 'balance-bar' }, left, h('span', { class: 'balance-mid', 'aria-hidden': 'true' }), right),
     labels,
@@ -193,7 +206,10 @@ export function createBalance(id: string) {
   ];
   return {
     el,
-    update(d: BalanceDisplay) {
+    /** `scope`: the caption saying the bill can't carry the whole plan (see LedgerDisplay.scope). */
+    update(d: BalanceDisplay, scopeText?: string) {
+      setText(scope, scopeText ?? '');
+      scope.hidden = !scopeText;
       setText(title, d.title);
       const [a, b] = d.parties;
       if (a) left.dataset.party = a.party;
