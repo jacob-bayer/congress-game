@@ -743,6 +743,13 @@ a {
 .num-year {
   display: none;
 }
+/* "$0" over "starts later": an option that saves nothing until after the near-term year. */
+.num-note {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
 .option.is-selected .num {
   color: var(--spending);
 }
@@ -939,6 +946,10 @@ a {
 @media (max-width: 719.98px) {
   .cover-line {
     padding: 0 4px 12px 44px;
+  }
+  .num-note {
+    display: inline;
+    font-size: 12px;
   }
 }
 

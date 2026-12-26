@@ -45,10 +45,22 @@ export function kindNote(option: Option, sectionKind: 'tax' | 'spending'): strin
   return kind === 'tax' ? 'Counts as a tax increase' : 'Counts as a spending cut';
 }
 
+/** An option's amount in one year: "$43 billion", and "$0" rather than "$0 billion" (UX P3 #6). */
+export function optionAmount(value: number): string {
+  return value === 0 ? '$0' : formatBillions(value);
+}
+
+/** True when the option saves nothing in `year` but does in a later target year: its savings start later. */
+export function startsLater(option: Option, years: readonly string[], year: string): boolean {
+  if ((option.savings[year] ?? 0) !== 0) return false;
+  return years.slice(years.indexOf(year) + 1).some((later) => (option.savings[later] ?? 0) !== 0);
+}
+
 /** "Saves $17 billion in 2015 and adds $38 billion to the deficit in 2030." */
 export function amountsPhrase(option: Option, years: readonly string[]): string {
   const parts = years.map((year) => {
     const v = option.savings[year] ?? 0;
+    if (v === 0) return `saves nothing in ${year}`;
     return v < 0 ? `adds ${formatBillions(-v)} to the deficit in ${year}` : `saves ${formatBillions(v)} in ${year}`;
   });
   const sentence = parts.join(' and ');
@@ -202,7 +214,13 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
         { class: 'nums', 'aria-hidden': 'true' },
         years.map((year) => {
           const value = option.savings[year] ?? 0;
-          return h('span', { class: `num${value < 0 ? ' is-cost' : ''}` }, h('span', { class: 'num-year' }, `${year}: `), formatBillions(value));
+          return h(
+            'span',
+            { class: `num${value < 0 ? ' is-cost' : ''}` },
+            h('span', { class: 'num-year' }, `${year}: `),
+            optionAmount(value),
+            startsLater(option, years, year) && h('span', { class: 'num-note' }, ' starts later'),
+          );
         }),
       ),
     );

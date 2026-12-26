@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Option } from '../engine';
-import { coveredNote, estimateNote, isEstimate, replacesNote } from './sections';
+import { amountsPhrase, coveredNote, estimateNote, isEstimate, optionAmount, replacesNote, startsLater } from './sections';
 
 const opt = (id: string, title: string): Option => ({ type: 'option', id, title, savings: { '2030': 1, '2036': 2 }, kind: 'spending' });
 const big = opt('big', 'Cut the whole budget');
@@ -52,5 +52,28 @@ describe('per-option sources (P2-16)', () => {
 
   it('explains the tag with the dataset years', () => {
     expect(estimateNote(['2030', '2036'])).toBe('Not the Congressional Budget Office’s own figures for 2030 and 2036; derived from the source.');
+  });
+});
+
+describe('zero amounts (P3 #6)', () => {
+  const years = ['2030', '2036'];
+  const later = { ...big, savings: { '2030': 0, '2036': 43 } };
+
+  it('shows "$0", not "$0 billion"', () => {
+    expect(optionAmount(0)).toBe('$0');
+    expect(optionAmount(43)).toBe('$43 billion');
+    expect(optionAmount(-5)).toBe('−$5 billion');
+  });
+
+  it('says when savings start after the near-term year', () => {
+    expect(startsLater(later, years, '2030')).toBe(true);
+    expect(startsLater(later, years, '2036')).toBe(false);
+    expect(startsLater({ ...big, savings: { '2030': 0, '2036': 0 } }, years, '2030')).toBe(false);
+    expect(startsLater(big, years, '2030')).toBe(false);
+  });
+
+  it('reads a zero as "saves nothing" for screen readers', () => {
+    expect(amountsPhrase(later, years)).toBe('Saves nothing in 2030 and saves $43 billion in 2036.');
+    expect(amountsPhrase({ ...big, savings: { '2030': 17, '2036': -38 } }, years)).toBe('Saves $17 billion in 2030 and adds $38 billion to the deficit in 2036.');
   });
 });

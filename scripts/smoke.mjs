@@ -435,6 +435,8 @@ try {
     const opened = await tab;
     await opened?.close();
     check(!!opened && !(await bl.isChecked(`#opt-${first}`)), `a source link opens a new tab and doesn't tick ${first}`);
+    const zeroBillions = await bl.$$eval('.option .num, .plan-table td', (cells) => cells.filter((c) => c.textContent.includes('$0 billion')).length);
+    same(zeroBillions, 0, 'no option amount reads "$0 billion"');
     await bl.close();
   }
 

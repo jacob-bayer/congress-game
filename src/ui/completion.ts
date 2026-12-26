@@ -1,5 +1,6 @@
 import { formatBillions, selectedOptions, type DatasetIndex, type Selection, type Totals } from '../engine';
 import { h } from './dom';
+import { optionAmount } from './sections';
 
 export interface CompletionActions {
   onCopyLink(button: HTMLButtonElement): void;
@@ -77,7 +78,7 @@ export function createCompletion(index: DatasetIndex, actions: CompletionActions
                 h('th', { scope: 'row' }, o.title, group && h('span', { class: 'plan-group' }, ` (${group.label})`)),
                 years.map((y) => {
                   const value = o.savings[y] ?? 0;
-                  return h('td', { class: value < 0 ? 'n is-cost-cell' : 'n' }, formatBillions(value));
+                  return h('td', { class: value < 0 ? 'n is-cost-cell' : 'n' }, optionAmount(value));
                 }),
               );
             }),
