@@ -368,6 +368,51 @@ try {
     same(await liveText(), 'Your budget', 'a hash change back to "Your budget" is announced');
   }
 
+  // ---- budget-list: the options list and the completion panel ----
+  console.log('budget list');
+  {
+    const bl = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    bl.on('pageerror', (e) => errors.push(e.message));
+    bl.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await bl.goto(base);
+    await bl.waitForSelector('.option');
+    // An option that contains another, from the engine, so content edits don't break this.
+    const pair = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      for (const o of index.options) {
+        const inner = [...(index.includes.get(o.id) ?? [])].find((id) => !index.includes.get(id)?.has(o.id));
+        if (inner) return { big: o.id, small: inner };
+      }
+      return null;
+    });
+    check(!!pair, `the shipped data has an option that contains another: ${JSON.stringify(pair)}`);
+    if (pair) {
+      const { big, small } = pair;
+      await bl.goto(`${base}#s=${big}`);
+      await bl.waitForSelector('.option');
+      const covered = () =>
+        bl.evaluate((id) => ({
+          hash: location.hash,
+          covered: document.querySelector(`.option[data-id="${id}"]`).classList.contains('is-covered'),
+          disabled: document.getElementById(`opt-${id}`).getAttribute('aria-disabled'),
+          note: document.querySelector(`.cover-line[data-id="${id}"] .cover-note`)?.textContent ?? '',
+          focus: document.activeElement?.id ?? '',
+        }), small);
+      let c = await covered();
+      check(c.covered && c.disabled === 'true' && c.note.startsWith('Included in your plan via'), `with ${big} picked, ${small} reads as included: "${c.note}"`);
+      await bl.click(`label[for="opt-${small}"] .title`, { force: true });
+      await bl.waitForTimeout(60);
+      same((await covered()).hash, `#s=${big}`, 'clicking the included row changes nothing');
+      await bl.click(`.cover-line[data-id="${small}"] .cover-btn`);
+      await bl.waitForTimeout(60);
+      c = await covered();
+      same([c.hash, c.covered, c.focus], [`#s=${small}`, false, `opt-${small}`], '"Use this instead" swaps it in and keeps focus on its row');
+    }
+    await bl.close();
+  }
+
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));

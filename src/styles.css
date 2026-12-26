@@ -855,6 +855,93 @@ a {
   padding-bottom: 16px;
 }
 
+/* An option the plan already covers: a selected option contains it or overlaps with it. The row
+   reads as included (a dimmed check, struck-through amounts that aren't added again), and only
+   the "Use this instead" button on the line below swaps it in. */
+.category-items .option.is-covered {
+  cursor: default;
+  padding-bottom: 6px;
+}
+.option.is-covered:hover {
+  background-color: transparent;
+  background-image: none;
+}
+.option.is-covered .check,
+.option.is-covered:hover .check:not(:checked) {
+  cursor: default;
+  border-color: var(--tick);
+  background-color: var(--tick);
+  background-image: var(--check-icon);
+}
+.option.is-covered .num {
+  font-weight: 400;
+  text-decoration: line-through;
+}
+/* Overlapping (not contained): the plan doesn't include it, it just can't be added on top. */
+.option.is-overlap .check,
+.option.is-overlap:hover .check:not(:checked) {
+  border-style: dashed;
+  background-color: transparent;
+  background-image: none;
+}
+.option.is-overlap + .cover-line .cover-mark {
+  display: none;
+}
+/* The live line below says the same thing, for the option that's in the plan now. */
+.option.is-covered .overlap-note {
+  display: none;
+}
+.cover-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  /* Lines up with the option's text column, clear of the two number columns. */
+  padding: 0 calc(var(--col) * 2 + 12px) 14px 60px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.category-items > .cover-line {
+  border-top: 0;
+}
+.group .cover-line:last-child {
+  padding-bottom: 16px;
+}
+.cover-mark {
+  margin-right: -6px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.cover-note {
+  flex: 1 1 16em;
+}
+.cover-btn {
+  flex: none;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.view-law .cover-line {
+  padding-bottom: 6px;
+}
+.view-law .option.is-filtered + .cover-line {
+  display: none;
+}
+.replaces-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text);
+}
+.replaces-note[hidden] {
+  display: none;
+}
+@media (max-width: 719.98px) {
+  .cover-line {
+    padding: 0 4px 12px 44px;
+  }
+}
+
 /* ---------- Bottom actions, completion panel, notes ---------- */
 
 /* Only where the scoreboard (and its buttons) scrolls away: narrow or short screens. */

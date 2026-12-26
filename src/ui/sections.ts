@@ -1,5 +1,14 @@
-import { formatBillions, taxFraction, type Category, type DatasetIndex, type Group, type Option, type Selection } from '../engine';
-import { h } from './dom';
+import {
+  formatBillions,
+  selectedOverlaps,
+  taxFraction,
+  type Category,
+  type DatasetIndex,
+  type Group,
+  type Option,
+  type Selection,
+} from '../engine';
+import { h, setText } from './dom';
 
 export interface SectionActions {
   onToggle(id: string): void;
@@ -46,6 +55,31 @@ export function amountsPhrase(option: Option, years: readonly string[]): string 
   return `${sentence[0]!.toUpperCase()}${sentence.slice(1)}.`;
 }
 
+/** “A”, “A” and “B”, “A”, “B” and “C”. */
+function quotedList(options: readonly Option[]): string {
+  const names = options.map((o) => `“${o.title}”`);
+  return names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/**
+ * The live note on an option the plan already covers (docs/03, Mechanics: overlapping options),
+ * one template for every option: "Included in your plan via “X”." and/or "Overlaps with “Y”,
+ * which is in your plan." Null when nothing selected contains or overlaps it.
+ */
+export function coveredNote(covering: { includedIn: readonly Option[]; overlaps: readonly Option[] }): string | null {
+  const parts: string[] = [];
+  if (covering.includedIn.length) parts.push(`Included in your plan via ${quotedList(covering.includedIn)}.`);
+  if (covering.overlaps.length) {
+    parts.push(`Overlaps with ${quotedList(covering.overlaps)}, which ${covering.overlaps.length > 1 ? 'are' : 'is'} in your plan.`);
+  }
+  return parts.length ? parts.join(' ') : null;
+}
+
+/** For an option that contains selected ones: "Choosing it replaces “X” in your plan." */
+export function replacesNote(includes: readonly Option[]): string | null {
+  return includes.length ? `Choosing it replaces ${quotedList(includes)} in your plan.` : null;
+}
+
 function kindPhrase(option: Option): string {
   if (addsToDeficit(option)) return '';
   const fraction = taxFraction(option);
@@ -55,15 +89,33 @@ function kindPhrase(option: Option): string {
   return `${taxPct}% tax increase, ${100 - taxPct}% spending cut.`;
 }
 
+/** What `update` needs to restate one option row. */
+interface OptionRow {
+  row: HTMLElement;
+  input: HTMLInputElement;
+  /** The "Included in your plan via …" line and its "Use this instead" button: a sibling after the row, attached only while covered. */
+  coverLine: HTMLElement;
+  coverNote: HTMLElement;
+  /** "Choosing it replaces “X” in your plan." inside the row. */
+  replaces: HTMLElement;
+  /** aria-describedby of the checkbox when nothing covers the option. */
+  describedBy: string;
+}
+
 export function createSections(index: DatasetIndex, actions: SectionActions) {
   const { years } = index.dataset;
-  const rows = new Map<string, { row: HTMLElement; input: HTMLInputElement }>();
+  const rows = new Map<string, OptionRow>();
   let firstOption = true;
 
   function optionRow(option: Option, sectionKind: 'tax' | 'spending') {
     const base = `opt-${option.id}`;
     const input = h('input', { type: 'checkbox', id: base, class: 'check', 'aria-labelledby': `${base}-title` });
     input.addEventListener('change', () => actions.onToggle(option.id));
+    // While the plan covers this option, a click on the row (or Space on the box) does nothing:
+    // swapping out the bigger option takes the explicit "Use this instead" button.
+    input.addEventListener('click', (event) => {
+      if (input.getAttribute('aria-disabled') === 'true') event.preventDefault();
+    });
 
     const hint = firstOption
       ? h('span', { class: 'hint', 'aria-hidden': 'true' }, h('span', { class: 'hint-arrow' }, '↑'), 'Check this box')
@@ -86,6 +138,7 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
       .filter(Boolean)
       .join(' ');
 
+    const replaces = h('span', { class: 'replaces-note', id: `${base}-replaces`, hidden: true });
     const row = h(
       'label',
       { class: `option kind-${kind}${addsToDeficit(option) ? ' is-cost' : ''}`, for: base, 'data-id': option.id },
@@ -97,6 +150,7 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
         option.description && h('span', { class: 'desc', id: `${base}-desc` }, option.description),
         note && h('span', { class: 'kind-note' }, note),
         overlapNote && h('span', { class: 'overlap-note', id: `${base}-overlap` }, overlapNote),
+        replaces,
         h('span', { class: 'visually-hidden', id: `${base}-sr` }, `${amountsPhrase(option, years)} ${kindPhrase(option)}`.trim()),
       ),
       h(
@@ -110,11 +164,28 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
     );
     // Screen readers hear the amounts and kind, the description, then any overlap ("Already
     // includes …"), so the deselection a click may cause is never a surprise.
-    input.setAttribute(
-      'aria-describedby',
-      [`${base}-sr`, option.description && `${base}-desc`, overlapNote && `${base}-overlap`].filter(Boolean).join(' '),
+    const describedBy = [`${base}-sr`, option.description && `${base}-desc`, overlapNote && `${base}-overlap`, `${base}-replaces`]
+      .filter(Boolean)
+      .join(' ');
+    input.setAttribute('aria-describedby', describedBy);
+
+    // Shown only while a selected option contains or overlaps this one (update() attaches it right
+    // after the row). A sibling, not inside the <label>, so the button never ticks the box.
+    const coverNote = h('span', { class: 'cover-note', id: `${base}-cover` });
+    const useInstead = h('button', { type: 'button', class: 'btn cover-btn', 'aria-describedby': `${base}-title ${base}-cover` }, 'Use this instead');
+    useInstead.addEventListener('click', () => {
+      actions.onToggle(option.id);
+      // The button goes away with the cover line; keep focus on the row, now selected.
+      input.focus({ preventScroll: true });
+    });
+    const coverLine = h(
+      'div',
+      { class: 'cover-line', 'data-id': option.id },
+      h('span', { class: 'cover-mark', 'aria-hidden': 'true' }, '✓'),
+      coverNote,
+      useInstead,
     );
-    rows.set(option.id, { row, input });
+    rows.set(option.id, { row, input, coverLine, coverNote, replaces, describedBy });
     const extra = actions.decorate?.(option, row);
     return extra ? [row, extra] : row;
   }
@@ -162,10 +233,32 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
   return {
     el,
     update(selection: Selection) {
-      for (const [id, { row, input }] of rows) {
+      for (const [id, r] of rows) {
         const on = selection.has(id);
-        if (input.checked !== on) input.checked = on;
-        row.classList.toggle('is-selected', on);
+        if (r.input.checked !== on) r.input.checked = on;
+        r.row.classList.toggle('is-selected', on);
+
+        // P2-3: an option the plan already covers reads as included, not as a live checkbox.
+        const overlaps = selectedOverlaps(index, selection, id);
+        const note = coveredNote(overlaps);
+        r.row.classList.toggle('is-covered', note !== null);
+        // Contained in a selected option (a dimmed check), or only overlapping one (an empty box).
+        r.row.classList.toggle('is-overlap', note !== null && overlaps.includedIn.length === 0);
+        if (note === null) {
+          r.input.removeAttribute('aria-disabled');
+          r.input.setAttribute('aria-describedby', r.describedBy);
+          r.coverLine.remove();
+        } else {
+          r.input.setAttribute('aria-disabled', 'true');
+          // The live note replaces the static "Already included in …" note while it shows.
+          const describedBy = r.describedBy.split(' ').filter((ref) => !ref.endsWith('-overlap'));
+          r.input.setAttribute('aria-describedby', [r.coverNote.id, ...describedBy].join(' '));
+          setText(r.coverNote, note);
+          if (r.row.nextElementSibling !== r.coverLine) r.row.after(r.coverLine);
+        }
+        const replaces = replacesNote(overlaps.includes);
+        r.replaces.hidden = replaces === null;
+        setText(r.replaces, replaces ?? '');
       }
     },
   };

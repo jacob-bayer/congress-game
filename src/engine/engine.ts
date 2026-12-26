@@ -147,6 +147,37 @@ export function selectedOptions(index: DatasetIndex, selection: Selection): Opti
   return index.options.filter((option) => selection.has(option.id));
 }
 
+/** The selected options an option overlaps with (`excludes`), sorted by how they relate to it. */
+export interface SelectedOverlaps {
+  /** Selected options that already contain it (they list it, it doesn't list them). */
+  includedIn: Option[];
+  /** Selected options that overlap with it both ways (each lists the other). */
+  overlaps: Option[];
+  /** Selected options it contains (it lists them): picking it replaces them and loses nothing. */
+  includes: Option[];
+}
+
+/**
+ * How an option relates to the current plan through `excludes`, each list in page order. When
+ * `includedIn` or `overlaps` is non-empty, the plan already covers the option: picking it would
+ * deselect those options. All three are empty for a selected option.
+ */
+export function selectedOverlaps(index: DatasetIndex, selection: Selection, id: string): SelectedOverlaps {
+  requireOption(index, id);
+  const result: SelectedOverlaps = { includedIn: [], overlaps: [], includes: [] };
+  if (selection.has(id)) return result;
+  const conflicts = index.conflicts.get(id);
+  if (!conflicts) return result;
+  for (const other of selectedOptions(index, selection)) {
+    if (!conflicts.has(other.id)) continue;
+    const relation = overlapRelation(index, id, other.id);
+    if (relation === 'included-in') result.includedIn.push(other);
+    else if (relation === 'overlaps') result.overlaps.push(other);
+    else result.includes.push(other);
+  }
+  return result;
+}
+
 /** Fraction of an option's savings that counts as a tax increase (docs/03 #2). */
 export function taxFraction(option: Option): number {
   if (option.taxShare !== undefined) return option.taxShare;
