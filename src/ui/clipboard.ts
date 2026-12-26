@@ -32,17 +32,18 @@ export interface CopyLabels {
   done: string;
   /** Said once it worked. */
   announced: string;
-  /** Said when it didn't (the button reads "Copy failed"). */
+  /** Said and shown (the app's toast) when it didn't; the button reads "Copy failed". */
   failed: string;
 }
 
 const resetTimers = new WeakMap<HTMLButtonElement, number>();
 
-/** Copies text from a button: shows the result on the button for 2 seconds and announces it. */
-export async function copyFromButton(button: HTMLButtonElement, text: string, labels: CopyLabels, announce: (message: string) => void) {
+/** Copies text from a button: shows the result on the button for 2 seconds and announces it. True when it worked. */
+export async function copyFromButton(button: HTMLButtonElement, text: string, labels: CopyLabels, announce: (message: string) => void): Promise<boolean> {
   const ok = await copyText(text);
   window.clearTimeout(resetTimers.get(button));
   button.textContent = ok ? labels.done : 'Copy failed';
   announce(ok ? labels.announced : labels.failed);
   resetTimers.set(button, window.setTimeout(() => (button.textContent = labels.idle), 2000));
+  return ok;
 }

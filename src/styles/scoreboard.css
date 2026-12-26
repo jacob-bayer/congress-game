@@ -177,14 +177,33 @@
 .swatch-spending {
   background: var(--spending);
 }
-/* Touch screens: room above "Could this pass?" for its 44px hit area (see .link-btn), so it never
-   covers the bottom of Reset and Copy link; below, the hit area stops inside the scoreboard. */
+/* Touch screens: room around "Could this pass?" for its 44px hit area (see .link-btn, 13px above and
+   below the text), so it never covers the bottom of Reset and Copy link and, below, stops inside the
+   (sticky) scoreboard rather than over the list scrolling under it (ux-retest P2-E). */
 @media (pointer: coarse) {
   .scoreboard .split .split-link {
-    margin-top: 12px;
+    margin: 12px 0 5px;
   }
-  .scoreboard .split-link::after {
-    bottom: -8px;
+}
+/* Touch screens at tablet width, where the scoreboard is sticky: its buttons look 36px tall and an
+   invisible area makes each a 44px target (5px above and below, inside the gaps), so the sticky
+   header grows less than 44px buttons would make it. Phones keep plain 44px buttons (narrow.css):
+   their scoreboard scrolls away. */
+@media (pointer: coarse) and (min-width: 720px) {
+  .scoreboard .actions {
+    row-gap: 10px;
+  }
+  .scoreboard .actions .btn {
+    position: relative;
+    min-height: 36px;
+  }
+  .scoreboard .actions .btn::after {
+    content: '';
+    position: absolute;
+    inset: -5px 0; /* from the padding box: 34px inside the 1px border, plus 10px */
+  }
+  .scoreboard .split .split-link {
+    margin-top: 13px; /* clear of the buttons' tap areas */
   }
 }
 /* Tablet widths: a little more room for the grids, so their titles stay on one line at 810-834px

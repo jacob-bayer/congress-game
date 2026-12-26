@@ -1,5 +1,6 @@
 import { boxCounts, gridBoxCount, formatBillions, formatBillionsShort, formatNumber, type DatasetIndex, type Kind, type Totals, type YearTotals } from '../engine';
 import { h, s, setText } from './dom';
+import { pastTargetPhrase } from './messages';
 import { axisTicks, BLOCK_COLUMNS, boxPaths, columnX, fillPaths, gridGeometry } from './waffle';
 
 export interface ScoreboardActions {
@@ -19,7 +20,10 @@ const MAX_SCALE = 1;
 /** "Projected 2030 shortfall: $790 billion": a grid's title until its gap is closed, and its longest. */
 const shortfallTitle = (year: string, target: number) => `Projected ${year} shortfall: ${formatBillions(target)}`;
 
-/** Title and subtitle for one year's grid (docs/03 #7: an over-closed year's title becomes "Surplus"). */
+/**
+ * Title and subtitle for one year's grid. An over-closed year's title says how far past the target
+ * it is (docs/03 #7; never "surplus", ux-retest P1-B).
+ */
 export function gridHeadline(t: YearTotals): { title: string; sub: string } {
   if (!t.closed) {
     let sub = t.saved > 0 || t.added > 0 ? `${formatBillions(t.remaining)} left to close` : 'Nothing saved yet';
@@ -28,7 +32,7 @@ export function gridHeadline(t: YearTotals): { title: string; sub: string } {
     return { title: shortfallTitle(t.year, t.target), sub };
   }
   if (t.surplus > 0) {
-    return { title: `${t.year} surplus: ${formatBillions(t.surplus)}`, sub: `Gap of ${formatBillions(t.target)} closed` };
+    return { title: `${t.year}: ${pastTargetPhrase(t.surplus)}`, sub: `Gap of ${formatBillions(t.target)} closed` };
   }
   return { title: `${t.year} gap closed`, sub: `Saved exactly ${formatBillions(t.target)}` };
 }
@@ -40,8 +44,8 @@ export function gridLabel(t: YearTotals): string {
   if (!t.closed) {
     return `${t.year}: ${formatBillions(t.saved)} saved toward the ${formatBillions(t.target)} shortfall (${parts}). ${formatBillions(t.remaining)} left.`;
   }
-  const surplus = t.surplus > 0 ? ` with a ${formatBillions(t.surplus)} surplus` : '';
-  return `${t.year}: gap closed${surplus}. ${formatBillions(t.saved)} saved (${parts}).`;
+  const past = t.surplus > 0 ? `, ${pastTargetPhrase(t.surplus)}` : '';
+  return `${t.year}: gap closed${past}. ${formatBillions(t.saved)} saved (${parts}).`;
 }
 
 function createGrid(index: DatasetIndex, year: string, near: boolean, legend?: HTMLElement) {
@@ -79,7 +83,7 @@ function createGrid(index: DatasetIndex, year: string, near: boolean, legend?: H
   );
   const title = h('p', { class: 'grid-title' });
   // Invisible copy of the (longest) shortfall title, measured by layout() so the block's width stays
-  // put when the title switches to "surplus" or the subtitle changes length.
+  // put when the title switches to "past the target" or the subtitle changes length.
   const sizer = h('span', { class: 'title-sizer', 'aria-hidden': 'true' }, shortfallTitle(year, target));
   const sub = h('p', { class: 'grid-sub' });
   const figure = h('div', { class: 'grid-figure' }, svg, axis);
@@ -124,11 +128,19 @@ function splitRow(kind: Kind, label: string) {
   return { el, pct };
 }
 
+/** One year's status in the compact bar, short for a phone: "$460B left", "+$11B past target", "Closed". */
+export function compactStatus(t: YearTotals): string {
+  if (!t.closed) return `${formatBillionsShort(t.remaining)} left`;
+  return t.surplus > 0 ? `+${formatBillionsShort(t.surplus)} past target` : 'Closed';
+}
+
 /**
  * Compact bar for narrow or short screens (docs/03 #5), revealed once the full scoreboard has
- * scrolled away. It repeats the scoreboard, so it's hidden from screen readers.
+ * scrolled away. Its readout repeats the scoreboard, so that part is hidden from screen readers; its
+ * "See your plan ↓" button, shown once both gaps are closed, is not (ux-retest P2-A: on a phone the
+ * scoreboard's own button is thousands of pixels up the page by then).
  */
-function createCompactBar(index: DatasetIndex) {
+function createCompactBar(index: DatasetIndex, onViewPlan: () => void) {
   const rows = index.dataset.years.map((year) => {
     const tax = h('span', { class: 'bar-tax' });
     const spending = h('span', { class: 'bar-spending' });
@@ -138,29 +150,37 @@ function createCompactBar(index: DatasetIndex) {
   });
   const taxPct = h('span', { class: 'kind-tax' });
   const spendingPct = h('span', { class: 'kind-spending' });
-  const done = h('span', { class: 'compact-done' }, 'Both gaps closed');
-  const split = h('div', { class: 'compact-split' }, h('span', null, 'Tax ', taxPct), h('span', null, 'Spending ', spendingPct), done);
-  const inner = h('div', { class: 'compact-inner' }, h('div', { class: 'compact-years' }, rows.map((r) => r.el)), split);
-  const el = h('div', { class: 'compact', 'aria-hidden': 'true' }, inner);
+  const split = h('div', { class: 'compact-split', 'aria-hidden': 'true' }, h('span', null, 'Tax ', taxPct), h('span', null, 'Spending ', spendingPct));
+  // Beside the split on wider screens; on phones, at the start of the section chips' row, so the bar
+  // doesn't grow when it appears (compact.css).
+  const viewPlan = h('button', { type: 'button', class: 'btn btn-primary compact-plan', hidden: true, onclick: onViewPlan }, 'See your plan ↓');
+  const inner = h('div', { class: 'compact-inner' }, h('div', { class: 'compact-years', 'aria-hidden': 'true' }, rows.map((r) => r.el)), split, viewPlan);
+  const el = h('div', { class: 'compact' }, inner);
 
   return {
     el,
-    inner,
+    /** Adds a row that repeats something shown elsewhere (the "Could it pass?" row): hidden from screen readers. */
+    addMirror(row: HTMLElement) {
+      row.setAttribute('aria-hidden', 'true');
+      inner.append(row);
+    },
+    /** Adds the phone section chips, the bar's last row. */
+    addJumpBar(bar: HTMLElement) {
+      inner.append(bar);
+    },
     update(totals: Totals) {
       totals.years.forEach((t, i) => {
         const row = rows[i]!;
         const counts = boxCounts(t, index.dataset.boxScale);
         row.tax.style.width = `${(counts.tax / counts.total) * 100}%`;
         row.spending.style.width = `${(counts.spending / counts.total) * 100}%`;
-        setText(
-          row.status,
-          !t.closed ? `${formatBillionsShort(t.remaining)} left` : t.surplus > 0 ? `+${formatBillionsShort(t.surplus)} surplus` : 'Closed',
-        );
+        setText(row.status, compactStatus(t));
         row.el.classList.toggle('is-closed', t.closed);
       });
       setText(taxPct, `${totals.split.taxPercent}%`);
       setText(spendingPct, `${totals.split.spendingPercent}%`);
       el.classList.toggle('is-done', totals.done);
+      viewPlan.hidden = !totals.done;
     },
   };
 }
@@ -215,7 +235,7 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
     h('div', { class: 'sb-main' }, grids, split),
   );
 
-  const compact = createCompactBar(index);
+  const compact = createCompactBar(index, () => actions.onViewPlan());
 
   /**
    * Sizes both grids on one shared scale (docs/03 #4) so the long-term gap looks as much bigger as
@@ -281,8 +301,16 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
     compact: compact.el,
     /** Where the layer adds its "Could this pass?" link: the end of the split readout. */
     split,
-    /** Where the layer adds the compact bar's "Could it pass?" row. */
-    compactInner: compact.inner,
+    /** Adds the compact bar's "Could it pass?" row (a mirror of the gate strip, hidden from screen readers). */
+    addCompactMirror: compact.addMirror,
+    /** Adds the phone section chips to the compact bar. */
+    addJumpBar: compact.addJumpBar,
+    /** True while the scoreboard's own "See your plan ↓" is on screen (desktop: always, once shown). */
+    viewPlanOnScreen() {
+      if (viewPlan.hidden) return false;
+      const r = viewPlan.getBoundingClientRect();
+      return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+    },
     layout,
     update(totals: Totals, selectionSize: number) {
       near.update(totals.byYear[index.nearYear]!);

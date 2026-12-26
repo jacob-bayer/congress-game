@@ -37,7 +37,8 @@ export function createStickyLayout(root: HTMLElement, scoreboard: HTMLElement, c
   document.addEventListener('focusin', (event) => {
     const target = event.target;
     if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return;
-    if (!main.contains(target) || scoreboard.contains(target)) return;
+    // The sticky bars themselves (the compact bar's "See your plan ↓") are always in view.
+    if (!main.contains(target) || scoreboard.contains(target) || compact.contains(target)) return;
     requestAnimationFrame(() => {
       if (document.activeElement !== target) return; // focus has already moved on
       const box = (target.classList.contains('check') && target.closest<HTMLElement>('.option')) || target;
