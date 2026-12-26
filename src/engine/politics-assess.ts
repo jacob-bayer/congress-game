@@ -21,6 +21,7 @@ import {
   type Vehicle,
 } from './politics-types';
 import { betterRating, eligibilityFor, isStale, netTaxIncrease, ratingRank, resolve, standingOf, worseRating, worstOf, type StandingCalc } from './politics-cells';
+import { fillTemplate } from './template';
 import type { Option } from './types';
 
 // ---- Gates (§4.3–4.4) -------------------------------------------------------------------------------
@@ -128,7 +129,9 @@ function standingReasons(ctx: Ctx, role: Role): Reason[] {
   }
 }
 
-const gateLabel = (p: Politics, gate: Gate, threshold?: number) => p.content.gateLabels[gate].replace(/\{threshold\}/g, threshold === undefined ? '' : String(threshold));
+/** The gate's name, `{threshold}` filled with the votes it needs (empty for the President's gate). */
+const gateLabel = (p: Politics, gate: Gate, threshold?: number) =>
+  fillTemplate(p.content.gateLabels[gate], (name, form) => (name === 'threshold' && form === undefined ? (threshold === undefined ? '' : String(threshold)) : undefined));
 
 function chamberGate(ctx: Ctx, need: ChamberNeed): GateResult {
   const steps = chamberSteps(ctx, need);

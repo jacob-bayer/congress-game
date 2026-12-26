@@ -25,6 +25,7 @@ import {
   type VoteRule,
 } from './politics-types';
 import { validatePoliticsContent, validatePositions, validateProcedure } from './politics-validate';
+import { fillTemplate } from './template';
 import type { Option } from './types';
 
 export class PoliticsError extends Error {
@@ -73,11 +74,16 @@ export function chamberNeed(chamber: Chamber, record: ChamberRecord, rule: VoteR
   return { chamber, rule, serving, threshold, majorityParty, majoritySeats, minorityParty, minoritySeats, need, tieBreak, reachable: need <= minoritySeats };
 }
 
-/** Fills `{party}`, `{party.short}`, `{chamber}` in an actor label. */
+const PARTY_FORMS: readonly string[] = ['plural', 'adjective', 'short'];
+
+/** Fills `{party}`, `{party.short}`, `{chamber}` in an actor label. Either name takes any party form (`{chamber.short}` is the chamber). */
 function actorLabel(template: string, content: PoliticsContent, party: string, chamber: Chamber | null): string {
-  return template.replace(/\{(party|chamber)(?:\.(plural|adjective|short))?\}/g, (_, name: string, form?: 'plural' | 'adjective' | 'short') =>
-    name === 'chamber' ? (chamber ? content.chambers[chamber] : '') : (content.parties[party]?.[form ?? 'plural'] ?? party),
-  );
+  return fillTemplate(template, (name, form) => {
+    if (form !== undefined && !PARTY_FORMS.includes(form)) return undefined;
+    if (name === 'chamber') return chamber ? content.chambers[chamber] : '';
+    if (name === 'party') return content.parties[party]?.[(form ?? 'plural') as 'plural' | 'adjective' | 'short'] ?? party;
+    return undefined;
+  });
 }
 
 const LONG_DATE = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -88,7 +94,8 @@ function withDeadline(v: VehicleContent, iso: string | undefined): VehicleConten
   if (!iso) return v;
   const [y, m, d] = iso.split('-').map(Number);
   const date = new Date(Date.UTC(y!, m! - 1, d!));
-  const fillIn = (s: string) => s.replace(/\{deadline(?:\.(full|short))?\}/g, (_, form?: string) => (form === 'short' ? MONTH_DAY : LONG_DATE).format(date));
+  const fillIn = (s: string) =>
+    fillTemplate(s, (name, form) => (name === 'deadline' && (form === undefined || form === 'full' || form === 'short') ? (form === 'short' ? MONTH_DAY : LONG_DATE).format(date) : undefined));
   const out: VehicleContent = { ...v, name: fillIn(v.name), short: fillIn(v.short), description: fillIn(v.description), canCarry: fillIn(v.canCarry) };
   if (v.note !== undefined) out.note = fillIn(v.note);
   return out;

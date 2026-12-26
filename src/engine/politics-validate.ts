@@ -18,6 +18,7 @@ import {
   type PoliticsCopy,
   type ReasonTemplate,
 } from './politics-types';
+import { PLACEHOLDER, placeholders } from './template';
 import { DATE_PATTERN, ID_PATTERN, isFiniteNumber, isNonEmptyString, isObject, Problems } from './validation';
 
 /** Party codes: "D", "R", "I". */
@@ -376,13 +377,6 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   coverageNoPosition: ['share'],
   coverageDifference: ['diff', 'tolerance'],
 };
-
-const PLACEHOLDER = /\{([a-zA-Z]+)(?:\.([a-zA-Z]+))?\}/g;
-
-/** The `{name}` / `{name.form}` placeholders in a template. */
-export function placeholders(template: string): Array<{ name: string; form?: string }> {
-  return [...template.matchAll(PLACEHOLDER)].map((m) => (m[2] ? { name: m[1]!, form: m[2] } : { name: m[1]! }));
-}
 
 function checkTemplate(where: string, text: unknown, allowed: Record<string, ParamKind>, problems: Problems) {
   if (!isNonEmptyString(text)) return problems.add(`${where} must be a non-empty string`);

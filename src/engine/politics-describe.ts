@@ -21,19 +21,17 @@ import type {
 } from './politics-types';
 import { resolveSource } from './politics-cells';
 import { PARAM_FORMS, TEMPLATE_PARAMS } from './politics-validate';
+import { fillTemplate, joinList } from './template';
 
 // ---- Copy -----------------------------------------------------------------------------------------------
 
-/** "A", "A and B", "A, B and C". */
-function list(items: string[]): string {
-  if (items.length <= 2) return items.join(' and ');
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
+/** A template whose only placeholder is `{count}`, filled with `n` ("1,234"). */
+const countText = (template: string, n: number) => fillTemplate(template, (name) => (name === 'count' ? n.toLocaleString('en-US') : undefined));
 
 /** Option titles in quotes, joined; ids in `marked` get `mark` after their title. */
 const titles = (index: DatasetIndex, ids: string[], marked?: ReadonlySet<string>, mark?: string) =>
-  list(ids.map((id) => `“${index.optionsById.get(id)?.title ?? id}”${marked?.has(id) ? ` ${mark}` : ''}`));
-const areaLabels = (p: Politics, index: DatasetIndex, ids: string[]) => list(ids.map((id) => p.areasById.get(id)?.inlineLabel ?? `“${index.optionsById.get(id)?.title ?? id}”`));
+  joinList(ids.map((id) => `“${index.optionsById.get(id)?.title ?? id}”${marked?.has(id) ? ` ${mark}` : ''}`));
+const areaLabels = (p: Politics, index: DatasetIndex, ids: string[]) => joinList(ids.map((id) => p.areasById.get(id)?.inlineLabel ?? `“${index.optionsById.get(id)?.title ?? id}”`));
 
 function renderParam(p: Politics, index: DatasetIndex, param: ReasonParam, form?: string): string {
   switch (param.type) {
@@ -60,15 +58,10 @@ function renderParam(p: Politics, index: DatasetIndex, param: ReasonParam, form?
   }
 }
 
-/** Fills `{name}` and `{name.form}` placeholders; unknown ones are left as written. */
-function fill(template: string, value: (name: string, form?: string) => string | undefined): string {
-  return template.replace(/\{([a-zA-Z]+)(?:\.([a-zA-Z]+))?\}/g, (whole, name: string, form?: string) => value(name, form) ?? whole);
-}
-
 /** A reason as finished text (content template filled with option titles, actor and party labels, numbers) plus its links. */
 export function describeReason(p: Politics, index: DatasetIndex, reason: Reason): Described {
   const kinds = TEMPLATE_PARAMS[reason.template];
-  const text = fill(p.content.reasons[reason.template], (name, form) => {
+  const text = fillTemplate(p.content.reasons[reason.template], (name, form) => {
     const param = reason.params[name];
     const kind = kinds[name];
     if (!param || !kind || (form && !(PARAM_FORMS[kind] ?? []).includes(form))) return undefined;
@@ -80,7 +73,7 @@ export function describeReason(p: Politics, index: DatasetIndex, reason: Reason)
 /** A window line: the window's text (the area is returned separately) or the filled noWindow copy. */
 export function describeWindow(p: Politics, window: Window): Described & { area: string; date: string | null } {
   const area = p.areasById.get(window.area)?.label ?? window.area;
-  if (!window.window) return { text: fill(p.content.copy.noWindow, (n) => (n === 'area' ? area : undefined)), sources: [], area, date: null };
+  if (!window.window) return { text: fillTemplate(p.content.copy.noWindow, (n) => (n === 'area' ? area : undefined)), sources: [], area, date: null };
   const claim = window.window.claimRecord;
   return { text: window.window.text, sources: [resolveSource(p, claim.source)], area, date: typeof claim.value === 'string' ? claim.value : null };
 }
@@ -88,13 +81,13 @@ export function describeWindow(p: Politics, window: Window): Described & { area:
 /** "If Republicans accepted [areas]" plus the asks line. */
 export function describeConcession(p: Politics, index: DatasetIndex, concession: Concession): { heading: string; asks: string } {
   const { copy, parties } = p.content;
-  const partyNames = list(concession.parties.map((c) => parties[c]?.plural ?? c));
+  const partyNames = joinList(concession.parties.map((c) => parties[c]?.plural ?? c));
   const areas = areaLabels(p, index, concession.conceded);
   const heading =
     concession.parties.length === 1
-      ? fill(copy.concessionOne, (n) => (n === 'party' ? partyNames : n === 'areas' ? areas : undefined))
-      : fill(copy.concessionBoth, (n) => (n === 'areas' ? areas : undefined));
-  const asks = fill(copy.concessionAsks, (n) => (n === 'party' ? partyNames : n === 'asks' ? titles(index, concession.asks) : undefined));
+      ? fillTemplate(copy.concessionOne, (n) => (n === 'party' ? partyNames : n === 'areas' ? areas : undefined))
+      : fillTemplate(copy.concessionBoth, (n) => (n === 'areas' ? areas : undefined));
+  const asks = fillTemplate(copy.concessionAsks, (n) => (n === 'party' ? partyNames : n === 'asks' ? titles(index, concession.asks) : undefined));
   return { heading, asks };
 }
 
@@ -105,7 +98,7 @@ export function describeLeftOut(p: Politics, plan: OverlapPlan): string | null {
   const n = plan.leftOut.length;
   if (n === 0) return null;
   const { copy } = p.content;
-  return n === 1 ? copy.overlapLeftOutOne : fill(copy.overlapLeftOut, (name) => (name === 'count' ? n.toLocaleString('en-US') : undefined));
+  return n === 1 ? copy.overlapLeftOutOne : countText(copy.overlapLeftOut, n);
 }
 
 /** Notes content attaches to an option for the politics view (e.g. executive action), each with the sources of the claims behind it. Empty when it has none. */
@@ -118,8 +111,6 @@ export function optionNotes(p: Politics, optionId: string): Array<{ id: string; 
 }
 
 // ---- Trade copy -----------------------------------------------------------------------------------------
-
-const countText = (template: string, n: number) => fill(template, (name) => (name === 'count' ? n.toLocaleString('en-US') : undefined));
 
 /** "2 more asks needed", "1 more ask needed" or the settled line. */
 function shortfallText(p: Politics, n: number): string {
@@ -135,9 +126,9 @@ function settledText(p: Politics, row: LedgerRow): string | null {
   if (row.shortfall > 0 || row.ruledOut.length || row.rating === 'path') return null;
   const { copy, ratings } = p.content;
   const rating = ratings[row.rating].label;
-  if (row.standing === 'offset') return fill(copy.ledgerOffset, (n) => (n === 'rating' ? rating : undefined));
+  if (row.standing === 'offset') return fillTemplate(copy.ledgerOffset, (n) => (n === 'rating' ? rating : undefined));
   if (row.standing === 'divided' && row.divided.length) {
-    return fill(copy.ledgerDivided, (n) => (n === 'rating' ? rating : n === 'count' ? row.divided.length.toLocaleString('en-US') : undefined));
+    return fillTemplate(copy.ledgerDivided, (n) => (n === 'rating' ? rating : n === 'count' ? row.divided.length.toLocaleString('en-US') : undefined));
   }
   return null;
 }
@@ -152,13 +143,13 @@ function describeHeld(p: Politics, index: DatasetIndex, row: LedgerRow, vehicle:
   const out: string[] = [];
   if (held.offVehicle.length && held.carrier) {
     const carrier = p.vehiclesById.get(held.carrier)!.short;
-    out.push(fill(copy.ledgerHeldVehicle, (n, form) => (n === 'options' ? titles(index, held.offVehicle) : n === 'vehicle' ? (form === 'short' ? v.short : v.name) : n === 'carrier' ? carrier : undefined)));
+    out.push(fillTemplate(copy.ledgerHeldVehicle, (n, form) => (n === 'options' ? titles(index, held.offVehicle) : n === 'vehicle' ? (form === 'short' ? v.short : v.name) : n === 'carrier' ? carrier : undefined)));
   }
   if (held.replacing.length) {
-    out.push(fill(copy.ledgerHeldReplace, (n) => (n === 'options' ? titles(index, held.replacing) : n === 'replaced' ? titles(index, held.replaced) : undefined)));
+    out.push(fillTemplate(copy.ledgerHeldReplace, (n) => (n === 'options' ? titles(index, held.replacing) : n === 'replaced' ? titles(index, held.replaced) : undefined)));
   }
-  if (held.undercut.length) out.push(fill(copy.ledgerHeldUndercut, (n) => (n === 'options' ? titles(index, held.undercut) : undefined)));
-  if (!out.length) out.push(fill(held.anyWanted ? copy.ledgerHeldAllIn : copy.ledgerHeldNone, (n) => (n === 'actor' ? actor : undefined)));
+  if (held.undercut.length) out.push(fillTemplate(copy.ledgerHeldUndercut, (n) => (n === 'options' ? titles(index, held.undercut) : undefined)));
+  if (!out.length) out.push(fillTemplate(held.anyWanted ? copy.ledgerHeldAllIn : copy.ledgerHeldNone, (n) => (n === 'actor' ? actor : undefined)));
   return out.join(' ');
 }
 
@@ -166,7 +157,7 @@ function describeHeld(p: Politics, index: DatasetIndex, row: LedgerRow, vehicle:
 function describeNotNeeded(p: Politics, role: Role, vehicle: Vehicle): string {
   const v = p.vehiclesById.get(vehicle)!;
   const chamber = p.content.chambers[role.startsWith('house') ? 'house' : 'senate'];
-  return fill(p.content.copy.ledgerNotNeeded, (n, form) =>
+  return fillTemplate(p.content.copy.ledgerNotNeeded, (n, form) =>
     n === 'actor' ? p.actorsByRole.get(role)!.label : n === 'chamber' ? chamber : n === 'vehicle' ? (form === 'short' ? v.short : v.name) : undefined,
   );
 }
@@ -194,14 +185,14 @@ export function describeLedgerRow(
   const { copy } = p.content;
   const actor = p.actorsByRole.get(row.role)!;
   const effect = (e: LedgerEffect) =>
-    fill(copy.ledgerEffect, (n) =>
+    fillTemplate(copy.ledgerEffect, (n) =>
       n === 'actor' ? p.actorsByRole.get(e.role)!.inlineLabel : n === 'what' ? (e.kind === 'asks' ? shortfallText(p, e.shortfall) : p.content.standings[e.standing]) : undefined,
     );
   return {
-    opposed: row.opposedAreas.length ? fill(copy.ledgerOpposed, (n) => (n === 'areas' ? areaLabels(p, index, row.opposedAreas) : undefined)) : null,
-    wanted: row.wanted.length ? fill(copy.ledgerWanted, (n) => (n === 'options' ? titles(index, row.wanted) : undefined)) : null,
+    opposed: row.opposedAreas.length ? fillTemplate(copy.ledgerOpposed, (n) => (n === 'areas' ? areaLabels(p, index, row.opposedAreas) : undefined)) : null,
+    wanted: row.wanted.length ? fillTemplate(copy.ledgerWanted, (n) => (n === 'options' ? titles(index, row.wanted) : undefined)) : null,
     shortfall: settledText(p, row) ?? shortfallText(p, row.shortfall),
-    rulesOut: row.ruledOut.length ? fill(copy.ledgerRulesOut, (n) => (n === 'actor' ? actor.inlineLabel : n === 'options' ? titles(index, row.ruledOut) : undefined)) : null,
+    rulesOut: row.ruledOut.length ? fillTemplate(copy.ledgerRulesOut, (n) => (n === 'actor' ? actor.inlineLabel : n === 'options' ? titles(index, row.ruledOut) : undefined)) : null,
     held: describeHeld(p, index, row, vehicle),
     notNeeded: row.needed ? null : describeNotNeeded(p, row.role, vehicle),
     suggestions: row.suggestions.map((sug) => ({ id: sug.id, effects: sug.effects.map(effect) })),
@@ -213,7 +204,7 @@ export function describeBalance(p: Politics, b: PartyBalance): string {
   const { copy, parties } = p.content;
   const name = parties[b.party]?.plural ?? b.party;
   const t = b.shortfall === 0 ? copy.balanceSettled : b.shortfall === 1 ? copy.balanceLabelOne : copy.balanceLabel;
-  return fill(t, (n) => (n === 'party' ? name : n === 'count' ? b.shortfall.toLocaleString('en-US') : undefined));
+  return fillTemplate(t, (n) => (n === 'party' ? name : n === 'count' ? b.shortfall.toLocaleString('en-US') : undefined));
 }
 
 /** "218 needed" under a chamber chart. */

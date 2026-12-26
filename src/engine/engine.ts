@@ -1,4 +1,5 @@
 import type { DatasetIndex } from './dataset';
+import { joinList } from './template';
 import type { Group, Option } from './types';
 
 /**
@@ -105,10 +106,7 @@ export function toggle(index: DatasetIndex, selection: Selection, id: string): S
   return toggleWithChanges(index, selection, id).selection;
 }
 
-const quoted = (options: Option[]) => {
-  const names = options.map((o) => `“${o.title}”`);
-  return names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-};
+const quoted = (options: Option[]) => joinList(options.map((o) => `“${o.title}”`));
 
 /**
  * Short notices for side-effect deselections, one per cause, e.g. "Deselected “A” and “B”: already
