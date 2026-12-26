@@ -75,7 +75,7 @@ export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selec
         label: p.content.parties[b.party]?.plural ?? b.party,
         shortfall: b.shortfall,
         ruledOut: b.ruledOut,
-        text: describeBalance(p, b),
+        text: describeBalance(p, b, ledger),
       })),
       key: copy.balanceKey,
       keyRuledOut: copy.balanceKeyRuledOut,

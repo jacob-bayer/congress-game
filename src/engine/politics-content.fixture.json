@@ -288,6 +288,8 @@
     "balanceTitle": "Asks still needed, by party",
     "balanceLabel": "{party}: {count} more asks needed",
     "balanceLabelOne": "{party}: 1 more ask needed",
+    "balanceSplit": "{total} ({parts})",
+    "balanceSplitPart": "{where} {count}",
     "balanceSettled": "{party}: no more asks needed",
     "wantedBy": "Wanted by",
     "wantedFilter": "Show options wanted by",

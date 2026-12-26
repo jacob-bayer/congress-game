@@ -1097,6 +1097,9 @@ async function fixPolitics() {
     return { cost: cost && getComputedStyle(cost).color, ink: ink && getComputedStyle(ink).color, text: cost?.textContent ?? '' };
   });
   check(!!chipInk.cost && chipInk.cost === chipInk.ink && /^\d{4}: −\$/.test(chipInk.text), `chip costs are ink with a minus sign: ${JSON.stringify(chipInk)}`);
+  // P3 #3: a party's count needed in two places says where, so one ask clearing two asks makes sense.
+  const tally = await fp.$$eval('.trades .balance-labels span', (s) => s.map((x) => x.textContent));
+  check(tally.some((t) => /more asks needed \((House|Senate|President) \d+, (House|Senate|President) \d+\)$/.test(t)), `the balance splits a party's count by where it's needed: ${JSON.stringify(tally)}`);
 
   // P2-C: on a bill that can't carry part of the plan, tags mark those rows, and the strip offers to remove them
   // (with Undo, when the app wires it) or to switch to a bill that carries it all.

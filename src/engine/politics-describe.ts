@@ -229,12 +229,23 @@ export function describeLedgerScope(p: Politics, index: DatasetIndex, selection:
   );
 }
 
-/** The balance bar's label for one party. */
-export function describeBalance(p: Politics, b: PartyBalance): string {
+/**
+ * The balance bar's label for one party. Given the ledger, a count needed in more than one place says where
+ * ("Democrats: 5 more asks needed (House 2, Senate 3)"): one ask can count in both chambers, so the total can
+ * drop by two after one pick (ux-retest P3 #3).
+ */
+export function describeBalance(p: Politics, b: PartyBalance, ledger: readonly LedgerRow[] = []): string {
   const { copy, parties } = p.content;
   const name = parties[b.party]?.plural ?? b.party;
   const t = b.shortfall === 0 ? copy.balanceSettled : b.shortfall === 1 ? copy.balanceLabelOne : copy.balanceLabel;
-  return fillTemplate(t, (n) => (n === 'party' ? name : n === 'count' ? b.shortfall.toLocaleString('en-US') : undefined));
+  const total = fillTemplate(t, (n) => (n === 'party' ? name : n === 'count' ? b.shortfall.toLocaleString('en-US') : undefined));
+  const short = ledger.filter((r) => b.roles.includes(r.role) && r.shortfall > 0);
+  if (short.length < 2) return total;
+  const parts = short.map((r) => {
+    const actor = p.actorsByRole.get(r.role)!;
+    return fillTemplate(copy.balanceSplitPart, (n) => (n === 'where' ? (actor.group ?? actor.shortLabel) : n === 'count' ? r.shortfall.toLocaleString('en-US') : undefined));
+  });
+  return fillTemplate(copy.balanceSplit, (n) => (n === 'total' ? total : n === 'parts' ? parts.join(', ') : undefined));
 }
 
 /** "218 needed" under a chamber chart. */

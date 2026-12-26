@@ -371,6 +371,16 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     ]);
     expect(b.map((x) => describeBalance(p, x))).toEqual([expect.stringMatching(/1 more ask needed$/), expect.stringMatching(/no more asks needed$/)]);
   });
+  it('splits a party\'s count by where its asks are needed, when that is more than one place (ux-retest P3 #3)', () => {
+    const ledger = tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
+    const [d] = partyBalance(p, ledger);
+    const split = ledger.map((r) => (r.role === 'house-majority' ? { ...r, shortfall: 2 } : r.role === 'senate-majority' ? { ...r, shortfall: 3 } : r));
+    expect(describeBalance(p, { ...d!, shortfall: 5 }, split)).toBe('Democrats: 5 more asks needed (House 2, Senate 3)');
+    // One place, or no ledger: the total alone.
+    const one = ledger.map((r) => (r.role === 'house-majority' ? { ...r, shortfall: 1 } : r.role === 'senate-majority' ? { ...r, shortfall: 0 } : r));
+    expect(describeBalance(p, { ...d!, shortfall: 1 }, one)).toBe('Democrats: 1 more ask needed');
+    expect(describeBalance(p, { ...d!, shortfall: 5 })).toBe('Democrats: 5 more asks needed');
+  });
   it('describes ledger rows from content', () => {
     const d = describeLedgerRow(p, ix, row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority'), 'sixty-vote-bill');
     expect(d.shortfall).toBe('1 more ask needed');

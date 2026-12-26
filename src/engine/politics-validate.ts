@@ -355,6 +355,8 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   balanceTitle: [],
   balanceLabel: ['party', 'count'],
   balanceLabelOne: ['party'],
+  balanceSplit: ['total', 'parts'],
+  balanceSplitPart: ['where', 'count'],
   balanceSettled: ['party'],
   wantedBy: [],
   wantedFilter: [],

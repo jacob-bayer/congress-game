@@ -363,6 +363,13 @@ export interface PoliticsCopy {
   balanceLabel: string;
   /** `{party}` */
   balanceLabelOne: string;
+  /**
+   * `{total}`, `{parts}`: a party's count split by where its asks are needed, when that is more than one place:
+   * "Democrats: 5 more asks needed (House 2, Senate 3)", since one ask can count in both chambers (ux-retest P3 #3).
+   */
+  balanceSplit: string;
+  /** `{where}`, `{count}`: one part, "House 2". */
+  balanceSplitPart: string;
   /** `{party}` */
   balanceSettled: string;
   wantedBy: string;
