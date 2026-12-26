@@ -293,6 +293,11 @@ export interface BoxCounts {
   empty: number;
 }
 
+/** Boxes in a grid: the target divided by the scale, rounded up. */
+export function gridBoxCount(target: number, scale: number): number {
+  return Math.ceil(clean(target / scale));
+}
+
 /**
  * How many waffle boxes to fill, and in which color.
  *
@@ -304,11 +309,6 @@ export interface BoxCounts {
  * - Filled boxes are split between tax and spending in proportion to that year's savings. At $1B per
  *   box on an open year with no costs that is exact: one box per billion of each kind.
  */
-/** Boxes in a grid: the target divided by the scale, rounded up. */
-export function gridBoxCount(target: number, scale: number): number {
-  return Math.ceil(clean(target / scale));
-}
-
 export function boxCounts(totals: YearTotals, scale: number): BoxCounts {
   const total = gridBoxCount(totals.target, scale);
   let filled: number;

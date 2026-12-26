@@ -46,7 +46,7 @@ export function computeGaps(baseline: Baseline, rule: TargetRule): { gaps: Recor
 }
 
 /** Half-up rounding to a step (Math.round), without floating-point noise: 13.3 → 13, 8.5 → 9. */
-export function roundToStep(value: number, step: number): number {
+function roundToStep(value: number, step: number): number {
   return Number((Math.round(value / step) * step).toFixed(9));
 }
 

@@ -8,7 +8,7 @@
  * plan, concessions, windows), politics-trades (ledger, balance, seats), politics-audit (coverage, staleness)
  * and politics-describe (every sentence). Their internal helpers stay out of the public API.
  */
-export { areaCell, areaOverrides, atLeast, betterRating, cellsFor, eligibilityFor, netTaxIncrease, partyOrder, wantedBy, worseRating } from './politics-cells';
+export { areaCell, areaOverrides, atLeast, betterRating, cellsFor, eligibilityFor, partyOrder, wantedBy, worseRating } from './politics-cells';
 export { assessOption, assessPlan } from './politics-assess';
 export { overlapPlan, uncodedOptions, whatItWouldTake, windowsFor } from './politics-debrief';
 export { chamberSeats, partyBalance, tradeLedger } from './politics-trades';
