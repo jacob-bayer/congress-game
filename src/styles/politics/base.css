@@ -38,12 +38,14 @@
 @media (pointer: coarse) {
   .view-link,
   .gate-why,
-  .vehicle-meta .link-btn {
+  .vehicle-meta .link-btn,
+  .ledger-summary-link {
     position: relative;
   }
   .view-link::after,
   .gate-why::after,
-  .vehicle-meta .link-btn::after {
+  .vehicle-meta .link-btn::after,
+  .ledger-summary-link::after {
     content: '';
     position: absolute;
     inset: -13px -5px;

@@ -65,7 +65,12 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
   // ---- Trades: "What each side needs" under the gate strip and in the debrief, seats in the debrief
   const ledger = createLedger((id) => actions.onAdd(id), { id: 'ledger-main', compact: true });
-  const trades = h('section', { class: 'trades law-only', 'aria-label': copy.ledgerTitle }, ledger.el);
+  // On phones the inline ledger collapses to one line (ux-retest P2-D): the balance of asks, and "What each side
+  // needs ▸", which opens the debrief at its ledger. CSS picks which shows; wider screens keep the whole ledger.
+  const summaryText = h('span', { class: 'ledger-summary-text' });
+  const summary = h('p', { class: 'ledger-summary' }, summaryText, ' ', linkButton(copy.ledgerTitle, (b) => openNeeds(b), 'ledger-summary-link'));
+  // A plain box, not a region: the ledger inside is already a region named "What each side needs" (ux-retest P3 #14).
+  const trades = h('div', { class: 'trades law-only' }, summary, ledger.el);
   // "Ask" is used everywhere in this view: say once, under the ledger's heading, what one is (ux P2-6).
   const asksNote = h('p', { class: 'caption asks-note' }, copy.asksExplained);
   ledger.heading.after(asksNote);
@@ -83,6 +88,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     if (empty) return;
     const d = ledgerDisplay(p, index, selection, assessment.vehicle);
     ledger.update(d);
+    summaryText.textContent = d.balance.parties.map((b) => b.text).join(' · ');
     if (debriefSheet.isOpen) {
       debriefLedger.update(d);
       seatChart.update(seatsDisplay(p, index, selection, assessment.vehicle), copy.seatCaption);
@@ -115,6 +121,12 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     debrief.render(selection, totals, assessment, choice);
     debriefSheet.open(from);
     renderTrades();
+  };
+  /** The debrief, scrolled to "What each side needs" (the phone ledger's summary line opens it). */
+  const openNeeds = (from: HTMLElement) => {
+    openDebrief(from);
+    debriefLedger.heading.scrollIntoView({ block: 'start' });
+    debriefLedger.heading.focus({ preventScroll: true });
   };
 
   // ---- Scoreboard: the gate strip (with the view toggle) and the compact bar's third row
@@ -212,6 +224,9 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       debrief.clearRestore();
     },
     update(next: Selection, nextTotals: Totals, nextChoice: VehicleChoice) {
+      // The bill picker comes before "What each side needs", which depends on the bill (ux-retest P2-D),
+      // whichever order the app placed them in.
+      if (trades.parentNode && trades.parentNode === vehicleLine.el.parentNode && vehicleLine.el.nextElementSibling !== trades) trades.before(vehicleLine.el);
       selection = next;
       totals = nextTotals;
       choice = nextChoice;

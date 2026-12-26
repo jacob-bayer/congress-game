@@ -317,8 +317,20 @@
   border: 1px dashed currentColor;
   border-radius: 50%;
 }
+/* Phones (ux-retest P2-D): the inline ledger collapses to its summary line, "Democrats: 2 more asks needed ·
+   Republicans: no more asks needed  What each side needs ▸", which opens it in the debrief. */
+.ledger-summary {
+  display: none;
+  margin: 0;
+}
 @media (max-width: 719.98px) {
   .trades {
     padding: 8px 12px;
+  }
+  .ledger-summary {
+    display: block;
+  }
+  .trades > .ledger {
+    display: none;
   }
 }

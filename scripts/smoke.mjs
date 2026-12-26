@@ -1113,7 +1113,33 @@ async function fixPolitics() {
   await fp.click('.gate-switch');
   await fp.waitForTimeout(150);
   same([await fp.$eval('#vehicle', (s) => s.value), await planIds()], ['sixty-vote-bill', before], 'switching bills keeps the plan');
+  // P2-D: the bill picker comes before "What each side needs"; on wide screens the ledger is whole.
+  const wide = await fp.evaluate(() => ({
+    billFirst: !!(document.querySelector('.vehicle-line').compareDocumentPosition(document.querySelector('.trades')) & Node.DOCUMENT_POSITION_FOLLOWING),
+    summary: !!document.querySelector('.ledger-summary').offsetParent,
+    ledger: !!document.querySelector('.trades .ledger').offsetParent,
+  }));
+  same(wide, { billFirst: true, summary: false, ledger: true }, 'the bill picker comes first, and the whole ledger shows on wide screens');
   await fp.close();
+
+  // P2-D on a phone: the inline ledger is one summary line whose link opens the debrief at its ledger.
+  const pp = await newPage(PHONE);
+  await load(pp, `${base}#s=o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1&v=law`, '.gate-strip .gate');
+  const narrow = await pp.evaluate(() => ({
+    summary: document.querySelector('.ledger-summary').offsetParent ? document.querySelector('.ledger-summary-text').textContent : null,
+    ledger: !!document.querySelector('.trades .ledger').offsetParent,
+  }));
+  check(!!narrow.summary && /more asks needed/.test(narrow.summary) && !narrow.ledger, `on a phone the ledger is one line: ${JSON.stringify(narrow)}`);
+  await pp.locator('.ledger-summary-link').click();
+  await pp.waitForTimeout(250);
+  const needs = await pp.evaluate(() => {
+    const d = document.getElementById('debrief');
+    const head = d.querySelector('.sheet-head').getBoundingClientRect();
+    return { open: d.open, focus: document.activeElement?.id, headShown: head.bottom > 0 && head.top >= d.getBoundingClientRect().top - 1, outerScroll: d.scrollHeight - d.clientHeight <= 1 };
+  });
+  // P3 #13: the sheet has one scroll area, so scrolling to the ledger keeps its head in place.
+  same(needs, { open: true, focus: 'ledger-debrief-h', headShown: true, outerScroll: true }, '"What each side needs ▸" opens the debrief at its ledger, head still showing');
+  await pp.close();
 }
 
 try {
