@@ -422,6 +422,29 @@ try {
     await sp.click('label[for="opt-d2"] .title');
     await sp.waitForTimeout(80);
     same((await plan()).undo, false, 'a change after Reset withdraws Undo');
+
+    // A view switch adds a history entry: Back returns to the other view and keeps the plan, even
+    // ticks made after the switch; Forward comes back. A pasted link still loads in full.
+    const where = () => sp.evaluate(() => ({ view: document.querySelector('.view-law') ? 'law' : 'budget', hash: location.hash }));
+    await sp.goto(`${base}#s=o1.d1`);
+    await sp.waitForSelector('.option');
+    await sp.click('.split-link');
+    await sp.waitForTimeout(80);
+    await sp.click('label[for="opt-h6"] .title');
+    await sp.waitForTimeout(80);
+    const inLaw = await where();
+    await sp.goBack();
+    await sp.waitForTimeout(120);
+    same(await where(), { view: 'budget', hash: '#s=o1.d1.h6' }, 'Back after switching views shows "Your budget" with the plan as it is now');
+    await sp.goForward();
+    await sp.waitForTimeout(120);
+    same(await where(), inLaw, 'Forward returns to "Could it pass?"');
+    await sp.evaluate(() => (location.hash = 's=r1'));
+    await sp.waitForTimeout(120);
+    same(await where(), { view: 'budget', hash: '#s=r1' }, 'a pasted link loads its own plan and view');
+    await sp.goBack();
+    await sp.waitForTimeout(120);
+    same(await where(), inLaw, 'Back from a pasted link brings the previous plan and view back');
     await sp.close();
   }
 

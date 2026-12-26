@@ -39,6 +39,22 @@ function shareUrl(hash: string): string {
   return `${origin}${pathname}${search}${hash ? `#${hash}` : ''}`;
 }
 
+/**
+ * History entries this page writes carry its session id under this key in `history.state` (other
+ * keys there are kept). Stepping Back or Forward onto an entry of the current session is a step
+ * between views; an entry without it is a link someone pasted or edited.
+ */
+const HISTORY_KEY = 'fixTheBudget';
+const historyState = (): Record<string, unknown> => {
+  const state: unknown = window.history.state;
+  return state && typeof state === 'object' ? (state as Record<string, unknown>) : {};
+};
+const entrySession = (): string | undefined => {
+  const id = historyState()[HISTORY_KEY];
+  return typeof id === 'string' ? id : undefined;
+};
+const newSession = () => Math.random().toString(36).slice(2, 10);
+
 async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
@@ -307,26 +323,45 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     for (const button of [bottomReset, bottomCopy]) button.setAttribute('aria-disabled', String(selection.size === 0));
   }
 
+  // ---- History ---------------------------------------------------------------------------------
+  // Ticks and bill changes replace the current entry: Back never steps through clicks, and
+  // replaceState fires no hashchange. A view switch adds an entry, so Back returns to the other
+  // view (P2-10). That entry's link may predate later ticks, so stepping onto an entry of this
+  // session changes only the view; the plan and bill stay as they are.
+  let session = entrySession() ?? newSession();
+  const writeHistory = (mode: 'push' | 'replace') => {
+    const url = shareUrl(currentHash());
+    if (mode === 'push') window.history.pushState({ [HISTORY_KEY]: session }, '', url);
+    else window.history.replaceState({ ...historyState(), [HISTORY_KEY]: session }, '', url);
+  };
+  // Mark the entry the page opened on, without touching its link.
+  window.history.replaceState({ ...historyState(), [HISTORY_KEY]: session }, '', window.location.href);
+
   function setSelection(next: Selection) {
     selection = next;
-    // replaceState: every click shouldn't add a history entry, and it doesn't fire hashchange.
-    window.history.replaceState(null, '', shareUrl(currentHash()));
+    writeHistory('replace');
     render();
   }
 
-  /** Switches views. The plan stays exactly as it is. */
+  /** Shows a view, from a click or a step through history. The plan stays exactly as it is. */
+  function showView(next: View) {
+    view = next;
+    if (view === 'budget') layer!.closeAll();
+    render();
+    syncStickyOffset();
+    const copy = politics!.content.copy;
+    announce(view === 'law' ? `${copy.viewLaw} ${layer!.verdict}` : copy.viewBudget);
+  }
+
+  /** Switches views from a control on the page, adding a history entry. */
   function setView(next: View, then?: () => void) {
     if (!layer || next === view) {
       then?.();
       return;
     }
     view = next;
-    if (view === 'budget') layer.closeAll();
-    window.history.replaceState(null, '', shareUrl(currentHash()));
-    render();
-    syncStickyOffset();
-    const copy = politics!.content.copy;
-    announce(view === 'law' ? `${copy.viewLaw} ${layer.verdict}` : copy.viewBudget);
+    writeHistory('push');
+    showView(next);
     // The control that was clicked may have just been hidden; keep focus on its counterpart.
     if (!then) (view === 'law' ? layer.focusLaw() : layer.focusBudget())?.focus({ preventScroll: true });
     then?.();
@@ -336,16 +371,31 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   function setVehicle(next: VehicleChoice) {
     if (!layer || next === vehicle) return;
     vehicle = next;
-    window.history.replaceState(null, '', shareUrl(currentHash()));
+    writeHistory('replace');
     render();
     announce(layer.verdict);
   }
 
-  // A pasted link, an edited hash, or Back/Forward between plan links. In-page anchors are ignored.
+  // A pasted link, an edited hash, or Back/Forward. In-page anchors are ignored.
   window.addEventListener('hashchange', () => {
     const hash = window.location.hash;
     if (!isPlanHash(hash)) return;
     const decoded = decodeShare(index, hash);
+    const onEntry = entrySession();
+    if (layer && onEntry === session) {
+      // Back or Forward across a view switch made here: only the view changes, and the entry's
+      // link catches up with the plan.
+      const focused = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+      if (decoded.view !== view) showView(decoded.view);
+      writeHistory('replace');
+      // Focus on a control the switch just hid (e.g. the view toggle) moves to its counterpart.
+      if (focused && !focused.getClientRects().length) {
+        (view === 'law' ? layer.focusLaw() : layer.focusBudget())?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    // Someone else's link, or an entry from before one: it says what to show.
+    session = onEntry ?? newSession();
     const notices = linkNotices(decoded);
     if (notices.length) showNotice(notices.join(' '));
     const parts = [...notices];
