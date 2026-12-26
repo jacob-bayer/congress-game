@@ -348,6 +348,53 @@ try {
     check(capState.capped === capState.shown, `the cap line shows exactly when the overall rating is below every step (capped: ${capState.capped}): "${capState.text}"`);
     await capPage.close();
 
+    // ---- trades (ux P1-1, P2-1, P2-2, P3 #7, #10, #11; shipped data) ----
+    // Chips carry their budget effect; ones that would reopen a closed gap come last, under their own label.
+    const tr = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    tr.on('pageerror', (e) => errors.push(e.message));
+    await tr.goto(`${base}#s=h11.r1.r16.r18&v=law`); // tax-only, closes both gaps
+    await tr.waitForSelector('.trades .ledger-row');
+    const chipRows = await tr.$$eval('.trades .ledger-row', (rs) =>
+      rs.map((r) => [...r.querySelectorAll('.chip')].map((c) => ({ id: c.dataset.option, amounts: c.querySelectorAll('.chip-amount').length, reopening: !!c.closest('.is-reopening') }))),
+    );
+    const allChips = chipRows.flat();
+    check(allChips.length > 0 && allChips.every((c) => c.amounts === 2), `every chip shows its budget effect in both years (${allChips.length} chips)`);
+    check(
+      chipRows.every((cs) => cs.every((c, i) => i === 0 || !cs[i - 1].reopening || c.reopening)),
+      `chips that would reopen a gap come after the others in each row: ${JSON.stringify(chipRows.map((cs) => cs.map((c) => (c.reopening ? `${c.id}*` : c.id))))}`,
+    );
+    const reopener = allChips.find((c) => c.reopening);
+    const openGaps = () => tr.$$eval('.grid-sub', (gs) => gs.filter((g) => /left to close/.test(g.textContent)).length);
+    if (reopener) {
+      const before = await openGaps();
+      await tr.click(`.trades .chip[data-option="${reopener.id}"]`);
+      await tr.waitForTimeout(120);
+      check(before === 0 && (await openGaps()) > 0, `a chip under "Would reopen your gap" does reopen it (${reopener.id})`);
+    } else check(false, 'this plan offers a chip that would reopen its gap');
+    // A side that still needs asks but gets no chip says why (best bill: the funding bill).
+    await tr.goto('about:blank');
+    await tr.goto(`${base}#s=o1.d1&v=law`);
+    await tr.waitForSelector('.trades .ledger-row');
+    const dead = await tr.$$eval('.trades .ledger-row', (rs) =>
+      rs.filter((r) => /\d+ more asks? needed/.test(r.querySelector('.ledger-parts')?.textContent ?? '') && !r.querySelector('.chip')).map((r) => !!r.querySelector('.ledger-held')),
+    );
+    check(dead.length > 0 && dead.every(Boolean), `every side short of asks with no chip says why (${dead.length} rows)`);
+    const spoken = await tr.$$eval('.trades .ledger-row.is-opposed', (rs) => rs.map((r) => r.textContent));
+    check(spoken.length > 0 && spoken.every((t) => !/Opposed\.\s*Opposes/.test(t)), 'an opposed row says its standing once to screen readers');
+    // A trade in place has its own glyph (not the "divided" half circle), in the rows and the key; unneeded sides are named.
+    await tr.goto('about:blank');
+    await tr.goto(`${base}#s=o1.x1&v=law&veh=sixty-vote-bill`);
+    await tr.waitForSelector('.trades .ledger-row');
+    const offsetGlyphs = await tr.evaluate(() => ({
+      rows: document.querySelectorAll('.trades .ledger-row.is-offset .glyph-offset').length,
+      half: document.querySelectorAll('.trades .ledger-row.is-offset .glyph-half').length,
+      key: document.querySelectorAll('.trades .ledger-key .glyph-offset').length,
+      notNeeded: [...document.querySelectorAll('.trades .ledger-row.is-not-needed')].map((r) => r.textContent),
+    }));
+    check(offsetGlyphs.rows > 0 && offsetGlyphs.half === 0 && offsetGlyphs.key === 1, `a trade in place has its own glyph: ${JSON.stringify(offsetGlyphs)}`);
+    check(offsetGlyphs.notNeeded.length > 0, `a side the bill doesn't need is named: ${JSON.stringify(offsetGlyphs.notNeeded)}`);
+    await tr.close();
+
     // Back to "Your budget": the hash drops the view, and an old-style link still opens the budget view.
     await page.click('.view-toggle-btn[data-view="budget"]');
     await page.waitForTimeout(80);
