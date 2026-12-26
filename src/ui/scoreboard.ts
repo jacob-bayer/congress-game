@@ -3,7 +3,8 @@ import { h, s, setText } from './dom';
 import { axisTicks, BLOCK_COLUMNS, boxPaths, columnX, fillPaths, gridGeometry } from './waffle';
 
 export interface ScoreboardActions {
-  onReset(): void;
+  /** `viaKeyboard`: pressed with Enter or Space rather than clicked or tapped. */
+  onReset(button: HTMLButtonElement, viaKeyboard: boolean): void;
   onCopyLink(button: HTMLButtonElement): void;
   onViewPlan(): void;
 }
@@ -19,7 +20,8 @@ const MAX_SCALE = 1;
 export function gridHeadline(t: YearTotals): { title: string; sub: string } {
   if (!t.closed) {
     let sub = t.saved > 0 || t.added > 0 ? `${formatBillions(t.remaining)} left to close` : 'Nothing saved yet';
-    if (t.added > 0) sub += ` (your choices add ${formatBillions(t.added)})`;
+    // "Counting", not "including": the added amount can exceed what's left when savings cover most of it.
+    if (t.added > 0) sub += `, counting ${formatBillions(t.added)} your choices add to the deficit`;
     return { title: `Projected ${t.year} shortfall: ${formatBillions(t.target)}`, sub };
   }
   if (t.surplus > 0) {
@@ -172,7 +174,9 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
 
   const tax = splitRow('tax', 'Savings from tax increases');
   const spending = splitRow('spending', 'Savings from spending cuts');
-  const reset = h('button', { type: 'button', class: 'btn', onclick: () => actions.onReset() }, 'Reset');
+  const reset = h('button', { type: 'button', class: 'btn' }, 'Reset');
+  // A click from the keyboard (Enter, Space) has no pointer behind it, so its detail is 0.
+  reset.addEventListener('click', (event) => actions.onReset(reset, event.detail === 0));
   const copy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
   copy.addEventListener('click', () => actions.onCopyLink(copy));
   const viewPlan = h('button', { type: 'button', class: 'btn btn-primary view-plan', hidden: true, onclick: () => actions.onViewPlan() }, 'See your plan ↓');
@@ -229,18 +233,30 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
       scale = lo;
       blocks.forEach((b, i) => (b.grid.el.style.width = `${Math.floor(Math.max(titles[i]!, b.w * scale))}px`));
     }
-    // Tick labels sit every 10 columns; when that gets tight, drop the "Billions" origin label, then
-    // every other value.
+    // Tick labels sit every 10 columns; when that gets tight, drop the first value label (it would
+    // collide with the "Billions" unit at the origin, which stays), then every other value.
     const tickSpacing = columnX(BLOCK_COLUMNS) * scale;
     for (const { grid, w } of blocks) {
       grid.figure.style.width = `${w * scale}px`;
       grid.figure.style.setProperty('--grid-h', `${grid.geometry.height * scale}px`);
-      grid.figure.classList.toggle('axis-no-origin', tickSpacing < 48);
+      grid.figure.classList.toggle('axis-tight', tickSpacing < 48);
       grid.figure.classList.toggle('axis-sparse', tickSpacing < 30);
     }
   }
 
-  new ResizeObserver(layout).observe(grids);
+  // layout() depends only on the grids' width (the flex direction changes only at a width
+  // breakpoint), but it changes their height. Run it only when the width changed, and on the next
+  // frame: resizing the observed element's children inside the callback re-triggers the observer
+  // in the same frame ("ResizeObserver loop completed with undelivered notifications").
+  let observedWidth = -1;
+  let layoutFrame = 0;
+  new ResizeObserver((entries) => {
+    const width = entries[entries.length - 1]!.contentRect.width;
+    if (width === observedWidth) return;
+    observedWidth = width;
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(layout);
+  }).observe(grids);
 
   return {
     el,

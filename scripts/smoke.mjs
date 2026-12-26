@@ -682,6 +682,155 @@ try {
     }
   }
 
+  // ---- shell: scoreboard layout, history, toasts (package "shell") ----
+  console.log('shell');
+  {
+    const sp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    sp.on('pageerror', (e) => errors.push(e.message));
+    // ResizeObserver loop errors reach window.onerror but not Playwright's pageerror.
+    await sp.addInitScript(() => {
+      window.__errors = [];
+      window.addEventListener('error', (e) => window.__errors.push(e.message));
+    });
+    await sp.goto(`${base}#s=d1`);
+    await sp.waitForSelector('.option');
+    for (const width of [1100, 820, 721, 700, 390, 1280]) {
+      await sp.setViewportSize({ width, height: 900 });
+      await sp.waitForTimeout(80);
+    }
+    same(await sp.evaluate(() => window.__errors), [], 'resizing the window raises no errors (no ResizeObserver loop)');
+
+    // Reset offers Undo, which brings back exactly the plan that was there; the Reset toast
+    // replaces a stale overlap notice.
+    const plan = () =>
+      sp.evaluate(() => ({
+        hash: location.hash,
+        checked: [...document.querySelectorAll('.check:checked')].map((c) => c.id),
+        toast: document.querySelector('.notice.is-visible .notice-text')?.textContent ?? '',
+        undo: !!document.querySelector('.notice.is-visible .notice-action:not([hidden])'),
+        focus: document.activeElement?.className ?? '',
+      }));
+    await sp.goto(`${base}#s=i1.d1`);
+    await sp.waitForSelector('.option');
+    await sp.click('label[for="opt-o1"] .title'); // o1 includes i1, which comes off with a notice
+    await sp.waitForTimeout(80);
+    const withOverlap = await plan();
+    check(withOverlap.toast.startsWith('Deselected'), `an overlap shows a notice: "${withOverlap.toast}"`);
+    await sp.click('.scoreboard button:has-text("Reset")');
+    await sp.waitForTimeout(80);
+    const reset = await plan();
+    same([reset.checked, reset.hash, reset.toast, reset.undo], [[], '', 'Plan reset.', true], 'Reset clears the plan and its notice offers Undo instead of the stale overlap text');
+    await sp.click('.notice-action');
+    await sp.waitForTimeout(80);
+    const undone = await plan();
+    same([undone.checked, undone.hash, undone.undo], [withOverlap.checked, withOverlap.hash, false], 'Undo restores exactly the previous plan');
+    await sp.focus('.scoreboard button:has-text("Reset")');
+    await sp.keyboard.press('Enter');
+    await sp.waitForTimeout(80);
+    same((await plan()).focus, 'notice-action', 'a Reset from the keyboard moves focus to Undo');
+    await sp.keyboard.press('Enter');
+    await sp.waitForTimeout(80);
+    const keyUndone = await plan();
+    same([keyUndone.hash, keyUndone.focus], [withOverlap.hash, 'btn'], 'Enter on Undo restores the plan and returns focus to Reset');
+    await sp.click('.scoreboard button:has-text("Reset")');
+    await sp.click('label[for="opt-d2"] .title');
+    await sp.waitForTimeout(80);
+    same((await plan()).undo, false, 'a change after Reset withdraws Undo');
+
+    // A view switch adds a history entry: Back returns to the other view and keeps the plan, even
+    // ticks made after the switch; Forward comes back. A pasted link still loads in full.
+    const where = () => sp.evaluate(() => ({ view: document.querySelector('.view-law') ? 'law' : 'budget', hash: location.hash }));
+    await sp.goto(`${base}#s=o1.d1`);
+    await sp.waitForSelector('.option');
+    await sp.click('.split-link');
+    await sp.waitForTimeout(80);
+    await sp.click('label[for="opt-h6"] .title');
+    await sp.waitForTimeout(80);
+    const inLaw = await where();
+    await sp.goBack();
+    await sp.waitForTimeout(120);
+    same(await where(), { view: 'budget', hash: '#s=o1.d1.h6' }, 'Back after switching views shows "Your budget" with the plan as it is now');
+    await sp.goForward();
+    await sp.waitForTimeout(120);
+    same(await where(), inLaw, 'Forward returns to "Could it pass?"');
+    await sp.evaluate(() => (location.hash = 's=r1'));
+    await sp.waitForTimeout(120);
+    same(await where(), { view: 'budget', hash: '#s=r1' }, 'a pasted link loads its own plan and view');
+    await sp.goBack();
+    await sp.waitForTimeout(120);
+    same(await where(), inLaw, 'Back from a pasted link brings the previous plan and view back');
+
+    // A link whose options overlap keeps the later one and says so (it used to drop them silently).
+    await sp.goto(`${base}#s=o1.o2.i1`);
+    await sp.waitForSelector('.option');
+    await sp.waitForTimeout(120);
+    const dropped = await sp.evaluate(() => ({
+      checked: [...document.querySelectorAll('.check:checked')].map((c) => c.id),
+      notice: document.querySelector('.notice.is-visible .notice-text')?.textContent ?? '',
+      live: document.querySelector('[role="status"]')?.textContent ?? '',
+    }));
+    check(
+      JSON.stringify(dropped.checked) === '["opt-i1"]' && /2 options that can't be combined/.test(dropped.notice) && dropped.live.includes(dropped.notice),
+      `a link with overlapping options keeps the last one and says so: ${JSON.stringify(dropped)}`,
+    );
+
+    // "Could it pass?" below 1000px tall: the full scoreboard scrolls away and the compact bar takes
+    // over; on taller screens the scoreboard stays sticky.
+    const stuck = async (height) => {
+      await sp.setViewportSize({ width: 1280, height });
+      await sp.goto(`${base}#s=o1.d1&v=law`);
+      await sp.waitForSelector('.option');
+      await sp.mouse.wheel(0, 1800);
+      await sp.waitForTimeout(400);
+      return sp.evaluate(() => {
+        const sb = document.querySelector('.scoreboard');
+        const compact = document.querySelector('.compact');
+        return {
+          scoreboard: getComputedStyle(sb).position,
+          compact: compact.classList.contains('is-revealed') && getComputedStyle(compact).display !== 'none',
+          top: Math.round(Math.max(getComputedStyle(sb).position === 'sticky' ? sb.getBoundingClientRect().bottom : 0, compact.getBoundingClientRect().bottom)),
+        };
+      });
+    };
+    const laptop = await stuck(900);
+    check(laptop.scoreboard === 'static' && laptop.compact && laptop.top < 130, `at 1280x900 in "Could it pass?" the compact bar replaces the sticky scoreboard: ${JSON.stringify(laptop)}`);
+    const tall = await stuck(1100);
+    check(tall.scoreboard === 'sticky' && !tall.compact, `at 1280x1100 the full scoreboard stays sticky: ${JSON.stringify(tall)}`);
+    await sp.close();
+
+    // Touch screens (iPad): "Could this pass?" answers taps well above and below its text, and its
+    // hit area doesn't cover Reset or Copy link above it.
+    const touch = await browser.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true });
+    const tp2 = await touch.newPage();
+    tp2.on('pageerror', (e) => errors.push(e.message));
+    await tp2.goto(`${base}#s=d1`);
+    await tp2.waitForSelector('.option');
+    const taps = await tp2.evaluate(() => {
+      const link = document.querySelector('.split-link').getBoundingClientRect();
+      const reset = document.querySelector('.scoreboard .actions .btn:not(.view-plan)').getBoundingClientRect();
+      const at = (x, y) => document.elementFromPoint(x, y)?.closest('button')?.className ?? '';
+      const x = link.left + link.width / 2;
+      return { above: at(x, link.top - 10), below: at(x, link.bottom + 6), resetBottom: at(reset.left + reset.width / 2, reset.bottom - 1) };
+    });
+    check(/split-link/.test(taps.above) && /split-link/.test(taps.below) && taps.resetBottom === 'btn', `on a touch screen "Could this pass?" takes taps around its text, not Reset's: ${JSON.stringify(taps)}`);
+    await touch.close();
+
+    // "Copy summary" in the completion panel: a factual paragraph that ends with the plan's link.
+    const clip = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    const cp = await clip.newPage();
+    cp.on('pageerror', (e) => errors.push(e.message));
+    await cp.goto(`${base}#s=h11.r1.r16.r18`);
+    await cp.waitForSelector('.option');
+    await cp.locator('.completion .copy-summary').click();
+    await cp.waitForTimeout(80);
+    const summary = await cp.evaluate(async () => ({ text: await navigator.clipboard.readText(), href: location.href }));
+    check(
+      summary.text.startsWith('My ') && summary.text.endsWith(` ${summary.href}`) && /closes the gap in/.test(summary.text) && !/Democrat|Republican/.test(summary.text),
+      `"Copy summary" copies a plain summary ending in the link: "${summary.text}"`,
+    );
+    await clip.close();
+  }
+
   // ---- budget-list: the options list and the completion panel ----
   console.log('budget list');
   {
