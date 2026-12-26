@@ -124,8 +124,15 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
     });
     return b;
   };
-  const suggestRow = (label: string, chips: SuggestionDisplay[], extraClass: string) =>
-    chips.length > 0 && h('div', { class: `ledger-suggest${extraClass}` }, h('span', { class: 'ledger-suggest-label' }, label), chips.map(chip));
+  // A labelled group, so a screen reader names it ("Would reopen your gap") when focus moves onto its chips.
+  const suggestRow = (label: string, chips: SuggestionDisplay[], extraClass: string, labelId: string) =>
+    chips.length > 0 &&
+    h(
+      'div',
+      { class: `ledger-suggest${extraClass}`, role: 'group', 'aria-labelledby': labelId },
+      h('span', { class: 'ledger-suggest-label', id: labelId }, label),
+      chips.map(chip),
+    );
 
   return {
     el,
@@ -137,7 +144,7 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
       lastKey = fingerprint;
       key.replaceChildren(...d.key.map((k) => h('span', null, standingGlyph(k.standing), ` ${k.label}`)));
       list.replaceChildren(
-        ...d.rows.map((row) =>
+        ...d.rows.map((row, i) =>
           h(
             'li',
             { class: `ledger-row is-${row.standing}${row.settled ? ' is-settled' : ''}` },
@@ -151,8 +158,8 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
             ),
             row.rulesOut && h('p', { class: 'ledger-rulesout' }, row.rulesOut),
             row.held && h('p', { class: 'ledger-held' }, row.held),
-            suggestRow(d.suggestLabel, row.suggestions, ''),
-            suggestRow(d.reopensLabel, row.reopening, ' is-reopening'),
+            suggestRow(d.suggestLabel, row.suggestions, '', `${options.id}-${i}-add`),
+            suggestRow(d.reopensLabel, row.reopening, ' is-reopening', `${options.id}-${i}-reopen`),
           ),
         ),
         ...d.notNeeded.map((line) => h('li', { class: 'ledger-row is-not-needed' }, h('p', { class: 'ledger-line' }, line))),
