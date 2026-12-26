@@ -332,6 +332,7 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   ledgerHeldNone: ['actor'],
   ledgerHeldAllIn: ['actor'],
   ledgerNotNeeded: ['actor', 'chamber', 'vehicle'],
+  askCovered: [],
   balanceTitle: [],
   balanceLabel: ['party', 'count'],
   balanceLabelOne: ['party'],

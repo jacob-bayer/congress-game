@@ -255,6 +255,7 @@
     "ledgerHeldNone": "No option in this game is listed as wanted by {actor}, so there's no trade to suggest.",
     "ledgerHeldAllIn": "Every option listed as wanted by {actor} is already in your plan.",
     "ledgerNotNeeded": "{actor}: not needed to pass the {chamber} on {vehicle.short}.",
+    "askCovered": "(covered by your plan)",
     "balanceTitle": "Asks still needed, by party",
     "balanceLabel": "{party}: {count} more asks needed",
     "balanceLabelOne": "{party}: 1 more ask needed",

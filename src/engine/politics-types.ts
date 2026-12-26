@@ -309,6 +309,8 @@ export interface PoliticsCopy {
   ledgerHeldAllIn: string;
   /** `{actor}`, `{chamber}`, `{vehicle}` (forms): a side whose votes the bill doesn't need, listed after the needed ones. */
   ledgerNotNeeded: string;
+  /** After an ask in "Asks of … in this game" that a bigger option in the plan already includes. */
+  askCovered: string;
   balanceTitle: string;
   /** `{party}`, `{count}` */
   balanceLabel: string;
@@ -542,7 +544,12 @@ export interface Cell {
 
 export type ReasonParam =
   | { type: 'number'; value: number }
-  | { type: 'options'; ids: string[] }
+  | {
+      type: 'options';
+      ids: string[];
+      /** Ids in `ids` the plan already covers through a selected option that includes them (shown with `copy.askCovered`). */
+      covered?: string[];
+    }
   | { type: 'areas'; ids: string[] }
   | { type: 'actor'; role: Role }
   | { type: 'party'; party: string }

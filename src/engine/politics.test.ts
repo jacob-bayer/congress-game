@@ -311,6 +311,20 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     ]);
     expect(describeLedgerRow(p, ix, row(sixty, 'senate-minority'), 'sixty-vote-bill').notNeeded).toBeNull();
   });
+  it('an ask a bigger option in the plan already includes is marked as covered (ux P3 #15)', () => {
+    // Senate Republicans are made to want p1; p7 (in the plan) includes p1 and p6.
+    const f = parts();
+    f.facts.positions.positions.push({ ...clone(f.facts.positions.positions[3]!), id: 'smin-p1', actor: 'senate-minority', appliesTo: { factIds: ['p1'] } });
+    const q = build(f);
+    const asksText = (ids: string[]) =>
+      assessPlan(q, ix, pick(ids, ix), 'sixty-vote-bill')
+        .reasons.filter((r) => r.template === 'asks')
+        .map((r) => describeReason(q, ix, r).text)
+        .filter((t) => t.includes('Senate Republicans'));
+    expect(asksText(['p7', 'p14'])).toEqual(['Asks of Senate Republicans in this game: “Placeholder spending cut A” (covered by your plan).']);
+    // Not covered: no mark.
+    expect(asksText(['p14'])).toEqual(['Asks of Senate Republicans in this game: “Placeholder spending cut A”.']);
+  });
   it('a rules-out is not offsettable: no suggestions', () => {
     const pres = row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president');
     expect(pres).toMatchObject({ standing: 'ruled-out', ruledOut: ['p9'], suggestions: [] });

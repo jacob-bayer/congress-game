@@ -271,12 +271,18 @@ function positionSources(calc: StandingCalc, ids: string[]): ReasonSource[] {
   return [...seen.values()];
 }
 
-/** Options a role wants that the plan doesn't include and the vehicle can carry. */
-function asksOf(ctx: Ctx, role: Role): string[] {
-  return ctx.index.options
+/**
+ * Options a role wants that the plan doesn't include and the vehicle can carry, marking those a selected
+ * option already includes (ux P3 #15: "Cut foreign aid" while "Adopt the president's cuts" is in the plan).
+ */
+function asksOf(ctx: Ctx, role: Role): ReasonParam {
+  const { index } = ctx;
+  const ids = index.options
     .filter((o) => !ctx.selected.has(o.id) && eligibilityFor(ctx.p, o.id, ctx.vehicle).status !== 'ineligible')
     .filter((o) => resolve(ctx.p, role, o.id, ctx.fires)?.stance === 'wants')
     .map((o) => o.id);
+  const covered = ids.filter((id) => [...ctx.selected].some((sel) => index.includes.get(sel)?.has(id) && !index.includes.get(id)?.has(sel)));
+  return covered.length ? { type: 'options', ids, covered } : opts(ids);
 }
 
 function standingReasons(ctx: Ctx, role: Role): Reason[] {
@@ -296,7 +302,7 @@ function standingReasons(ctx: Ctx, role: Role): Reason[] {
     case 'opposed': {
       const out = [reason('standing-opposed', s.opposed, { areas: { type: 'areas', ids: s.opposedAreas } })];
       const asks = asksOf(ctx, role);
-      if (asks.length) out.push({ template: 'asks', params: { actor, options: opts(asks) }, sources: [] });
+      if (asks.type === 'options' && asks.ids.length) out.push({ template: 'asks', params: { actor, options: asks }, sources: [] });
       return out;
     }
     case 'offset': {
@@ -526,7 +532,9 @@ function list(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
-const titles = (index: DatasetIndex, ids: string[]) => list(ids.map((id) => `“${index.optionsById.get(id)?.title ?? id}”`));
+/** Option titles in quotes, joined; ids in `marked` get `mark` after their title. */
+const titles = (index: DatasetIndex, ids: string[], marked?: ReadonlySet<string>, mark?: string) =>
+  list(ids.map((id) => `“${index.optionsById.get(id)?.title ?? id}”${marked?.has(id) ? ` ${mark}` : ''}`));
 const areaLabels = (p: Politics, index: DatasetIndex, ids: string[]) => list(ids.map((id) => p.areasById.get(id)?.inlineLabel ?? `“${index.optionsById.get(id)?.title ?? id}”`));
 
 function renderParam(p: Politics, index: DatasetIndex, param: ReasonParam, form?: string): string {
@@ -534,7 +542,7 @@ function renderParam(p: Politics, index: DatasetIndex, param: ReasonParam, form?
     case 'number':
       return param.value.toLocaleString('en-US');
     case 'options':
-      return titles(index, param.ids);
+      return titles(index, param.ids, param.covered && new Set(param.covered), p.content.copy.askCovered);
     case 'areas':
       return areaLabels(p, index, param.ids);
     case 'actor':
