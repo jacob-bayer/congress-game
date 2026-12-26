@@ -415,6 +415,139 @@ try {
     }
   }
 
+  // ---- budget-list: the options list and the completion panel ----
+  console.log('budget list');
+  {
+    const bl = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    bl.on('pageerror', (e) => errors.push(e.message));
+    bl.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await bl.goto(base);
+    await bl.waitForSelector('.option');
+    // An option that contains another, from the engine, so content edits don't break this.
+    const pair = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      for (const o of index.options) {
+        const inner = [...(index.includes.get(o.id) ?? [])].find((id) => !index.includes.get(id)?.has(o.id));
+        if (inner) return { big: o.id, small: inner };
+      }
+      return null;
+    });
+    check(!!pair, `the shipped data has an option that contains another: ${JSON.stringify(pair)}`);
+    if (pair) {
+      const { big, small } = pair;
+      await bl.goto(`${base}#s=${big}`);
+      await bl.waitForSelector('.option');
+      const covered = () =>
+        bl.evaluate((id) => ({
+          hash: location.hash,
+          covered: document.querySelector(`.option[data-id="${id}"]`).classList.contains('is-covered'),
+          disabled: document.getElementById(`opt-${id}`).getAttribute('aria-disabled'),
+          note: document.querySelector(`.cover-line[data-id="${id}"] .cover-note`)?.textContent ?? '',
+          focus: document.activeElement?.id ?? '',
+        }), small);
+      let c = await covered();
+      check(c.covered && c.disabled === 'true' && c.note.startsWith('Included in your plan via'), `with ${big} picked, ${small} reads as included: "${c.note}"`);
+      await bl.click(`label[for="opt-${small}"] .title`, { force: true });
+      await bl.waitForTimeout(60);
+      same((await covered()).hash, `#s=${big}`, 'clicking the included row changes nothing');
+      await bl.click(`.cover-line[data-id="${small}"] .cover-btn`);
+      await bl.waitForTimeout(60);
+      c = await covered();
+      same([c.hash, c.covered, c.focus], [`#s=${small}`, false, `opt-${small}`], '"Use this instead" swaps it in and keeps focus on its row');
+    }
+    // The intro leads with the task (desktop shows the context too); the 2010 fixture has no task line.
+    const masthead = () =>
+      bl.evaluate(() => ({
+        first: document.querySelector('.masthead h1')?.nextElementSibling?.className ?? '',
+        intro: !!document.querySelector('.masthead .intro')?.offsetParent,
+        toggle: !!document.querySelector('.intro-toggle')?.offsetParent,
+      }));
+    same(await masthead(), { first: 'task', intro: true, toggle: false }, 'desktop: the task line comes first, then the context');
+    check((await bl.$$eval('.jump-bar', (b) => b[0]?.getClientRects().length)) === 0, 'the section jump bar is hidden on desktop');
+    await bl.goto(`${base}?data=2010`);
+    await bl.waitForSelector('.option');
+    same(await masthead(), { first: 'intro', intro: true, toggle: false }, 'the 2010 fixture keeps its plain intro');
+
+    // Per-option sources: a link on every option that has one, an "Estimate" tag exactly where the
+    // figures aren't CBO's own year values; following the link doesn't tick the box.
+    await bl.goto(base);
+    await bl.waitForSelector('.option');
+    const cites = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      const shown = (sel) => [...document.querySelectorAll(sel)].map((e) => e.closest('.option').dataset.id);
+      return {
+        links: shown('.opt-source-link'),
+        withUrl: index.options.filter((o) => o.source?.url).map((o) => o.id),
+        tags: shown('.estimate-tag'),
+        estimates: index.options.filter((o) => o.confidence && o.confidence !== 'cbo-year').map((o) => o.id),
+      };
+    });
+    same(cites.links, cites.withUrl, `every option with a source links to it (${cites.links.length})`);
+    same(cites.tags, cites.estimates, `"Estimate" tags the options whose figures aren't CBO year values (${cites.tags.length})`);
+    const first = await bl.$eval('.opt-source-link', (a) => a.closest('.option').dataset.id);
+    await bl.context().route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+    const tab = bl.context().waitForEvent('page', { timeout: 3000 }).catch(() => null);
+    await bl.click(`.option[data-id="${first}"] .opt-source-link`);
+    const opened = await tab;
+    await opened?.close();
+    check(!!opened && !(await bl.isChecked(`#opt-${first}`)), `a source link opens a new tab and doesn't tick ${first}`);
+    const zeroBillions = await bl.$$eval('.option .num, .plan-table td', (cells) => cells.filter((c) => c.textContent.includes('$0 billion')).length);
+    same(zeroBillions, 0, 'no option amount reads "$0 billion"');
+
+    // The completion table on a phone: each choice's name gets the full width, its amounts go under it.
+    const closing = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      const plan = engine.closingPlan(index, (o) => o.kind === 'spending');
+      return engine.encodeSelection(index, plan.reduce((sel, id) => engine.select(index, sel, id), engine.emptySelection));
+    });
+    await bl.close();
+    const blPhone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    blPhone.on('pageerror', (e) => errors.push(e.message));
+    await blPhone.goto(`${base}#${closing}`);
+    await blPhone.waitForSelector('.completion:not([hidden])');
+    const stacked = await blPhone.evaluate(() => {
+      const row = document.querySelector('.completion .plan-table tbody tr:not(.cat-row)');
+      const [name, ...cells] = row.children;
+      return {
+        nameShare: Math.round((name.getBoundingClientRect().width / row.getBoundingClientRect().width) * 100),
+        amountsBelow: cells.every((c) => c.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1),
+        prefix: cells.map((c) => c.querySelector('.plan-year')?.textContent ?? ''),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    check(stacked.nameShare >= 95 && stacked.amountsBelow && stacked.overflow === 0, `the phone completion table stacks each choice: ${JSON.stringify(stacked)}`);
+
+    // On a phone the context folds behind "More context".
+    const fold = () => blPhone.evaluate(() => [!!document.querySelector('.masthead .intro').offsetParent, document.querySelector('.intro-toggle').getAttribute('aria-expanded')]);
+    same(await fold(), [false, 'false'], 'phone: the context starts folded under the task');
+    await blPhone.click('.intro-toggle');
+    same(await fold(), [true, 'true'], '"More context" shows it');
+
+    // Phone section jump bar (in the compact bar): a chip per section; a tap lands the section just
+    // under the bar and marks its chip. Hidden on wider screens.
+    await blPhone.evaluate(() => scrollTo(0, 1500));
+    await blPhone.waitForTimeout(300);
+    const chips = await blPhone.$$eval('.jump-chip', (cs) => cs.map((c) => c.textContent));
+    const sectionCount = await blPhone.$$eval('.category', (s) => s.length);
+    check(chips.length === sectionCount && chips.length > 1, `the phone jump bar has a chip per section: ${JSON.stringify(chips)}`);
+    const target = chips.at(-1);
+    await blPhone.locator('.jump-chip', { hasText: target }).click();
+    await blPhone.waitForTimeout(250);
+    const landed = await blPhone.evaluate(() => {
+      const barBottom = document.querySelector('.compact').getBoundingClientRect().bottom;
+      const last = [...document.querySelectorAll('.category')].at(-1).getBoundingClientRect().top;
+      return { gap: Math.round(last - barBottom), current: document.querySelector('.jump-chip.is-current')?.textContent ?? '', hash: location.hash };
+    });
+    check(landed.gap >= 0 && landed.gap <= 24 && landed.current === target && landed.hash === `#${closing}`, `tapping "${target}" lands its section under the bar and marks it, plan untouched: ${JSON.stringify(landed)}`);
+    await blPhone.close();
+  }
+
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));

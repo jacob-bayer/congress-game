@@ -39,7 +39,10 @@ export interface Option {
    * other, even if only one side lists it.
    */
   excludes?: string[];
-  /** How solid the figures are, e.g. "CBO-10; years est." (docs/02 §4.0). Not shown in the UI yet. */
+  /**
+   * How solid the figures are: a facts `confidence` level (docs/05), e.g. "cbo-year" for CBO's own
+   * year values. Anything else shows an "Estimate" tag on the option's row.
+   */
   confidence?: string;
 }
 
@@ -58,6 +61,8 @@ export type Item = Option | Group;
 export interface Category {
   id: string;
   title: string;
+  /** A one- or two-word label for the phone section jump bar ("Health"). The UI falls back to `title`. */
+  shortTitle?: string;
   /** Optional short note under the section header (e.g. the Social Security trust fund date). */
   intro?: string;
   /** Rendered in order; groups appear inline among standalone options. */
@@ -70,6 +75,8 @@ export interface Dataset {
   /** Marks dummy content; the UI shows a banner. */
   placeholder?: boolean;
   title: string;
+  /** The player's task in one sentence, shown first (in bold) under the title. Optional. */
+  task?: string;
   intro: string;
   /** e.g. "billions of 2010 dollars". */
   unit: string;
