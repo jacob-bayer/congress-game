@@ -2,7 +2,7 @@
  * Anonymous feedback for the game. POST a JSON body `{ message, page? }`; it is stored in D1 with
  * a timestamp. Nothing else is kept: no IP address, user agent, cookies or other headers.
  */
-import { isAllowedOrigin, parseSubmission } from './validate';
+import { isAllowedOrigin, MAX_BODY, parseSubmission, readBody, TOO_LARGE } from './validate';
 
 /** The part of the D1 binding this Worker uses (keeps the game's typecheck free of Workers types). */
 interface D1 {
@@ -36,10 +36,13 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method !== 'POST') return json(405, { error: 'Use POST.' }, { ...cors, Allow: 'POST, OPTIONS' });
 
+    // Refuse a declared oversize body unread; readBody stops at the cap when the size isn't declared.
     const declared = Number(request.headers.get('Content-Length') ?? 0);
-    if (declared > 16_000) return json(413, { error: 'Request too large.' }, cors);
+    if (declared > MAX_BODY) return json(413, { error: TOO_LARGE }, cors);
+    const raw = await readBody(request.body);
+    if (raw === null) return json(413, { error: TOO_LARGE }, cors);
 
-    const result = parseSubmission(await request.text());
+    const result = parseSubmission(raw);
     if (result.kind === 'reject') return json(result.status, { error: result.error }, cors);
     if (result.kind === 'store') {
       await env.DB.prepare('INSERT INTO feedback (created_at, message, page) VALUES (?, ?, ?)')
