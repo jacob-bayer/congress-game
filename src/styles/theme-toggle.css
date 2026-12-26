@@ -1,0 +1,34 @@
+/* ---------- Theme toggle (top-right corner; scrolls away with the header) ---------- */
+
+/* The Feedback button and the theme toggle share the corner. Absolute, not fixed: a fixed button
+   would sit on top of the sticky scoreboard's split readout and the compact bar. */
+.corner-tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  color: var(--ink);
+  background: var(--row-hover);
+  border-color: var(--rule);
+}
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+}

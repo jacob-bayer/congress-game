@@ -1,0 +1,75 @@
+/* ---------- Overlap notice (fades) ---------- */
+
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 60;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 24px));
+  padding: 10px 14px;
+  background: var(--notice-bg);
+  color: var(--notice-text);
+  font-size: 14px;
+  line-height: 1.4;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px var(--shadow);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+}
+.notice.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+/* With an action (Reset's Undo): the text and the button on one line, and the toast takes clicks. */
+.notice.has-action {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.notice.has-action.is-visible {
+  pointer-events: auto;
+}
+.notice-action {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 12px;
+  font: 700 14px var(--sans);
+  color: var(--notice-text);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.notice-action:hover {
+  text-decoration: underline;
+}
+.notice-action:focus-visible {
+  outline-color: var(--notice-text);
+}
+@media (pointer: coarse) {
+  .notice-action {
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+}
+/* Desktop and iPad: bottom left, over the option text and clear of the number columns. */
+@media (min-width: 720px) {
+  .notice {
+    left: max(12px, calc((100vw - var(--page)) / 2 + var(--pad)));
+    max-width: min(480px, calc(100vw - 24px));
+    transform: translateY(8px);
+  }
+  .notice.is-visible {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice,
+  .compact,
+  .compact.is-revealed {
+    transition: none;
+  }
+}

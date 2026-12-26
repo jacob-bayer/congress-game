@@ -1,0 +1,127 @@
+/* ---------- Narrow or short screens: compact sticky bar instead of the full scoreboard ---------- */
+
+@media (max-width: 719.98px), (max-height: 559.98px) {
+  .scoreboard {
+    position: static;
+  }
+  .compact {
+    display: block;
+  }
+  .bottom-actions {
+    display: flex;
+  }
+}
+/* "Could it pass?" adds the gate strip to the sticky scoreboard: about 210px, plus a section header,
+   close to a third of a laptop screen. Below 1000px tall, the full scoreboard scrolls away there
+   too, and the compact bar, with its "Could it pass?" row, takes over (P2-11). */
+@media (max-height: 999.98px) {
+  .view-law .scoreboard {
+    position: static;
+  }
+  .view-law .compact {
+    display: block;
+  }
+  .view-law .bottom-actions {
+    display: flex;
+  }
+}
+
+@media (max-width: 719.98px) {
+  :root {
+    --pad: 14px;
+  }
+  .masthead h1 {
+    font-size: 25px;
+  }
+  .intro {
+    font-size: 16px;
+  }
+
+  .sb-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .sb-grids {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 12px;
+  }
+  .grid-block {
+    display: block;
+  }
+  .btn {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+  .split {
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 18px;
+  }
+  .split-row {
+    grid-template-columns: auto auto;
+  }
+  .split-pct {
+    font-size: 20px;
+  }
+  .split-basis {
+    flex-basis: 100%;
+  }
+  .actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .view-plan {
+    flex-basis: auto;
+  }
+
+  .category-head {
+    grid-template-columns: 1fr;
+  }
+  .col-head {
+    display: none;
+  }
+  .category-items,
+  .option:hover,
+  .option.is-selected {
+    background-image: none;
+  }
+  .option {
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding-left: 4px;
+  }
+  .text {
+    padding-right: 4px;
+  }
+  .nums {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin-top: 6px;
+  }
+  .num {
+    font-size: 14px;
+    text-align: left;
+  }
+  .num-year {
+    display: inline;
+    font-weight: 400;
+  }
+  .group-label {
+    padding-left: 44px;
+  }
+  .hint {
+    margin-left: -9px;
+  }
+  .completion {
+    padding: 16px 14px 18px;
+  }
+  .share-row {
+    flex-direction: column;
+  }
+}

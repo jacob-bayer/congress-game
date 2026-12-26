@@ -1,0 +1,26 @@
+/* ---------- Drawer (desktop, iPad) / bottom sheet (phone) ---------- */
+
+html.has-sheet {
+  overflow: hidden;
+}
+/* Phones: drag the handle row down to close the bottom sheet; a short drag springs back. */
+@media (max-width: 719.98px) {
+  .sheet {
+    transition: transform 0.18s ease-out;
+  }
+  .sheet.is-dragging {
+    transition: none;
+  }
+  .sheet-head {
+    touch-action: none;
+    cursor: grab;
+  }
+  .sheet.is-dragging .sheet-head {
+    cursor: grabbing;
+  }
+}
+@media (max-width: 719.98px) and (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+}

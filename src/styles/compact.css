@@ -1,0 +1,90 @@
+/* ---------- Compact bar (narrow or short screens) ---------- */
+
+.compact {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 2px 4px var(--shadow-soft);
+  font-size: 12px;
+  /* Hidden until the full scoreboard scrolls out of view (script adds .is-revealed). */
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition: transform 0.2s ease, visibility 0s linear 0.2s;
+}
+.compact.is-revealed {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.2s ease;
+}
+.compact-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: center;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 6px var(--pad);
+}
+.compact-years {
+  display: grid;
+  gap: 3px;
+}
+.compact-year {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) 8.5em;
+  gap: 8px;
+  align-items: center;
+}
+.compact-label {
+  font-weight: 700;
+  color: var(--ink);
+}
+.bar {
+  display: flex;
+  height: 8px;
+  background: var(--empty);
+  overflow: hidden;
+}
+.bar-tax {
+  background: var(--tax);
+}
+.bar-spending {
+  background: var(--spending);
+}
+.compact-status {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.compact-year.is-closed .compact-status {
+  color: var(--accent);
+  font-weight: 700;
+}
+.compact-split {
+  display: grid;
+  gap: 1px;
+  text-align: right;
+  white-space: nowrap;
+}
+.compact-split .kind-tax,
+.compact-split .kind-spending {
+  font-weight: 700;
+}
+.kind-tax {
+  color: var(--tax);
+}
+.kind-spending {
+  color: var(--spending);
+}
+.compact-done {
+  display: none;
+  font-weight: 700;
+  color: var(--accent);
+}
+.compact.is-done .compact-done {
+  display: block;
+}
