@@ -350,6 +350,7 @@
     "tableTitle": "Where they stand",
     "tableArea": "Policy area",
     "tableOverride": "{option}: specific to this option",
+    "tableIntro": "Each row shows positions on one policy area alone, or on one option where the row says so. A plan is rated as a whole: each ask a side wants can offset its opposition in one area.",
     "methodTitle": "How we rate",
     "methodNote": "Each plan is judged by the bill it rides on, then at three steps: the House, the Senate and the President, with a veto override as the fallback. Each step is rated from a sourced, dated table of where five actors stand on each policy area. The same rules apply to every actor and both parties. Dollars are shown but never change a rating. A side's opposition in one area can be offset by one item it asks for. Positions are quoted, dated and linked; where none is found we say so rather than guess. These are paths, not predictions.",
     "methodVehicles": "Which bill, and who has to sign",

@@ -319,6 +319,8 @@ export interface PoliticsCopy {
   tableArea: string;
   /** `{option}`: the sub-row prefix for an option override. */
   tableOverride: string;
+  /** Above the table: what its rows cover (areas, and option overrides), and that a plan is rated as a whole. */
+  tableIntro: string;
   methodTitle: string;
   methodNote: string;
   /** Heading for the vehicles × steps table, and its "can carry" column header. */

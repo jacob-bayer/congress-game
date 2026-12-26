@@ -396,6 +396,15 @@ try {
           return { overflow: wrap.scrollWidth - wrap.clientWidth, lastInside: last.right <= wrap.getBoundingClientRect().right + 1 };
         });
         same(fit, { overflow: 0, lastInside: true }, `"Where they stand" fits the drawer at ${width}px`);
+        if (width === 1280) {
+          // Its intro speaks of rows (areas and option overrides), not of "this option".
+          const intro = await sp.evaluate(async () => {
+            const copy = (await import('/data/content/politics-2026.json')).default.copy;
+            const ps = [...document.querySelectorAll('#stand-table .sheet-body > p')].map((p) => p.textContent);
+            return { table: ps.includes(copy.tableIntro), option: ps.includes(copy.optionAloneFooter) };
+          });
+          same(intro, { table: true, option: false }, 'the table intro describes the table, not one option');
+        }
         await sp.keyboard.press('Escape');
         await sp.waitForTimeout(80);
       }

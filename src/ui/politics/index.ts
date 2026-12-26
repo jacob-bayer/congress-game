@@ -199,7 +199,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       }
     }
     return {
-      intro: [p.checkedOn ? fill(copy.positionsAsOf, { date: formatDate(p.checkedOn) }) : '', copy.optionAloneFooter].filter(Boolean),
+      intro: [p.checkedOn ? fill(copy.positionsAsOf, { date: formatDate(p.checkedOn) }) : '', copy.tableIntro].filter(Boolean),
       legend,
       areaHeading: copy.tableArea,
       actors: p.actors.map((a) => ({ role: a.role, label: a.label, group: a.group ?? a.shortLabel, short: a.shortLabel })),
