@@ -3,7 +3,7 @@
 An interactive web game about closing the US federal budget gap at the end of 2026. The player picks spending cuts and tax increases based on their own values, and sees the tradeoffs.
 
 - **Your budget** (the default): close the projected FY2030 and FY2036 shortfalls by ticking options. Each option shows its savings in both years and links to its source, and figures that aren't CBO's own year values are tagged "Estimate". Overlapping options say what they include, a reset can be undone, and a plan can be shared as a link (a finished one also as a one-paragraph summary).
-- **Could it pass?** (opt-in): rates the plan's path through Congress (the bill it rides on, then the House, the Senate and the President) from a sourced, dated table of where each side stands. A debrief shows the most ambitious plan every needed signer is at least open to, what each side would have to accept, and when the rest could pass. It never changes the plan or a number. Spec: [`docs/politics/00-synthesis.md`](docs/politics/00-synthesis.md).
+- **Could it pass?** (opt-in): rates the plan's path through Congress (the bill it rides on, then the House, the Senate and the President) from a sourced, dated table of where each side stands. A debrief shows the most ambitious plan whose every option rates at least "Needs a trade" on its own, what each side would have to accept, and when the rest could pass. It never changes the plan or a number. Spec: [`docs/politics/00-synthesis.md`](docs/politics/00-synthesis.md).
 
 Inspired by the New York Times' 2010 interactive "You Fix the Budget" puzzle (a reference screenshot is kept locally in `.scratches/nyt-example.jpg`; it is not committed). Design docs live in `docs/`.
 

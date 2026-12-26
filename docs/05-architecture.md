@@ -81,14 +81,14 @@ Changing the target years or the goal (e.g. to 3% of GDP) becomes a one-line con
   - `completion.ts`, `footer.ts` (notes, credits, sources), `feedback.ts`, `theme.ts` and `theme-toggle.ts`
 - Shell services: `history.ts`, `announcer.ts`, `toast.ts`, `clipboard.ts`, `plan-edits.ts` (`removeFromPlan`, behind the layer's `onRemove`), and `sticky.ts` (it sets `--sticky-offset` / `--head-offset`, reveals the compact bar once the scoreboard scrolls away, and keeps keyboard focus clear of the bars). `messages.ts` holds every sentence the shell composes: link notices, tick announcements, progress, the Copy summary text.
 - `politics/`, the "Could it pass?" view:
-  - `index.ts` builds it and mirrors the app's state in `update()`.
+  - `index.ts` builds it and mirrors the app's state in `update()`. It changes the plan, the view or the bill only through the app's callbacks (`onView`, `onVehicle`, `onLoad`, `onAdd`, `onRemove`). On its first update it places the bill picker before "What each side needs", which depends on the bill.
   - `adapter.ts` and `adapter-trades.ts` turn engine results and content wording into the plain values in `display.ts`. The components render those and compose no political copy.
   - The components: `gate-strip.ts` (the strip and the compact bar's row), `vehicle-line.ts` (the bill picker), `wanted-filter.ts`, `stance-line.ts` (one block per option), `stand-table.ts` ("Where they stand" and the glyph key), `ledger.ts` ("What each side needs" and the balance), `seat-chart.ts`, `debrief.ts` (its state and buttons) with `debrief-sections.ts` (the stateless sections), `method.ts` ("How we rate"), and `sheet.ts` with `sheet-drag.ts` (the panels).
   - Shared pieces: `controls.ts` (view toggle, link buttons, disclosures), `parts.ts` (ratings, source links, reasons, lists), `glyphs.ts` (stance and standing shapes) and `text.ts` (fills the short `{name}` copy, formats dates).
 - Pure modules (`messages`, `option-text`, `plan-edits`, `waffle`, `theme`, the seat chart's `seatLayout`, the stance words) have unit tests beside them.
 
 **The update loop.** Every change goes through a setter in `app.ts`, then `render()`:
-- `setSelection` (a tick, a suggestion chip, Load, Reset, a removal, Undo) replaces the current history entry's link. `setVehicle` does the same. `setView` (the toggle, "Could this pass? ▸") pushes an entry.
+- `setSelection` (a tick, a suggestion chip, Load, Reset, a removal, Undo) replaces the current history entry's link. `setVehicle` does the same. `setView` (the toggle, "Could it pass? ▸") pushes an entry.
 - `render()` recomputes the totals and calls `scoreboard.update`, `sections.update`, `completion.update` and the bottom buttons. In "Could it pass?" only, it also calls `layer.update`, which reassesses the plan.
 - `hashchange` (a pasted or edited link, Back, Forward) decodes the hash and reconciles (below). `replaceState` fires no hashchange, so the page's own writes never loop back.
 - Switching views or bills never changes the plan.
@@ -151,7 +151,7 @@ Colors are tokens in `tokens.css`: the light palette and two dark blocks (the sy
 - `politicalLayer`: the view, trades, the cap line, view links, panels and the debrief (on `?politics=fixture` where stances must show), then stances on the shipped data;
 - `shell`: resizing, Reset and Undo, view history, linked plans, the compact bar, touch targets, Copy summary;
 - `budgetList`: cover lines, sources, "$0", the phone table, the fold, the jump bar;
-- `uiRefactorFixes`, then `fixBudget` ("past the target", the phone success moment, 44 px tap targets, the filter-aware and labelled jump bar, a refused copy, each "Use this instead" named).
+- `uiRefactorFixes`, then `fixBudget` ("past the target", the phone success moment, 44 px tap targets, the filter-aware and labelled jump bar, a refused copy, each "Use this instead" named) and `fixPolitics` (the named "Needs a trade" states, the empty overlap plan, "Wanted by", chip ink, the bill gate's Remove with Undo and Switch, the phone ledger line, 44 px targets in "Could it pass?", the quick P3s).
 
 Several areas share the first page, in that order. Shared helpers (`newPage` / `watch`, `load`, `tick`, `board`, `checkedIds`, `vehicleButton`) keep each area short, and `watch` fails the run on any page error. New checks go in their own function or block.
 
@@ -190,7 +190,15 @@ src/ui/politics/                the toggle, gate strip, bill picker and filter, 
 
 ### Files
 - **Engine:** `politics-types.ts` (types and the closed vocabularies: roles, stances, evidence, vehicles, ratings), `politics-validate.ts` (one validator per file, plus the vocabulary lint), `politics-compile.ts` (cross-file checks; areas, overrides, eligibility; vote thresholds computed from seats, vacancies and the VP, never typed in), and the rules: `politics-cells.ts` (ratings, cells, standing), `politics-assess.ts` (gates, `assessPlan`), `politics-debrief.ts` (overlap plan, concessions, windows), `politics-trades.ts` (ledger, balance, seats), `politics-audit.ts` (coverage, staleness) and `politics-describe.ts` (every filled sentence, through `template.ts`). `politics.ts` is the barrel: it re-exports by name what `index.ts` may expose, so the modules' shared helpers stay internal. Tested in `politics.test.ts` on `politics-*.fixture.json`, keyed to the placeholder dataset (p1–p16), including the party-mirror symmetry test.
-- **Content:** `politics-2026.json`'s `copy` holds the view's sentences, and the UI fills only short placeholders in them (a date, a rating, a bill's name). A few plain button labels ("Why", "Check my plan", "Load this plan", "Compare") are in the code. The UX pass (Dec 26) added keys next to their area's: the bill step (`gateBill`, `gateNotReached`; each rating also has a `short` label for the phone bar), the debrief (`concessionAdded`, `askInPlan`), the filter (`filterEmpty`, `filterShowAll`), stances (`stanceNoneFound`, `tableIntro`) and the ledger (`asksExplained`, `ledgerOffset`, `ledgerDivided`, `ledgerReopens`, `ledgerEffect`, the five `ledgerHeld*` lines, `ledgerNotNeeded`, `ledgerScope`, `askCovered`). `standings.offset` reads "Trade in place". The budget view's sentences (link notices, announcements, Copy summary) are in `src/ui/messages.ts` and `option-text.ts`, under the code-copy lint.
+- **Content:** `politics-2026.json`'s `copy` holds the view's sentences, and the UI fills only short placeholders in them (a date, a rating, a bill's name). A few plain button labels ("Why", "Check my plan", "Load this plan", "Compare") are in the code. The UX pass (Dec 26) added keys next to their area's, all in `copy` except `tradeBases` and `evidenceShort`, which sit beside `ratings` and `evidence`:
+  - the rating's state: `tradeBases` (the four states a "Needs a trade" can be) and `ratingBasis` ("{rating} ({basis})"), plus `methodTradeBases` for "How we rate";
+  - the bill step: `gateBill`, `gateNotReached`, `removeIneligible*`, `removedNotice*`, `switchVehicle` and `rideTag`. Each rating also has a `short` label for the phone bar;
+  - the debrief: `concessionAdded`, `askInPlan`, `overlapEmpty`;
+  - the filter: `filterEmpty`, `filterShowAll`;
+  - stances: `stanceNoneFound`, `tableIntro`, `tableStale`, and `evidenceShort` for the Why rows;
+  - the ledger: `asksExplained`, `ledgerOffset`, `ledgerDivided`, `ledgerReopens`, `ledgerEffect`, the five `ledgerHeld*` lines, `ledgerNotNeeded`, `ledgerScope`, `askCovered`, `keyLabel`, `balanceSplit`, `balanceSplitPart`.
+
+  `standings` now use the glyph key's words ("Wants / Open to", "Trade in place", "Opposes", "Has ruled it out"), and the `asks` reason reads "Wanted by … in this game". The budget view's sentences (link notices, announcements, Copy summary) are in `src/ui/messages.ts` and `option-text.ts`, under the code-copy lint.
 - **UI:** `src/ui/politics/`, mapped under "UI" above.
 - **Data:** `src/data/politics.ts` loads the files through `import.meta.glob`, so the game builds and runs unchanged while `positions.json` or `procedure.json` is missing. `src/data/load.ts` compiles the layer at startup; a bad politics file logs and drops the view, never the game.
 - **Guards** (`src/data/politics.test.ts`, on the real files): each file validates; seats sum to chamber sizes; every shipped option has an area and an eligibility tag for each vehicle; every shipped record has two reviewers; the coverage audit is within tolerance; content, rationales and notes pass the vocabulary lint; the drafts compile; the `check:politics` report has no validation errors.
@@ -198,6 +206,7 @@ src/ui/politics/                the toggle, gate strip, bill picker and filter, 
 ### Unknowns and notes
 - The debrief's most ambitious plan (`overlapPlan`, and the plans behind "what it would take") leaves out every option no role has a coded stance on: an unknown is not a path. `OverlapPlan.leftOut` lists them and the debrief says how many, neutrally (`copy.overlapLeftOut`).
 - Trade help (`tradeLedger`, `partyBalance`, `chamberSeats`, `wantedBy`, plus `describe*` helpers) restates the §4.2 trade rule per role as counts. The seat charts shade seats by party standing and are not a vote prediction (00-synthesis §10). `wantedBy` returns the roles that want or are open to an option. The "Wanted by" tags and the filter show only `wants`, the stance the trade rule counts.
+- "Needs a trade" covers four states, and every place it shows names which one (`tradeBases` in `politics-assess.ts`: a trade in place, divided or no position found, more asks needed from a side needed only in part, bill rules unsettled). The rating rule itself is unchanged.
 - `content.optionNotes` attaches notes to fact ids for the politics view (`optionNotes(p, id)`), e.g. that the President can act on t3 and x6 by executive action. Notes never change a gate or a rating.
 
 ### The two-reviewer ship rule
