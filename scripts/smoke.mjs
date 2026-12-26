@@ -394,6 +394,51 @@ try {
     await dp.waitForTimeout(150);
     const spoken = await dp.evaluate(() => ({ panel: document.querySelector('#debrief .sheet-status')?.textContent ?? '', page: document.querySelector('[role="status"]:not(.sheet-status)')?.textContent ?? '' }));
     check(spoken.panel.length > 0 && spoken.page === '', `loading a plan in the debrief is announced inside the panel: "${spoken.panel}"`);
+    await dp.keyboard.press('Escape');
+    // B1 and B3: after Load, keyboard focus lands on "Back to my plan"; that button survives bill
+    // switches, and loading another bill's plan never replaces the saved one.
+    const own = polQuery ? 's=p1.p9' : 's=o1.d1';
+    await dp.goto('about:blank');
+    await dp.goto(`${base}${polQuery}#${own}&v=law`);
+    await dp.waitForSelector('.stance');
+    const planIds = () => dp.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id.replace('opt-', '')));
+    const ownIds = await planIds();
+    const openDebrief = async () => {
+      await dp.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
+      await dp.waitForTimeout(100);
+    };
+    const actionsShown = () => dp.$$eval('#debrief .pol-actions [data-action]', (bs) => bs.map((b) => `${b.dataset.action}${b.getAttribute('aria-disabled') === 'true' ? ' (disabled)' : ''}`));
+    await openDebrief();
+    await dp.focus('#debrief [data-action="load"]');
+    await dp.keyboard.press('Enter');
+    await dp.waitForTimeout(100);
+    same(await dp.evaluate(() => document.activeElement?.dataset.action ?? document.activeElement?.tagName), 'restore', 'after Load, keyboard focus is on "Back to my plan"');
+    await dp.keyboard.press('Escape');
+    const loadedOnBest = await planIds();
+    const perBill = {};
+    let other = null;
+    for (const v of (await dp.$$eval('#vehicle option', (os) => os.map((o) => o.value))).filter((x) => x !== 'best')) {
+      await dp.selectOption('#vehicle', v);
+      await dp.waitForTimeout(60);
+      await openDebrief();
+      perBill[v] = await actionsShown();
+      if (!other && perBill[v].includes('load')) other = v;
+      await dp.keyboard.press('Escape');
+      await dp.waitForTimeout(60);
+    }
+    check(Object.values(perBill).every((a) => a.includes('restore')), `"Back to my plan" stays on every bill after a Load: ${JSON.stringify(perBill)}`);
+    if (other) {
+      await dp.selectOption('#vehicle', other);
+      await openDebrief();
+      await dp.click('#debrief [data-action="load"]');
+      await dp.waitForTimeout(100);
+      const second = await planIds();
+      await dp.click('#debrief [data-action="restore"]');
+      await dp.waitForTimeout(100);
+      same(await planIds(), ownIds, `after loading on ${other} too (${loadedOnBest.join('.')} → ${second.join('.')}), "Back to my plan" restores the original plan`);
+      same(await dp.evaluate(() => document.activeElement?.dataset.action ?? ''), 'load', 'and focus moves to "Load this plan"');
+      await dp.keyboard.press('Escape');
+    }
     await dp.close();
   }
 

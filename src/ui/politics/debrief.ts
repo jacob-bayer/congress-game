@@ -95,19 +95,32 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
     const why = !empty && view.reasons.length > 0 && h('section', { class: 'pol-section' }, h('h3', null, copy.debriefWhy), reasonList(view.reasons));
 
     // ---- The overlap plan
-    const load = h('button', { type: 'button', class: 'btn btn-primary' }, restoreIds && sameAsPlan ? 'Back to my plan' : 'Load this plan');
-    load.addEventListener('click', () => {
-      if (load.getAttribute('aria-disabled') === 'true') return;
-      if (restoreIds && sameAsPlan) {
-        const ids = restoreIds;
+    // "Back to my plan" stays until the player acts: they click it or change the plan by hand. Loading
+    // another overlap plan (say, after switching bills) never replaces the saved plan (code review B3).
+    const button = (label: string, action: 'load' | 'restore', primary: boolean) =>
+      h('button', { type: 'button', class: primary ? 'btn btn-primary' : 'btn', 'data-action': action }, label);
+    // The buttons are rebuilt by the render a Load causes: put keyboard focus on the new one (B1).
+    const refocus = (action: 'load' | 'restore') =>
+      (el.querySelector<HTMLButtonElement>(`.pol-actions [data-action="${action}"]`) ?? el.querySelector<HTMLButtonElement>('.pol-actions button'))?.focus();
+    const load = !(restoreIds && sameAsPlan) && button('Load this plan', 'load', true);
+    if (load) {
+      if (sameAsPlan) load.setAttribute('aria-disabled', 'true');
+      load.addEventListener('click', () => {
+        if (load.getAttribute('aria-disabled') === 'true') return;
+        restoreIds ??= [...selection];
+        actions.onLoad(overlap.ids, 'overlap');
+        refocus('restore');
+      });
+    }
+    const back = restoreIds && button('Back to my plan', 'restore', !load);
+    if (back) {
+      back.addEventListener('click', () => {
+        const ids = restoreIds ?? [];
         restoreIds = null;
         actions.onLoad(ids, 'restore');
-      } else {
-        restoreIds = [...selection];
-        actions.onLoad(overlap.ids, 'overlap');
-      }
-    });
-    if (sameAsPlan && !restoreIds) load.setAttribute('aria-disabled', 'true');
+        refocus('load');
+      });
+    }
     const compare = h('button', { type: 'button', class: 'btn', 'aria-expanded': String(comparing), 'aria-controls': 'debrief-compare' }, 'Compare');
     compare.addEventListener('click', () => {
       comparing = !comparing;
@@ -162,7 +175,7 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
         const leftOut = describeLeftOut(p, overlap);
         return leftOut ? h('p', { class: 'caption' }, leftOut) : '';
       })(),
-      h('div', { class: 'pol-actions' }, load, compare),
+      h('div', { class: 'pol-actions' }, load || '', back || '', compare),
       compareTable,
     );
 
