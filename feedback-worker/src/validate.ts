@@ -5,8 +5,13 @@
 
 export const MAX_MESSAGE = 2000;
 export const MAX_PAGE = 500;
-/** Largest request body read, in characters. Generous next to the limits above. */
+/**
+ * Largest request body read, in bytes (readBody), and so also in characters (parseSubmission):
+ * every character takes at least one byte. Generous next to the limits above: the longest message
+ * in the costliest characters (JSON writes a control character as 6 bytes) takes about 12,000.
+ */
 export const MAX_BODY = 16_000;
+export const TOO_LARGE = 'Request too large.';
 /** The hidden form field a person never fills in. A bot that fills every field gets a fake success. */
 export const HONEYPOT = 'website';
 
@@ -23,9 +28,31 @@ export type Submission =
   | { kind: 'drop' }
   | { kind: 'reject'; status: 400 | 413; error: string };
 
+/**
+ * Reads a request body as UTF-8 text, or returns null as soon as it passes `maxBytes`. A body sent
+ * without a Content-Length (chunked) is never read past the cap, unlike `request.text()`.
+ */
+export async function readBody(body: ReadableStream<Uint8Array> | null, maxBytes: number = MAX_BODY): Promise<string | null> {
+  if (!body) return '';
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    bytes += value.byteLength;
+    if (bytes > maxBytes) {
+      reader.cancel().catch(() => {});
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
 /** Turns a raw request body into what to store, or why not. Only `message` and `page` are kept. */
 export function parseSubmission(raw: string): Submission {
-  if (raw.length > MAX_BODY) return { kind: 'reject', status: 413, error: 'Request too large.' };
+  if (raw.length > MAX_BODY) return { kind: 'reject', status: 413, error: TOO_LARGE };
   let body: unknown;
   try {
     body = JSON.parse(raw);
