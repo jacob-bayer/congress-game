@@ -18,11 +18,11 @@ import {
   type PoliticsCopy,
   type ReasonTemplate,
 } from './politics-types';
-import { DATE_PATTERN, ID_PATTERN, isFiniteNumber, isNonEmptyString, isObject, Problems } from './validation';
+import { PLACEHOLDER, placeholders } from './template';
+import { DATE_PATTERN, FULL_DATE_PATTERN, ID_PATTERN, isFiniteNumber, isNonEmptyString, isObject, Problems } from './validation';
 
 /** Party codes: "D", "R", "I". */
 export const PARTY_PATTERN = /^[A-Z][A-Za-z]{0,3}$/;
-const FULL_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => typeof v === 'string' && (list as readonly string[]).includes(v);
 const listOf = (list: readonly string[]) => list.join(', ');
@@ -130,7 +130,7 @@ export function validatePositions(raw: unknown): string[] {
 
     // Dates and review.
     if (typeof rec.asOf !== 'string' || !DATE_PATTERN.test(rec.asOf)) problems.add(`${label}: "asOf" must be the statement's date`);
-    if (typeof rec.verifiedOn !== 'string' || !FULL_DATE.test(rec.verifiedOn)) problems.add(`${label}: "verifiedOn" must be a full date (YYYY-MM-DD)`);
+    if (typeof rec.verifiedOn !== 'string' || !FULL_DATE_PATTERN.test(rec.verifiedOn)) problems.add(`${label}: "verifiedOn" must be a full date (YYYY-MM-DD)`);
     else if (typeof rec.asOf === 'string' && DATE_PATTERN.test(rec.asOf) && rec.verifiedOn < rec.asOf) problems.add(`${label}: "verifiedOn" is before "asOf"`);
     if (!Array.isArray(rec.reviewers) || !rec.reviewers.every(isNonEmptyString)) problems.add(`${label}: "reviewers" must be an array of names (two to ship)`);
     else if (new Set(rec.reviewers).size !== rec.reviewers.length) problems.add(`${label}: "reviewers" names someone twice`);
@@ -377,13 +377,6 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   coverageNoPosition: ['share'],
   coverageDifference: ['diff', 'tolerance'],
 };
-
-const PLACEHOLDER = /\{([a-zA-Z]+)(?:\.([a-zA-Z]+))?\}/g;
-
-/** The `{name}` / `{name.form}` placeholders in a template. */
-export function placeholders(template: string): Array<{ name: string; form?: string }> {
-  return [...template.matchAll(PLACEHOLDER)].map((m) => (m[2] ? { name: m[1]!, form: m[2] } : { name: m[1]! }));
-}
 
 function checkTemplate(where: string, text: unknown, allowed: Record<string, ParamKind>, problems: Problems) {
   if (!isNonEmptyString(text)) return problems.add(`${where} must be a non-empty string`);

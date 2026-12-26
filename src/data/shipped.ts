@@ -7,11 +7,15 @@ import baseline from '../../data/facts/baseline.json';
 import options from '../../data/facts/options.json';
 import context from '../../data/facts/context.json';
 import game from '../../data/content/game-2026.json';
-import { compileDataset, type Content, type Dataset, type Facts } from '../engine';
+import { compileDataset, type Dataset, type Facts } from '../engine';
 
-/** The raw facts bundle, as compileDataset takes it. */
+/**
+ * The facts bundle, typed. JSON imports widen string literals (an option's `kind` reads as string), so the
+ * type is asserted here; compileDataset validates every field, and the data guard tests compile it.
+ */
 export const facts = { sources: manifest, baseline, options, context } as unknown as Facts;
-export const content = game as unknown as Content;
+/** The game content as read; compileDataset validates it. */
+export const content = game;
 
 export function shippedDataset(): Dataset {
   return compileDataset(facts, content);

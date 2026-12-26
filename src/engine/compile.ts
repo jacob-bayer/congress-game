@@ -6,7 +6,7 @@
 import type { Content, ContentOption, TargetRule } from './content';
 import { validateContent } from './content';
 import { chooseBoxScale, DatasetError, parseDataset } from './dataset';
-import type { Baseline, Facts, OptionFact, SourceEntry } from './facts';
+import type { Baseline, Facts, OptionFact, RawFacts, SourceEntry } from './facts';
 import { validateFacts } from './facts';
 import type { Category, Dataset, Group, Item, Option } from './types';
 import { isFiniteNumber } from './validation';
@@ -46,7 +46,7 @@ export function computeGaps(baseline: Baseline, rule: TargetRule): { gaps: Recor
 }
 
 /** Half-up rounding to a step (Math.round), without floating-point noise: 13.3 → 13, 8.5 → 9. */
-export function roundToStep(value: number, step: number): number {
+function roundToStep(value: number, step: number): number {
   return Number((Math.round(value / step) * step).toFixed(9));
 }
 
@@ -72,13 +72,15 @@ function compileOption(o: ContentOption, fact: OptionFact, years: readonly strin
 }
 
 /**
- * Builds the Dataset. `facts` and `content` may be raw JSON: both are validated first, then every
+ * Builds the Dataset from raw JSON. Both inputs are validated first, then every
  * cross-reference (fact ids, source ids, claim ids, target-year coverage) is checked, the gaps are
  * computed from the baseline, and the result goes through parseDataset as a final check.
  */
-export function compileDataset(facts: Facts, content: Content): Dataset {
-  const problems = [...validateFacts(facts), ...validateContent(content)];
+export function compileDataset(rawFacts: RawFacts, rawContent: unknown): Dataset {
+  const problems = [...validateFacts(rawFacts), ...validateContent(rawContent)];
   if (problems.length) throw new CompileError(problems);
+  const facts = rawFacts as Facts;
+  const content = rawContent as Content;
 
   const sources = new Map(facts.sources.sources.map((s) => [s.id, s]));
   const claimIds = new Set(facts.context.claims.map((c) => c.id));

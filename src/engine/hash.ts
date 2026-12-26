@@ -78,8 +78,6 @@ export interface ShareState {
   vehicle: VehicleChoice;
 }
 
-export const defaultShareState: ShareState = { view: 'budget', vehicle: 'best' };
-
 /**
  * The whole share link: the plan, then the view and vehicle when they aren't the defaults, e.g.
  * `s=d1.m7&v=law&veh=reconciliation`. A budget-view link is exactly what encodeSelection writes.

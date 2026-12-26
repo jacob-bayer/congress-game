@@ -10,7 +10,7 @@ import rawPositions from '../engine/politics-positions.fixture.json';
 import rawProcedure from '../engine/politics-procedure.fixture.json';
 import rawSources from '../engine/politics-sources.fixture.json';
 import devPositions from './politics-dev.fixture.json';
-import { compilePolitics, indexDataset, parseDataset, type Dataset, type Politics, type PoliticsContent, type PoliticsFacts } from '../engine';
+import { compilePolitics, indexDataset, parseDataset, type Dataset, type Politics } from '../engine';
 
 export function fixturePolitics(today?: string): { dataset: Dataset; politics: Politics } {
   const dataset = parseDataset(rawPlaceholder);
@@ -19,7 +19,7 @@ export function fixturePolitics(today?: string): { dataset: Dataset; politics: P
     context: rawSources.context,
     positions: { ...rawPositions, positions: [...rawPositions.positions, ...devPositions.positions] },
     procedure: rawProcedure,
-  } as unknown as PoliticsFacts;
-  const politics = compilePolitics(facts, rawContent as unknown as PoliticsContent, indexDataset(dataset), today ? { today } : {});
+  };
+  const politics = compilePolitics(facts, rawContent, indexDataset(dataset), today ? { today } : {});
   return { dataset, politics };
 }

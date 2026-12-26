@@ -1,4 +1,5 @@
-import type { DatasetIndex } from './dataset';
+import { byPageOrder, type DatasetIndex } from './dataset';
+import { joinList } from './template';
 import type { Group, Option } from './types';
 
 /**
@@ -72,7 +73,8 @@ export function selectWithChanges(index: DatasetIndex, selection: Selection, id:
     }
   }
   next.add(id);
-  deselected.sort((a, b) => index.order.get(a.option.id)! - index.order.get(b.option.id)!);
+  const byPage = byPageOrder(index);
+  deselected.sort((a, b) => byPage(a.option.id, b.option.id));
   return { selection: next, selected: [option], deselected };
 }
 
@@ -105,10 +107,7 @@ export function toggle(index: DatasetIndex, selection: Selection, id: string): S
   return toggleWithChanges(index, selection, id).selection;
 }
 
-const quoted = (options: Option[]) => {
-  const names = options.map((o) => `“${o.title}”`);
-  return names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-};
+const quoted = (options: Option[]) => joinList(options.map((o) => `“${o.title}”`));
 
 /**
  * Short notices for side-effect deselections, one per cause, e.g. "Deselected “A” and “B”: already
@@ -294,6 +293,11 @@ export interface BoxCounts {
   empty: number;
 }
 
+/** Boxes in a grid: the target divided by the scale, rounded up. */
+export function gridBoxCount(target: number, scale: number): number {
+  return Math.ceil(clean(target / scale));
+}
+
 /**
  * How many waffle boxes to fill, and in which color.
  *
@@ -305,11 +309,6 @@ export interface BoxCounts {
  * - Filled boxes are split between tax and spending in proportion to that year's savings. At $1B per
  *   box on an open year with no costs that is exact: one box per billion of each kind.
  */
-/** Boxes in a grid: the target divided by the scale, rounded up. */
-export function gridBoxCount(target: number, scale: number): number {
-  return Math.ceil(clean(target / scale));
-}
-
 export function boxCounts(totals: YearTotals, scale: number): BoxCounts {
   const total = gridBoxCount(totals.target, scale);
   let filled: number;
