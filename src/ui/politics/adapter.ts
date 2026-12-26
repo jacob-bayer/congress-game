@@ -186,6 +186,9 @@ export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selec
         actor: actorDisplay(p.actorsByRole.get(r.role)!),
         standing: r.standing,
         standingLabel: p.content.standings[r.standing],
+        // An opposed side always shows "Opposes: …", a ruled-out one its rules-out line, and a settled row whose
+        // step still rates below Has a path a line naming its standing ("A trade in place …", "Divided or …").
+        standingInText: r.standing === 'opposed' || r.standing === 'ruled-out' || (r.shortfall === 0 && d.shortfall !== copy.ledgerSettled),
         parts: [d.opposed, d.wanted].filter((x): x is string => !!x),
         shortfall: d.shortfall,
         settled: r.shortfall === 0 && r.ruledOut.length === 0,

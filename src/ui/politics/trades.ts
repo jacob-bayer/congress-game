@@ -40,6 +40,8 @@ export interface LedgerRowDisplay {
   actor: ActorDisplay;
   standing: string;
   standingLabel: string;
+  /** The visible text already says the standing ("Opposes: …", a rules-out line), so screen readers skip the label (ux P3 #7). */
+  standingInText: boolean;
   /** "Opposes Medicare premiums", "Gets “x” they want": either may be absent. */
   parts: string[];
   /** "2 more asks needed" / "No more asks needed". */
@@ -143,7 +145,7 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
               'p',
               { class: 'ledger-line' },
               h('span', { class: 'ledger-actor' }, standingGlyph(row.standing), h('strong', null, row.actor.label)),
-              h('span', { class: 'visually-hidden' }, `: ${row.standingLabel}.`),
+              h('span', { class: 'visually-hidden' }, row.standingInText ? ':' : `: ${row.standingLabel}.`),
               ' ',
               h('span', { class: 'ledger-parts' }, [...row.parts, row.rulesOut ? '' : row.shortfall].filter(Boolean).join(' · ')),
             ),
