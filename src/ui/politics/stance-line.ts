@@ -31,7 +31,7 @@ export function noKnownPositions(cells: readonly Pick<CellDisplay, 'stance'>[]):
  * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations; a
  * pointer hovering over an actor gets the same words as a tooltip.
  */
-export function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement {
+function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement {
   const groups = new Map<string, CellDisplay[]>();
   for (const cell of cells) {
     if (!groups.has(cell.actor.group)) groups.set(cell.actor.group, []);

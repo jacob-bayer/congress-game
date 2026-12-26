@@ -1,4 +1,4 @@
-import { h } from '../dom';
+import { closeOnBackdrop, h } from '../dom';
 import { historyState } from '../history';
 import { dragToClose } from './sheet-drag';
 
@@ -101,10 +101,7 @@ export function createSheetGroup() {
     /** Set while this sheet closes because another one is taking its place. */
     let handingOff = false;
     closeButton.addEventListener('click', () => el.close());
-    // A click on the backdrop lands on the <dialog> itself (the panel fills the rest).
-    el.addEventListener('click', (event) => {
-      if (event.target === el) el.close();
-    });
+    closeOnBackdrop(el);
     el.addEventListener('close', () => {
       if (handingOff) {
         handingOff = false;

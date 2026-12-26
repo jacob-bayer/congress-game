@@ -1,4 +1,4 @@
-import { h } from './dom';
+import { closeOnBackdrop, h } from './dom';
 
 /** What the page sends. main.ts supplies the sender (src/net/feedback.ts), so the UI never fetches. */
 export interface FeedbackSubmission {
@@ -85,10 +85,7 @@ export function createFeedback(send: SendFeedback): Feedback {
   });
   cancel.addEventListener('click', () => dialog.close());
   done.addEventListener('click', () => dialog.close());
-  // A click on the backdrop lands on the <dialog> itself.
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
+  closeOnBackdrop(dialog);
   dialog.addEventListener('close', () => {
     if (button.isConnected) button.focus({ preventScroll: true });
   });

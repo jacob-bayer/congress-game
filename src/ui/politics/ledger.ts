@@ -104,7 +104,7 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
  * the left of the center line and the second party's to the right. A rules-out shows as a ⊘ box. Every
  * box looks the same for both parties; only the side and the label say whose it is.
  */
-export function createBalance(id: string) {
+function createBalance(id: string) {
   const scope = h('p', { class: 'caption trades-scope', hidden: true });
   const title = h('p', { class: 'balance-title', id: `${id}-t` });
   const left = h('span', { class: 'balance-side is-left', 'aria-hidden': 'true' });

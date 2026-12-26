@@ -1,7 +1,7 @@
 import { h } from './dom';
 
 /** Puts text on the clipboard; true when it worked. */
-export async function copyText(text: string): Promise<boolean> {
+async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;

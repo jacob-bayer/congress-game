@@ -52,6 +52,13 @@ export function externalLink(href: string, attrs: { class?: string; title?: stri
   return h('a', { class: attrs?.class, href, target: '_blank', rel: 'noopener noreferrer', title: attrs?.title }, ...children);
 }
 
+/** Closes a modal <dialog> on a click on its backdrop, which lands on the <dialog> itself (its content fills the rest). */
+export function closeOnBackdrop(dialog: HTMLDialogElement) {
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+}
+
 /** Sets text only when it changed, so screen readers and layout aren't disturbed needlessly. */
 export function setText(el: Element, text: string) {
   if (el.textContent !== text) el.textContent = text;
