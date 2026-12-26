@@ -19,6 +19,7 @@ import {
 import { createCompletion } from './completion';
 import { externalLink, h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
+import { createPageHistory } from './history';
 import { createMasthead } from './masthead';
 import { linkNotices as noticesFor, planSummary } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
@@ -40,22 +41,6 @@ function shareUrl(hash: string): string {
   const { origin, pathname, search } = window.location;
   return `${origin}${pathname}${search}${hash ? `#${hash}` : ''}`;
 }
-
-/**
- * History entries this page writes carry its session id under this key in `history.state` (other
- * keys there are kept). Stepping Back or Forward onto an entry of the current session is a step
- * between views; an entry without it is a link someone pasted or edited.
- */
-const HISTORY_KEY = 'fixTheBudget';
-const historyState = (): Record<string, unknown> => {
-  const state: unknown = window.history.state;
-  return state && typeof state === 'object' ? (state as Record<string, unknown>) : {};
-};
-const entrySession = (): string | undefined => {
-  const id = historyState()[HISTORY_KEY];
-  return typeof id === 'string' ? id : undefined;
-};
-const newSession = () => Math.random().toString(36).slice(2, 10);
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -345,24 +330,10 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     for (const button of [bottomReset, bottomCopy]) button.setAttribute('aria-disabled', String(selection.size === 0));
   }
 
-  // ---- History ---------------------------------------------------------------------------------
-  // Ticks and bill changes replace the current entry: Back never steps through clicks, and
-  // replaceState fires no hashchange. A view switch adds an entry, so Back returns to the other
-  // view (P2-10). That entry's link may predate later ticks, so stepping onto an entry of this
-  // session changes only the view; the plan and bill stay as they are.
-  let session = entrySession() ?? newSession();
-  const writeHistory = (mode: 'push' | 'replace') => {
-    const url = shareUrl(currentHash());
-    if (mode === 'push') {
-      // Back and Forward between views then keep the scroll position, as the toggle does (scroll
-      // anchoring keeps the same rows in view); the browser's own restore would land elsewhere,
-      // since the other view's extra blocks change the page's height. Set on both entries.
-      window.history.scrollRestoration = 'manual';
-      window.history.pushState({ [HISTORY_KEY]: session }, '', url);
-    } else window.history.replaceState({ ...historyState(), [HISTORY_KEY]: session }, '', url);
-  };
-  // Mark the entry the page opened on, without touching its link.
-  window.history.replaceState({ ...historyState(), [HISTORY_KEY]: session }, '', window.location.href);
+  // ---- History (history.ts). A view switch's entry may predate later ticks, so stepping onto an
+  // entry of this session changes only the view; the plan and bill stay as they are.
+  const pageHistory = createPageHistory(() => shareUrl(currentHash()));
+  const writeHistory = pageHistory.write;
 
   function setSelection(next: Selection) {
     selection = next;
@@ -408,8 +379,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     const hash = window.location.hash;
     if (!isPlanHash(hash)) return;
     const decoded = decodeShare(index, hash);
-    const onEntry = entrySession();
-    if (layer && onEntry === session) {
+    if (layer && pageHistory.onOwnEntry()) {
       // Back or Forward across a view switch made here: only the view changes, and the entry's
       // link catches up with the plan.
       const focused = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
@@ -422,7 +392,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       return;
     }
     // Someone else's link, or an entry from before one: it says what to show.
-    session = onEntry ?? newSession();
+    pageHistory.adopt();
     const notices = linkNotices(decoded);
     if (notices.length) showNotice(notices.join(' '));
     const parts = [...notices];

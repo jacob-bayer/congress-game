@@ -1,4 +1,6 @@
 import { h } from '../dom';
+import { historyState } from '../history';
+import { dragToClose } from './sheet-drag';
 
 /**
  * A panel for the debrief, the "Where they stand" table and "How we rate": a right-side drawer on
@@ -23,41 +25,6 @@ export interface SheetOptions {
   title: string;
   /** Wider drawer, for tables. */
   wide?: boolean;
-}
-
-/** Phones show the panels as bottom sheets. Keep in step with the breakpoint in styles.css. */
-const BOTTOM_SHEET = '(max-width: 719.98px)';
-
-/**
- * On phones, dragging the sheet's head (the handle row) down far or fast enough closes the sheet; a
- * shorter drag springs back (ux P3 #13). The × button, Escape and the backdrop still close it too.
- */
-function dragToClose(sheet: HTMLDialogElement, handle: HTMLElement) {
-  handle.addEventListener('pointerdown', (down) => {
-    if (!window.matchMedia(BOTTOM_SHEET).matches || down.button !== 0 || (down.target as Element).closest('button')) return;
-    const startY = down.clientY;
-    const startT = down.timeStamp;
-    let dy = 0;
-    handle.setPointerCapture(down.pointerId);
-    sheet.classList.add('is-dragging');
-    const move = (e: PointerEvent) => {
-      dy = Math.max(0, e.clientY - startY);
-      sheet.style.transform = dy ? `translateY(${dy}px)` : '';
-    };
-    const end = (e: PointerEvent) => {
-      handle.removeEventListener('pointermove', move);
-      handle.removeEventListener('pointerup', end);
-      handle.removeEventListener('pointercancel', end);
-      sheet.classList.remove('is-dragging');
-      const far = dy > Math.min(140, sheet.offsetHeight * 0.3);
-      const fast = dy > 40 && dy / Math.max(1, e.timeStamp - startT) > 0.6;
-      sheet.style.transform = '';
-      if (e.type === 'pointerup' && (far || fast)) sheet.close();
-    };
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', end);
-    handle.addEventListener('pointercancel', end);
-  });
 }
 
 /**
@@ -173,8 +140,7 @@ export function createSheetGroup() {
         document.documentElement.classList.add('has-sheet');
         if (!entry) {
           // Same URL; keep whatever the app keeps in history.state (its session id) and mark ours.
-          const state: unknown = history.state;
-          history.pushState({ ...(state && typeof state === 'object' ? state : {}), panel: options.id }, '');
+          history.pushState({ ...historyState(), panel: options.id }, '');
           entry = true;
           entryUrl = location.href;
         }
