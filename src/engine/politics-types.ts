@@ -443,6 +443,8 @@ export interface PoliticsContent {
   areas: Record<string, { label: string; /** In-sentence form ("tariffs in law"); defaults to `label`. */ inline?: string }>;
   stances: Record<Stance, { label: string; glyph: string }>;
   evidence: Record<Evidence, string>;
+  /** The same, short, for each Why row ("Formal document"); "How we rate" keeps the full definitions (ux-retest P3 #5). */
+  evidenceShort: Record<Evidence, string>;
   fits: Record<Fit, string>;
   standings: Record<Standing, string>;
   /** `short` is for the phone bar. */

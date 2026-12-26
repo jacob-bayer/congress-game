@@ -107,7 +107,7 @@ export function cellDisplay(p: Politics, cell: Cell): CellDisplay {
   if (pos) {
     if (pos.quote) display.quote = pos.quote;
     else if (pos.rationale) display.reason = pos.rationale;
-    const evidence = p.content.evidence[pos.evidence];
+    const evidence = p.content.evidenceShort[pos.evidence];
     display.evidence = pos.fit === 'exact' ? evidence : `${evidence} · ${p.content.fits[pos.fit]}`;
     display.date = formatDate(pos.asOf);
     if (cell.stale) display.stale = fill(p.content.copy.lastConfirmed, { date: formatDate(pos.asOf) });

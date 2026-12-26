@@ -118,6 +118,12 @@
     "reported": "On-record remarks, reported by two outlets",
     "inferred": "Our read"
   },
+  "evidenceShort": {
+    "formal": "Formal document",
+    "official": "Official statement",
+    "reported": "On-record remarks",
+    "inferred": "Our read"
+  },
   "fits": {
     "exact": "Exact match",
     "similar": "Similar proposal",

@@ -468,6 +468,7 @@ export function validatePoliticsContent(raw: unknown): string[] {
 
   checkLabels('content.stances', raw.stances, STANCES, problems, ['label', 'glyph']);
   checkLabels('content.evidence', raw.evidence, EVIDENCE, problems);
+  checkLabels('content.evidenceShort', raw.evidenceShort, EVIDENCE, problems);
   checkLabels('content.fits', raw.fits, FITS, problems);
   checkLabels('content.standings', raw.standings, STANDINGS, problems);
   checkLabels('content.ratings', raw.ratings, RATINGS, problems, ['label', 'short']);

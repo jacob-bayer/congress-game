@@ -63,6 +63,14 @@ function glyphLine(cells: CellDisplay[], label?: string): HTMLUListElement {
   );
 }
 
+/**
+ * The date a Why row shows on its own, once (ux-retest P3 #5): none when a source link already ends with it
+ * ("Office of Management and Budget, Apr 3, 2026") or when the stale line repeats it ("Last confirmed …").
+ */
+export function whyDate(cell: Pick<CellDisplay, 'date' | 'stale' | 'sources'>): string | undefined {
+  return cell.date && !cell.stale && !cell.sources.some((s) => s.text.endsWith(cell.date!)) ? cell.date : undefined;
+}
+
 function whyItem(cell: CellDisplay): HTMLElement {
   const meta: Node[] = [];
   const push = (node: Node | string | undefined) => {
@@ -71,7 +79,7 @@ function whyItem(cell: CellDisplay): HTMLElement {
     meta.push(typeof node === 'string' ? document.createTextNode(node) : node);
   };
   push(cell.evidence);
-  push(cell.date);
+  push(whyDate(cell));
   for (const source of cell.sources) push(sourceLink(source));
   return h(
     'li',
