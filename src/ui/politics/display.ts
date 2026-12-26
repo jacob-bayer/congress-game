@@ -57,7 +57,11 @@ export interface OptionDisplay {
   /** "On its own: {rating}" (content copy; the rating is filled in as an element). */
   ownTemplate: string;
   own: RatingDisplay;
-  /** Set when the option can't ride on the chosen vehicle (dimmed, never deselected). */
+  /** The bill the player picked can't carry the option: the row is dimmed (never deselected). */
+  dimmed?: boolean;
+  /** "Can't ride a reconciliation bill": on each option the bill in use can't carry (ux-retest P2-C). */
+  rideTag?: string;
+  /** Under a selected option the chosen bill can't carry: it stays in the plan but doesn't count. */
   ineligible?: string;
   /** The option's own eligibility reasons on the vehicle (contested or ineligible), with links. */
   notes: ReasonDisplay[];
@@ -124,6 +128,14 @@ export interface ConcessionDisplay {
   added: string;
   /** "Wanted by Democrats in this game:" and the options, each marked when the plan already has it. */
   asks: ListDisplay | null;
+}
+
+/** What the player can do when the bill in use can't carry part of the plan (ux-retest P2-C). */
+export interface BillActionsDisplay {
+  /** "Remove these 3": the selected options the bill can't carry, the button's name, and the toast after it. */
+  remove?: { ids: string[]; label: string; name: string; notice: string };
+  /** "Switch to a bipartisan bill": another bill that can carry the whole plan (the best-rated one). */
+  switchTo?: { vehicle: string; label: string };
 }
 
 export interface AssessmentDisplay {

@@ -72,8 +72,19 @@
   font-size: 12.5px;
 }
 .stance-vehicle {
-  margin: 3px 0 0;
+  margin: 0 0 4px;
+  font-size: 13px;
   color: var(--text);
+}
+.stance-vehicle[hidden] {
+  display: none;
+}
+/* "Can't ride a reconciliation bill" (ux-retest P2-C): a tag like "Wanted by", in ink with a firmer edge. */
+.ride-tag {
+  border-color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
 }
 .stance-note {
   margin: 3px 0 0;

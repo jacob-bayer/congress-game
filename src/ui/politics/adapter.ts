@@ -32,6 +32,7 @@ import {
 import type {
   ActorDisplay,
   AssessmentDisplay,
+  BillActionsDisplay,
   CellDisplay,
   ConcessionDisplay,
   LegendItem,
@@ -250,10 +251,43 @@ export function optionDisplay(
     optionNotes: optionNotes(p, optionId).map((n) => ({ text: n.text, sources: n.sources.map(linkDisplay) })),
     foot: p.content.copy.optionAloneFooter,
   };
-  if (choice !== 'best' && eligibilityFor(p, optionId, choice).status === 'ineligible') {
-    display.ineligible = fill(p.content.copy.notOnVehicle, { vehicle: vehicle.short });
+  if (choice !== 'best' && eligibilityFor(p, optionId, choice).status === 'ineligible') display.dimmed = true;
+  // A tag on each option the bill in use can't carry: every such row once the player picks a bill, and the
+  // plan's own ones under "Best available" (ux-retest P2-C). A selected one also says it stays in the plan.
+  const selected = selection.has(optionId);
+  if (inUse && (choice !== 'best' || selected) && eligibilityFor(p, optionId, inUse).status === 'ineligible') {
+    const bill = vehicleInfo(p, inUse).short;
+    display.rideTag = fill(p.content.copy.rideTag, { vehicle: bill });
+    if (selected) display.ineligible = fill(p.content.copy.notOnVehicle, { vehicle: bill });
   }
   return display;
+}
+
+/**
+ * The bill gate's actions (ux-retest P2-C), when the bill in use can't carry part of the plan: remove those
+ * options (the app offers Undo), or switch to the best-rated other bill that can carry all of it. Empty otherwise.
+ */
+export function billActionsDisplay(p: Politics, selection: Selection, a: Assessment): BillActionsDisplay {
+  if (a.ineligible.length === 0) return {};
+  const copy = p.content.copy;
+  const bill = vehicleInfo(p, a.vehicle).short;
+  const n = a.ineligible.length;
+  const count = n.toLocaleString('en-US');
+  const out: BillActionsDisplay = {
+    remove: {
+      ids: [...a.ineligible],
+      label: n === 1 ? copy.removeIneligibleOne : fill(copy.removeIneligible, { count }),
+      name: fill(copy.removeIneligibleName, { vehicle: bill }),
+      notice: n === 1 ? fill(copy.removedNoticeOne, { vehicle: bill }) : fill(copy.removedNotice, { count, vehicle: bill }),
+    },
+  };
+  let carrier: Assessment['byVehicle'][number] | null = null;
+  for (const b of a.byVehicle) {
+    if (b.vehicle === a.vehicle || ![...selection].every((id) => eligibilityFor(p, id, b.vehicle).status !== 'ineligible')) continue;
+    if (!carrier || !atLeast(carrier.overall, b.overall)) carrier = b; // ties keep table order
+  }
+  if (carrier) out.switchTo = { vehicle: carrier.vehicle, label: fill(copy.switchVehicle, { vehicle: vehicleInfo(p, carrier.vehicle).short }) };
+  return out;
 }
 
 /**

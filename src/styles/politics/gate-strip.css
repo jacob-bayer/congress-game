@@ -56,3 +56,20 @@
 .gate-strip .view-toggle {
   margin-left: auto;
 }
+/* "Remove these 3" and "Switch to a bipartisan bill", under the cap line (ux-retest P2-C). */
+.gate-actions {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0;
+}
+.gate-action {
+  padding: 3px 10px;
+  font-size: 12.5px;
+}
+@media (pointer: coarse) {
+  .gate-action {
+    min-height: 44px;
+  }
+}

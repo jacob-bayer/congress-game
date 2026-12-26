@@ -268,6 +268,16 @@ export interface PoliticsCopy {
   gateNotReached: string;
   /** `{rating}`, `{basis}`: a "Needs a trade" with the state it is ("Needs a trade (trade in place)", ux P1-A). */
   ratingBasis: string;
+  /** The bill gate's action when the bill can't carry part of the plan: `{count}` ("Remove these 3"), and its one-option form. */
+  removeIneligible: string;
+  removeIneligibleOne: string;
+  /** `{vehicle}`: the same button's accessible name. */
+  removeIneligibleName: string;
+  /** `{count}`, `{vehicle}`: the toast after it (with Undo), and its one-option form. */
+  removedNotice: string;
+  removedNoticeOne: string;
+  /** `{vehicle}`: the bill gate's other action, when another bill can carry the whole plan. */
+  switchVehicle: string;
   /** `{date}` */
   positionsAsOf: string;
   /** `{date}`: shown on a stale cell's Why row. */
@@ -278,8 +288,10 @@ export interface PoliticsCopy {
   optionAloneFooter: string;
   /** Replaces an option's glyph line when no actor has a known position (five "?" would say nothing). */
   stanceNoneFound: string;
-  /** `{vehicle}`: the dimmed-option line. */
+  /** The line under a selected option the chosen bill can't carry (it stays in the plan). */
   notOnVehicle: string;
+  /** `{vehicle}`: the tag on each option the bill in use can't carry ("Can't ride a reconciliation bill", ux-retest P2-C). */
+  rideTag: string;
   /** The label of the bill picker ("Bill"). */
   vehicleLabel: string;
   debriefTitle: string;

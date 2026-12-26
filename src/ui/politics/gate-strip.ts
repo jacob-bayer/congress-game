@@ -1,6 +1,6 @@
 import { h, setText } from '../dom';
 import { linkButton } from './controls';
-import type { AssessmentDisplay } from './display';
+import type { AssessmentDisplay, BillActionsDisplay } from './display';
 import { ratingEl } from './parts';
 
 export interface GateStripLabels {
@@ -30,17 +30,36 @@ export function stepItems(a: AssessmentDisplay): HTMLElement[] {
  * Every step is shown, not only the first one that falls short. When the bill limits the plan it comes
  * first: "Bill: No path in 2027 · House: not reached · … → No path in 2027".
  */
-export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLButtonElement) => void, trailing?: HTMLElement) {
+export interface GateStripActions {
+  onWhy(button: HTMLButtonElement): void;
+  /** "Remove these N" (ux-retest P2-C). Without it, the strip offers no remove button. */
+  onRemove?(ids: string[], notice: string, viaKeyboard: boolean): void;
+  /** "Switch to a bipartisan bill". */
+  onSwitch(vehicle: string): void;
+}
+
+export function createGateStrip(labels: GateStripLabels, actions: GateStripActions, trailing?: HTMLElement) {
   const headingId = 'gate-strip-h';
   const gates = h('ol', { class: 'gates', 'aria-labelledby': headingId });
   const overall = h('span', { class: 'gate-overall' });
-  const why = linkButton(labels.why, onWhy, 'gate-why');
+  const why = linkButton(labels.why, (b) => actions.onWhy(b), 'gate-why');
   // The oldest date that bears on the plan (synthesis §5).
   const asOf = h('span', { class: 'asof gate-asof' });
   // Shown instead of a rating while the plan is empty.
   const prompt = h('span', { class: 'gate-empty', hidden: true });
   // The eligibility cap, when the overall rating is below every step's (one line under the strip).
   const cap = h('p', { class: 'gate-cap', hidden: true });
+  // What to do when the bill can't carry part of the plan: remove those options, or switch bills (ux-retest P2-C).
+  let fix: BillActionsDisplay = {};
+  const remove = h('button', { type: 'button', class: 'btn gate-action gate-remove' });
+  remove.addEventListener('click', (e) => {
+    if (fix.remove) actions.onRemove?.(fix.remove.ids, fix.remove.notice, e.detail === 0);
+  });
+  const switchTo = h('button', { type: 'button', class: 'btn gate-action gate-switch' });
+  switchTo.addEventListener('click', () => {
+    if (fix.switchTo) actions.onSwitch(fix.switchTo.vehicle);
+  });
+  const fixes = h('p', { class: 'gate-actions', hidden: true }, remove, switchTo);
   const el = h(
     'div',
     { class: 'gate-strip law-only' },
@@ -52,6 +71,7 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
     asOf,
     trailing,
     cap,
+    fixes,
   );
 
   return {
@@ -61,9 +81,9 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
     empty(text: string) {
       setText(prompt, text);
       prompt.hidden = false;
-      gates.hidden = overall.hidden = asOf.hidden = cap.hidden = true;
+      gates.hidden = overall.hidden = asOf.hidden = cap.hidden = fixes.hidden = true;
     },
-    update(a: AssessmentDisplay) {
+    update(a: AssessmentDisplay, actionsShown: BillActionsDisplay = {}) {
       prompt.hidden = true;
       gates.hidden = overall.hidden = asOf.hidden = false;
       gates.replaceChildren(...stepItems(a));
@@ -77,6 +97,16 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
       setText(cap, a.cap ?? '');
       cap.hidden = !a.cap;
       asOf.classList.toggle('is-stale', a.stale);
+      fix = actionsShown;
+      const canRemove = !!(fix.remove && actions.onRemove);
+      remove.hidden = !canRemove;
+      switchTo.hidden = !fix.switchTo;
+      fixes.hidden = !canRemove && !fix.switchTo;
+      if (fix.remove) {
+        setText(remove, fix.remove.label);
+        remove.setAttribute('aria-label', fix.remove.name);
+      }
+      if (fix.switchTo) setText(switchTo, fix.switchTo.label);
     },
   };
 }

@@ -11,7 +11,7 @@ import {
   type View,
 } from '../../engine';
 import { h } from '../dom';
-import { assessmentDisplay, optionDisplay, optionKey, ratingDisplay, ratingText, stanceLegend, standTableDisplay, vehicleInfo, wantedTags } from './adapter';
+import { assessmentDisplay, billActionsDisplay, optionDisplay, optionKey, ratingDisplay, ratingText, stanceLegend, standTableDisplay, vehicleInfo, wantedTags } from './adapter';
 import { ledgerDisplay, seatsDisplay } from './adapter-trades';
 import { createViewToggle, linkButton } from './controls';
 import { createDebrief, type LoadKind } from './debrief';
@@ -34,6 +34,12 @@ export interface PoliticsLayerActions {
   onLoad(ids: string[], kind: LoadKind): void;
   /** Add one option to the plan (a suggestion chip in "What each side needs"). */
   onAdd(id: string): void;
+  /**
+   * Remove these options from the plan: the bill gate's "Remove these N" (ux-retest P2-C). The app removes them,
+   * announces `notice` and shows it in its toast with Undo (as Reset does), returning focus to `returnFocus`;
+   * `viaKeyboard` moves focus to Undo. Optional: without it the strip offers no remove button.
+   */
+  onRemove?(ids: string[], notice: string, returnFocus: HTMLElement, viaKeyboard: boolean): void;
 }
 
 /**
@@ -113,7 +119,16 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
   // ---- Scoreboard: the gate strip (with the view toggle) and the compact bar's third row
   const toggle = createViewToggle({ budget: copy.viewBudget, law: copy.viewLaw }, (view) => actions.onView(view));
-  const strip = createGateStrip({ heading: copy.viewLaw, beta: copy.betaLabel, why: WHY }, (b) => openDebrief(b), toggle.el);
+  const strip = createGateStrip(
+    { heading: copy.viewLaw, beta: copy.betaLabel, why: WHY },
+    {
+      onWhy: (b) => openDebrief(b),
+      // The button goes once its options are out of the plan: focus returns to the strip's "Why" after the toast.
+      ...(actions.onRemove ? { onRemove: (ids: string[], notice: string, viaKeyboard: boolean) => actions.onRemove!(ids, notice, strip.why, viaKeyboard) } : {}),
+      onSwitch: (vehicle) => actions.onVehicle(vehicle as VehicleChoice),
+    },
+    toggle.el,
+  );
   const compact = createCompactGates(copy.viewLaw, () => openDebrief(strip.why));
 
   // ---- Entry points in "Your budget": one quiet line under the split, the same in the completion panel
@@ -150,9 +165,8 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     blocks.set(option.id, { block, row, key: '' });
     const tags = tagsById.get(option.id) ?? [];
     if (tags.length) {
-      block.el.insertBefore(
+      block.el.querySelector('.stance-line')!.after(
         h('p', { class: 'wanted-tags' }, h('span', { class: 'pol-label' }, copy.wantedBy), tags.map((t) => h('span', { class: 'tag' }, t.short))),
-        block.el.children[1] ?? null,
       );
     }
     return block.el;
@@ -208,7 +222,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
         strip.empty(emptyText);
         compact.empty(emptyText);
       } else {
-        strip.update(display);
+        strip.update(display, billActionsDisplay(p, selection, assessment));
         compact.update(display);
       }
 
@@ -227,7 +241,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       for (const [id, entry] of blocks) {
         const d = optionDisplay(p, index, id, selection, choice, own(id), inUse);
         const key = optionKey(d);
-        entry.row.classList.toggle('is-ineligible', !!d.ineligible);
+        entry.row.classList.toggle('is-ineligible', !!d.dimmed);
         if (key === entry.key) continue;
         entry.key = key;
         entry.block.update(d);

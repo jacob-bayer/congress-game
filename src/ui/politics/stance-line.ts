@@ -1,4 +1,4 @@
-import { h, setText } from '../dom';
+import { h } from '../dom';
 import { disclosure, linkButton } from './controls';
 import type { CellDisplay, OptionDisplay } from './display';
 import { stanceGlyph } from './glyphs';
@@ -95,10 +95,12 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
   // "Why" alone is ambiguous in a list of 64 rows; screen readers hear which option it is about. A
   // label, not hidden text: hidden text is absolutely positioned, so Chrome joins it with a stray space.
   why.setAttribute('aria-label', `${labels.why}: ${optionTitle}`);
+  // "Can't ride a reconciliation bill" (and, in the plan, that it stays there uncounted): first in the block, so
+  // it sits right under the row it marks (ux-retest P2-C).
   const vehicle = h('p', { class: 'stance-vehicle', hidden: true });
   const info = h('p', { class: 'stance-note', hidden: true });
   const panel = h('div', { class: 'why-panel', id: `${base}-why` });
-  const el = h('div', { class: 'stance law-only', 'data-id': optionId }, line, vehicle, info, panel);
+  const el = h('div', { class: 'stance law-only', 'data-id': optionId }, vehicle, line, info, panel);
 
   let current: OptionDisplay | null = null;
   let glyphs: HTMLElement | null = null;
@@ -128,8 +130,11 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
       else line.insertBefore(next, null);
       glyphs = next;
       if (!why.isConnected) line.append(why);
-      vehicle.hidden = !display.ineligible;
-      setText(vehicle, display.ineligible ?? '');
+      vehicle.hidden = !display.rideTag;
+      vehicle.replaceChildren(
+        ...(display.rideTag ? [h('span', { class: 'tag ride-tag' }, display.rideTag)] : []),
+        ...(display.ineligible ? [' ', display.ineligible] : []),
+      );
       info.hidden = display.optionNotes.length === 0;
       info.replaceChildren(
         ...display.optionNotes.flatMap((n, i) => [
