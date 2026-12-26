@@ -1,6 +1,6 @@
 # Political layer: proposed MVP
 
-Owner: synthesizer. Date: Dec 24, 2026. **Status: approved Dec 24, 2026, with every §8 recommendation accepted.** Being built on branch `politics-mvp`.
+Owner: synthesizer. Date: Dec 24, 2026. **Status: approved Dec 24, 2026, with every §8 recommendation accepted.** Built on branch `politics-mvp` and merged to main (PR #1). Display changes since: §10 (trade help) and §11 (the Dec 26 UX pass).
 Inputs: `vote-modeler.md`, `game-designer.md`, `hill-insider.md` (this folder), `docs/03`, `docs/05`. Seed data: `scout-2026-12.md` (due; not yet landed when this was written).
 fact-checker's Dec 24 corrections (seats, overrides, the President's statements, historical tallies and deal sizes, recomputed sums) are folded in. Items still marked **(pending …)** await a source.
 
@@ -90,7 +90,7 @@ Layer rules are as in `docs/05`. Politics keys on **fact ids**, so rewording an 
 - reason templates (needs-language only), window wording per area, the method note
 - staleness thresholds, the coverage-audit tolerance, and the banned-vocabulary list
 
-**Engine (`src/engine/politics.ts`, exported via `index.ts`): pure, tested on synthetic fixtures only**
+**Engine (`src/engine/politics.ts`, a barrel over the `politics-*.ts` modules, exported via `index.ts`; see `docs/05`): pure, tested on synthetic fixtures only**
 ```ts
 type Role = 'president' | 'house-majority' | 'house-minority' | 'senate-majority' | 'senate-minority';
 type Stance = 'wants' | 'open' | 'divided' | 'opposes' | 'rules-out' | 'none';
@@ -142,7 +142,7 @@ Reasons are structured as `{ template, params, sources }`. The wording comes fro
 
 - **Override:** the majorities (whole) plus both minorities (part), always capped at **Long shot**. Congress has overridden Trump twice, on the FY2021 NDAA (Senate 81–13, Jan 1, 2021) and on the second Epstein files bill (Dec 17, 2026; House 415–5, Senate 98–1), and never on a tax or deficit bill.
 - **"Best available":** the engine rates every vehicle the plan fits and shows the best result, breaking ties in table order. Splitting one plan across two bills is deferred.
-- **Eligibility:** an `ineligible` selected item gives **No path on this vehicle**, citing the rule. A `contested` item caps the rating at **Needs a trade**.
+- **Eligibility:** an `ineligible` selected item gives **No path on this vehicle**, citing the rule. A `contested` item caps the rating at **Needs a trade**. Either way the bill shows as the first step (§11).
 
 **4.4 Standing → gate rating** ("whole" = the gate needs the role nearly united; "part" = it needs only some of its members, e.g. 4 of 44 senators):
 
@@ -170,7 +170,7 @@ Reasons are structured as `{ template, params, sources }`. The wording comes fro
 - **One method:** role-based rules, one evidence ladder, one stance scale, one set of templates. Dollars are shown but never weight a rating.
 - **Symmetry unit test:** swap the party labels and roles on a mirrored fixture; every rating and reason must mirror exactly. Any asymmetry in the output must trace to coded facts.
 - **Coverage audit:** `check:politics` prints stance × evidence counts per role, and the method note publishes them. A test fails if the two parties' "no public position" shares differ by more than the content tolerance without a documented reason. Source asymmetry (the President publishes a budget, the minority usually doesn't) is stated, never padded with weaker evidence.
-- **Copy rules:** describe needs, not blockers. Use each side's own framing for its reasons. Quote, don't characterize. Never set past positions beside present ones. A lint fails on the hill-insider §3 list ("entitlements", "loopholes", "tax relief", "giveaway", "slash", "hostage", "blocks", "refuses", the bills' partisan nicknames) and on tone verbs ("attacked", "slammed").
+- **Copy rules:** describe needs, not blockers. Use each side's own framing for its reasons. Quote, don't characterize. Never set past positions beside present ones. A lint fails on the hill-insider §3 list ("entitlements", "loopholes", "tax relief", "giveaway", "slash", "hostage", "blocks", "refuses", the bills' partisan nicknames) and on tone verbs ("attacked", "slammed"). It covers every string in `data/content/`, the copy written in `src/ui/`, `src/main.ts` and `index.html`, and the rationales and notes in `positions.json` (quotes are exempt by design). Source links read "Publisher, date" for every source, never the headline (§11).
 - **Display:** shapes carry every stance, so nothing needs color to be read. Party colors (Democrats blue, Republicans red, independents a neutral gray) tint only the seat chart, its legend and the balance bar (user request, Dec 25); option rows, the ledger rows and the gates stay ink. Fixed actor order (President; House D, House R; Senate D, Senate R; majority first is a fact, not a preference), and every failing step listed, not only the first.
 
 ## 5. Sourcing and upkeep
@@ -259,7 +259,36 @@ The user asked for more help with trades: a balance indicator and a member-by-me
 - **Asks already covered** (Dec 25, ux P3 #15): in a gate's "Asks of … in this game" reason, an ask that a selected option already includes (e.g. "Cut foreign aid and diplomacy by a quarter" while "Adopt the president's cuts" is in the plan) is marked "(covered by your plan)". Adding it would replace the bigger option, so the ledger never offers it as a chip.
 - **What the bill carries** (Dec 26, lead decision): the ledger, the balance and the seat chart rate only the choices the bill can carry, as the gates do, so when the bill can't carry the whole plan (a verdict of No path, the later steps "not reached") one caption says so above them, wherever they appear: "These rate only the choices in your plan that the funding bill can carry: 2 of 4." One template for every bill; the ratings themselves are unchanged.
 - **Balance bar** (`partyBalance`): per party, over its needed roles, with the President counted with his party as in the coverage audit. It holds counts only: opposed areas, wanted items, the shortfall, and roles with a rules-out.
-- **Tags** (`wantedBy`): the roles that want or are open to an option.
+- **Tags** (`wantedBy`): the roles that want an option ("Wanted by: House D"). `wantedBy` also returns the roles open to it, but the tags and the "wanted by" filter show only `wants`, the stance the trade rule counts.
 - **Seat charts** (`chamberSeats`): seats by party per chamber from `procedure.json` (vacancies counted), the vehicle's threshold computed as for the gates, and each caucus's standing on the plan. Independents count with the caucus they sit with. **The chart shades seats by party standing. It is not a vote prediction:** every seat of a caucus gets the same shade. Member-level modeling stays deferred (§2, v2).
 - A party-mirror symmetry test covers the ledger, the balance and the seat shading.
 - **Party colors** (Dec 25, user request): the seat dots, their legend glyphs and the balance boxes and labels take the party's color (`--party-d`, `--party-r`, `--party-i` in `src/styles/tokens.css`); the shape still shows the stance. Both parties' colors pass AA as text in both themes, and the threshold line is ink so it stays visible among blue seats. This reverses game-designer.md's "no party colors" for these two charts only.
+
+## 11. UX pass (Dec 26)
+
+A new-player test led to these display decisions (the lead's calls while the user was away). None changes a rule, a rating or a number. §10 has the trade-help details.
+- **The bill as the first step.** When the chosen bill can't carry the whole plan, "Bill: [rating]" comes first in the gate strip and the debrief. An ineligible option makes it No path on this bill, and the later steps read "not reached". A contested one caps it at Needs a trade, and the later steps stay rated. It never shows when the bill carries everything. The phone bar uses short labels ("Senate: Needs trade", "—" for a step not reached). The picker is labeled "Bill", and "Can carry: …" is its own line.
+- **Debrief order**, as a non-specialist reads it:
+  1. the verdict and its steps, plus the cap line when the bill alone sets the rating;
+  2. the balance of asks and the seat charts;
+  3. what each side needs (the ledger), under one caption that says what an ask is;
+  4. the most ambitious plan, its options as a bulleted list;
+  5. what it would take: "Then the most ambitious plan with a path could save $X more in 2030 and $Y more in 2036.", with each ask marked "(in your plan)" or "(covered by your plan)";
+  6. Why, one collapsed step each, with its sources inside;
+  7. when the rest could pass.
+- **The "wanted by" filter** lists each side with its count ("House Republicans (0)") and hides the groups and sections it leaves empty. One empty state serves every side: "No option in this game is listed as wanted by [actor] yet.", with **Show all options**.
+- **"Trade in place"** is the offset standing's label. Its glyph is the opposed ring with a dot for the ask that offsets it, in the ledger, its key and the seat chart, so it never reads as Divided (◐).
+- **Budget-aware chips:** each chip shows its option's savings in both target years and what it would cost the other needed sides. Chips that would reopen a closed gap come last, under "Would reopen your gap:".
+- **The scope caption** sits above the ledger, the balance and the seat chart when the bill can't carry the whole plan: "These rate only the choices in your plan that the funding bill can carry: 2 of 4."
+- **Stance lines:**
+  - the glyph key ends the bill box;
+  - a row with no known position for any side shows one muted line, "No public position found for any side";
+  - the table shows unknown cells as "?" alone, so all five columns fit;
+  - every glyph has a tooltip with the words a screen reader hears.
+- **Source links read "Publisher, date"** ("House Budget Committee Democrats, Apr 3, 2026"), the same way for every source. A headline is the publisher's voice, and some are partisan, so it is never the link text. The title is used only when a source has no publisher.
+- **`positions[].researchNotes`:** maintainer notes (how a record was coded, what would change it) moved out of `notes` word for word. They are validated and never rendered (`src/data/stance-display.test.ts`).
+- **Panels:** at most one is open at a time. Back closes it, and on phones a drag down on its head closes the sheet.
+
+**Open questions for the user (not decided):**
+1. **The rating for a fully offset plan.** A plan on which every needed side has a trade in place still rates Needs a trade, because §4.4 maps offset to Needs a trade (approved Dec 24). Whether it should read Has a path is open. The UX pass changed only the words around it.
+2. **The Republican wants gap.** No shipped record has House or Senate Republicans wanting any option, so their filter, tags and asks are empty. Their ledger rows say "No option in this game is listed as wanted by Senate Republicans, so there's no trade to suggest." Areas worth researching by the same evidence ladder, without padding: `tax-extension` (x4) and `nondefense-discretionary` (o1–o3, o7), which have no House or Senate Republican record, and `defense-increase` (x5), which has none for House Republicans (Senate Republicans are divided). If nothing qualifies, the method note could say why the list is empty.
