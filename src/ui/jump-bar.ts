@@ -59,7 +59,14 @@ export function createJumpBar(categories: readonly Category[], sections: readonl
   window.addEventListener('resize', schedule);
   // A section the page hides (the "wanted by" filter in "Could it pass?" hides sections it leaves
   // empty) loses its chip; its size drops to zero, which the observer sees. Shown again, it's back.
+  // On the next frame: hiding chips inside the callback resizes the bar, which would re-trigger
+  // observers in the same frame ("ResizeObserver loop completed with undelivered notifications").
+  let visibilityFrame = 0;
   const sizes = new ResizeObserver(() => {
+    cancelAnimationFrame(visibilityFrame);
+    visibilityFrame = requestAnimationFrame(syncVisibility);
+  });
+  const syncVisibility = () => {
     let changed = false;
     chips.forEach((chip, i) => {
       const hidden = sections[i]!.getClientRects().length === 0;
@@ -71,8 +78,8 @@ export function createJumpBar(categories: readonly Category[], sections: readonl
     // Re-mark: the current section may be the one that went.
     unmark();
     current = -1;
-    schedule();
-  });
+    markCurrent();
+  };
   for (const section of sections) sizes.observe(section);
   schedule();
   return bar;

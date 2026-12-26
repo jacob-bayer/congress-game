@@ -1176,6 +1176,10 @@ async function fixBudget() {
   // Phone jump bar: a section the "wanted by" filter hides loses its chip; "Show all" or "Your
   // budget" brings it back.
   const jp = await newPage(PHONE);
+  await jp.addInitScript(() => {
+    window.__errors = [];
+    window.addEventListener('error', (e) => window.__errors.push(e.message));
+  });
   await load(jp, `${base}#s=o1&v=law`, '.stance');
   const chipsAndSections = () =>
     jp.evaluate(() => ({
@@ -1214,6 +1218,7 @@ async function fixBudget() {
   await jp.waitForTimeout(300);
   nav.focus = await jp.evaluate(() => ({ heading: document.activeElement === document.querySelector('.category:last-of-type h2'), ring: document.activeElement.matches(':focus-visible') }));
   check(nav.tag === 'NAV' && !!nav.label && !nav.hidden && nav.current.length === 1 && nav.focus.heading && !nav.focus.ring, `phone: the jump bar is a labelled navigation with the current chip marked, and a jump focuses the section heading: ${JSON.stringify(nav)}`);
+  same(await jp.evaluate(() => window.__errors), [], 'filtering and jumping raise no errors (no ResizeObserver loop)');
   await jp.close();
 
   // P3-8: when the clipboard refuses, the page says on screen what to do instead.
