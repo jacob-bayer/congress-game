@@ -1473,6 +1473,7 @@ a {
 }
 .stance-group + .stance-group::before {
   content: '·';
+  content: '·' / ''; /* drawn, not read: screen readers heard "· House Democrats: …" */
   margin: 0 7px;
   color: var(--faint);
 }
@@ -1487,6 +1488,9 @@ a {
 }
 .stance-actor + .stance-actor {
   margin-left: 5px;
+}
+.stance-none {
+  color: var(--muted);
 }
 .stance-why {
   margin-left: auto;
@@ -1928,8 +1932,23 @@ html.has-sheet {
 }
 .stand-cell {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 5px;
+}
+.stand-cell .glyph {
+  /* On the first line's center when a long word ("Has ruled it out") wraps in a narrow column. */
+  margin-top: 0.15em;
+}
+.stand-cell.is-none .glyph {
+  color: var(--muted);
+}
+/* Unknown cells: the "?" alone on every screen; the words stay for screen readers. */
+.stand-word.is-none {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
 }
 .stand-date {
@@ -1939,6 +1958,26 @@ html.has-sheet {
 }
 .stand-cell a {
   color: var(--link);
+}
+
+/* The same key in the vehicle box, below everything else in it, so the row glyphs never need a guess. */
+.vehicle-line > .stance-key {
+  order: 1;
+  grid-column: 1 / -1;
+}
+.stance-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule-soft);
+}
+.stance-key .stand-legend {
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text);
 }
 
 /* ---------- "How we rate" ---------- */

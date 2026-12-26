@@ -366,6 +366,53 @@ try {
     await page.evaluate((h) => (location.hash = h), planPart);
     await page.waitForTimeout(150);
     same(await liveText(), 'Your budget', 'a hash change back to "Your budget" is announced');
+
+    // ---- stance: the glyph key, glyph tooltips, the all-unknown line and the "Where they stand" table (shipped data)
+    {
+      const sp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      sp.on('pageerror', (e) => errors.push(e.message));
+      await sp.goto(`${base}#s=o1&v=law`);
+      await sp.waitForSelector('.stance');
+      const key = await sp.$$eval('.vehicle-line .stance-key li', (ls) => ls.map((l) => l.textContent.trim()));
+      check(key.length >= 5 && (await sp.isVisible('.vehicle-line .stance-key')), `the vehicle box shows the glyph key: ${JSON.stringify(key)}`);
+      const titles = await sp.$$eval('.stance .stance-actor', (as) => as.map((a) => a.title));
+      check(titles.length > 0 && titles.every((t) => /^[^:]+: \S/.test(t)), `every glyph has a tooltip in words (${titles.length}, e.g. "${titles[0]}")`);
+      // Screen readers hear "House Democrats: Opposes.", not the drawn "·" separator, and "Why: <option>" without a stray space.
+      const aria = await sp.locator('.stance[data-id="o1"]').ariaSnapshot();
+      check(!/listitem: "?·/.test(aria) && /button "Why: [^"]+"/.test(aria), `the stance line reads cleanly: ${JSON.stringify(aria.split('\n').filter((l) => /listitem|button/.test(l)).map((l) => l.trim()))}`);
+      // A row where no side has a known position says so in one line instead of five "?" glyphs; Why still lists all five.
+      const none = await sp.$$eval('.stance', (ss) => ss.map((s) => ({ id: s.dataset.id, line: !!s.querySelector('.stance-none'), glyphs: s.querySelectorAll('.stance-actors .glyph').length, unknown: s.querySelectorAll('.stance-actors .glyph-unknown').length })));
+      const lines = none.filter((r) => r.line);
+      check(lines.length > 0 && lines.every((r) => r.glyphs === 0), `${lines.length} rows with no known position show one line, not glyphs`);
+      same(none.filter((r) => !r.line && r.glyphs > 0 && r.unknown === r.glyphs).map((r) => r.id), [], 'no row shows only "?" glyphs');
+      const noneWhy = sp.locator(`.stance[data-id="${lines[0]?.id}"] .stance-why`);
+      await noneWhy.click();
+      same(await sp.locator(`.stance[data-id="${lines[0]?.id}"] .why-item`).count(), 5, 'its "Why" still lists the five actors');
+      // "Where they stand" fits its drawer on desktop and iPad: all five actor columns, no sideways scroll.
+      for (const width of [1280, 820]) {
+        await sp.setViewportSize({ width, height: 900 });
+        await sp.locator('.vehicle-line button', { hasText: 'Where they stand' }).first().click();
+        await sp.waitForTimeout(150);
+        const fit = await sp.evaluate(() => {
+          const wrap = document.querySelector('#stand-table .stand-wrap');
+          const last = document.querySelector('#stand-table thead th:last-child').getBoundingClientRect();
+          return { overflow: wrap.scrollWidth - wrap.clientWidth, lastInside: last.right <= wrap.getBoundingClientRect().right + 1 };
+        });
+        same(fit, { overflow: 0, lastInside: true }, `"Where they stand" fits the drawer at ${width}px`);
+        if (width === 1280) {
+          // Its intro speaks of rows (areas and option overrides), not of "this option".
+          const intro = await sp.evaluate(async () => {
+            const copy = (await import('/data/content/politics-2026.json')).default.copy;
+            const ps = [...document.querySelectorAll('#stand-table .sheet-body > p')].map((p) => p.textContent);
+            return { table: ps.includes(copy.tableIntro), option: ps.includes(copy.optionAloneFooter) };
+          });
+          same(intro, { table: true, option: false }, 'the table intro describes the table, not one option');
+        }
+        await sp.keyboard.press('Escape');
+        await sp.waitForTimeout(80);
+      }
+      await sp.close();
+    }
   }
 
   // ---- shell: scoreboard layout, history, toasts (package "shell") ----

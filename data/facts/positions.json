@@ -246,7 +246,7 @@
         "scout",
         "fact-checker"
       ],
-      "notes": "Coded per 00-synthesis Q4 (accepted)."
+      "researchNotes": "Coded per 00-synthesis Q4 (accepted)."
     },
     {
       "id": "pres-top-rates",
@@ -319,7 +319,8 @@
         "scout",
         "fact-checker"
       ],
-      "notes": "PolitiFact (Feb. 19, 2026) quotes his 2023 promise, \"I will not lay a finger on Medicare or Social Security,\" and finds no direct benefit cuts so far. Repeated official statements could support rules-out; coded opposes until a formal document states it."
+      "notes": "PolitiFact (Feb. 19, 2026) quotes his 2023 promise, \"I will not lay a finger on Medicare or Social Security,\" and finds no direct benefit cuts so far.",
+      "researchNotes": "Repeated official statements could support rules-out; coded opposes until a formal document states it."
     },
     {
       "id": "pres-medicaid-restoration",
@@ -1080,7 +1081,8 @@
         "scout",
         "fact-checker"
       ],
-      "notes": "On the 2026 farm bill, which would \"increase the amount of 'base acres' eligible for commodity support payments\" (Roll Call, Dec 11); this option eliminates those programs. Directional, as for the other roles: the post praises the whole bill, which also delayed the SNAP cost-share. CBS (Dec 22) reported he would sign it Dec 23. No archived source confirms the signing yet; once one does, the evidence becomes formal (a signed law)."
+      "notes": "On the 2026 farm bill, which would \"increase the amount of 'base acres' eligible for commodity support payments\" (Roll Call, Dec 11); this option eliminates those programs. Directional, as for the other roles: the post praises the whole bill, which also delayed the SNAP cost-share. CBS (Dec 22) reported he would sign it Dec 23.",
+      "researchNotes": "No archived source confirms the signing yet; once one does, the evidence becomes formal (a signed law)."
     },
     {
       "id": "hmaj-farm-subsidies",
@@ -1283,7 +1285,8 @@
         "scout",
         "fact-checker"
       ],
-      "notes": "Sen. Schatz, top Democrat on the State-Foreign Operations appropriations subcommittee, on the President's FY2027 request. Coded opposes, not rules-out: rules-out needs explicit language, repeated, from the role's leader or from a caucus or official document, and this is one statement from a subcommittee's top Democrat."
+      "notes": "Sen. Schatz, top Democrat on the State-Foreign Operations appropriations subcommittee, on the President's FY2027 request.",
+      "researchNotes": "Coded opposes, not rules-out: rules-out needs explicit language, repeated, from the role's leader or from a caucus or official document, and this is one statement from a subcommittee's top Democrat."
     },
     {
       "id": "pres-medicare-beneficiaries",
@@ -1310,7 +1313,8 @@
         "scout",
         "fact-checker"
       ],
-      "notes": "A general pledge; it doesn't name premiums or cost-sharing. Not applied to medicare-payments (provider and plan payments)."
+      "notes": "A general pledge; it doesn't name premiums or cost-sharing.",
+      "researchNotes": "Not applied to medicare-payments (provider and plan payments)."
     },
     {
       "id": "smaj-payroll-tax-cap",
