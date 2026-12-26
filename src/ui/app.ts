@@ -19,6 +19,7 @@ import {
 import { createCompletion } from './completion';
 import { h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
+import { createMasthead } from './masthead';
 import { linkNotices as noticesFor, planSummary } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
@@ -285,6 +286,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   summaryButton.addEventListener('click', () => copySummary(summaryButton));
   (completion.el.querySelector('.share-row') ?? completion.el).append(summaryButton);
 
+  scoreboard.compact.append(sections.jumpBar);
   if (layer) {
     scoreboard.el.append(layer.strip);
     scoreboard.el.querySelector('.split')?.append(layer.splitLink);
@@ -309,7 +311,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     h(
       'main',
       { class: 'page' },
-      h('header', { class: 'masthead' }, placeholderBanner, h('h1', null, dataset.title), h('p', { class: 'intro' }, dataset.intro)),
+      createMasthead(dataset, placeholderBanner),
       scoreboard.el,
       scoreboard.compact,
       layer?.trades,
