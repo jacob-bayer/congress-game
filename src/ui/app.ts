@@ -81,16 +81,17 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   // through the live region. Reset's notice also offers Undo.
   const toast = createToast();
 
+  // A failed copy says on screen what to do instead (ux-retest P3-8), not just "Copy failed".
   async function copyLink(button: HTMLButtonElement) {
     if (selection.size === 0) return;
-    await copyFromButton(button, shareLink(), COPY_LINK, announce);
+    if (!(await copyFromButton(button, shareLink(), COPY_LINK, announce))) toast.show(COPY_LINK.failed);
   }
 
   /** "Copy summary" (O-7): a factual paragraph about the plan, then its link. */
   async function copySummary(button: HTMLButtonElement) {
     if (selection.size === 0) return;
     const text = planSummary({ title: dataset.title, totals, choices: selection.size, url: shareLink() });
-    await copyFromButton(button, text, COPY_SUMMARY, announce);
+    if (!(await copyFromButton(button, text, COPY_SUMMARY, announce))) toast.show(COPY_SUMMARY.failed);
   }
 
   /**

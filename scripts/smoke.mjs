@@ -1216,6 +1216,19 @@ async function fixBudget() {
   check(nav.tag === 'NAV' && !!nav.label && !nav.hidden && nav.current.length === 1 && nav.focus.heading && !nav.focus.ring, `phone: the jump bar is a labelled navigation with the current chip marked, and a jump focuses the section heading: ${JSON.stringify(nav)}`);
   await jp.close();
 
+  // P3-8: when the clipboard refuses, the page says on screen what to do instead.
+  const deny = await newPage(DESKTOP);
+  await deny.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } });
+    document.execCommand = () => false;
+  });
+  await load(deny, `${base}#s=o1`);
+  await deny.locator('.scoreboard .actions .btn', { hasText: 'Copy link' }).click();
+  await deny.waitForTimeout(150);
+  const refused = await deny.evaluate(() => ({ button: document.querySelector('.scoreboard .actions .btn:last-child').textContent, toast: document.querySelector('.notice.is-visible')?.textContent ?? '' }));
+  same(refused, { button: 'Copy failed', toast: 'Could not copy the link. Copy it from the address bar instead.' }, 'a refused copy shows what to do instead');
+  await deny.close();
+
   // P3-14: each "Use this instead" names its option for screen readers, after the visible words.
   const cp = await newPage(DESKTOP);
   await load(cp, `${base}#s=o1`);

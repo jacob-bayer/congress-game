@@ -135,5 +135,5 @@ export const COPY_SUMMARY: CopyLabels = {
   idle: 'Copy summary',
   done: 'Summary copied',
   announced: 'A summary of your plan, with its link, copied to the clipboard.',
-  failed: 'Could not copy the summary.',
+  failed: 'Could not copy the summary. You can copy the link from the address bar instead.',
 };
