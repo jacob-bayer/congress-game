@@ -34,6 +34,12 @@ export interface PoliticsLayerActions {
   onLoad(ids: string[], kind: LoadKind): void;
   /** Add one option to the plan (a suggestion chip in "What each side needs"). */
   onAdd(id: string): void;
+  /**
+   * Take options out of the plan (the bill gate's "Remove these N"). The app shows "Removed … from
+   * your plan." with Undo, as Reset does; from the keyboard (`viaKeyboard`), focus moves to Undo.
+   * `button` gets focus back when the toast goes, if it's still on the page.
+   */
+  onRemove(ids: readonly string[], button?: HTMLButtonElement, viaKeyboard?: boolean): void;
 }
 
 /**

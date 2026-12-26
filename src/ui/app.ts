@@ -23,7 +23,8 @@ import { createFeedback, type SendFeedback } from './feedback';
 import { createPageNotes } from './footer';
 import { createPageHistory } from './history';
 import { createMasthead } from './masthead';
-import { BOTH_CLOSED, COPY_LINK, COPY_SUMMARY, linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement, type LinkProblems } from './messages';
+import { BOTH_CLOSED, COPY_LINK, COPY_SUMMARY, linkNotices as noticesFor, planSummary, progressText, removedMessage, toggleAnnouncement, type LinkProblems } from './messages';
+import { removeFromPlan } from './plan-edits';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createPlanButtons, createScoreboard } from './scoreboard';
 import { createSections } from './sections';
@@ -110,11 +111,35 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     });
   }
 
-  function undoReset(previous: Selection) {
-    // Any change to the plan after the reset hides Undo, so the plan here is still empty.
+  /** Undo for Reset and Remove: puts back exactly the plan there was. */
+  function restorePlan(previous: Selection, message: string) {
+    // Any change to the plan after the reset or removal hides Undo, so nothing else has changed since.
     setSelection(previous);
     const verdict = lawVerdict();
-    announce(`Plan restored. ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
+    announce(`${message} ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
+  }
+  const undoReset = (previous: Selection) => restorePlan(previous, 'Plan restored.');
+
+  /**
+   * Takes options out of the plan (the political layer's onRemove: the bill gate's "Remove these
+   * N") and offers Undo the way Reset does. Ids not in the plan are ignored.
+   */
+  function removeOptions(ids: readonly string[], button?: HTMLButtonElement, viaKeyboard = false) {
+    const { selection: next, removed } = removeFromPlan(index, selection, ids);
+    if (!removed.length) return;
+    const previous = selection;
+    toast.dismissAction();
+    setSelection(next);
+    layer?.planEdited();
+    const message = removedMessage(removed);
+    const verdict = lawVerdict();
+    announce(`${message.announcement} ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
+    toast.show(message.toast, {
+      action: { label: 'Undo', name: 'Undo remove', onAction: () => restorePlan(previous, removed.length === 1 ? 'Option restored.' : 'Options restored.') },
+      duration: 8000,
+      focusAction: viaKeyboard,
+      returnFocus: button ?? null,
+    });
   }
 
   /** "See your plan ↓" (the scoreboard, the compact bar, the toast): the completion panel, focused. */
@@ -145,6 +170,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
         onAdd(id) {
           if (!selection.has(id)) handleToggle(id);
         },
+        onRemove: removeOptions,
       })
     : null;
 

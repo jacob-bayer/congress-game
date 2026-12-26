@@ -2,7 +2,7 @@
  * Player-facing sentences the shell composes: link notices, what a tick changed, where the plan stands,
  * the plan summary. Pure, so they can be unit tested.
  */
-import { formatBillions, type SelectionChange, type Totals, type YearTotals } from '../engine';
+import { formatBillions, type Option, type SelectionChange, type Totals, type YearTotals } from '../engine';
 import type { CopyLabels } from './clipboard';
 
 /** "This link included 2 options that no longer exist; they were skipped." */
@@ -63,6 +63,18 @@ export function progressText(totals: Totals): string {
   return totals.years
     .map((t) => (t.closed ? `${t.year} gap closed${t.surplus > 0 ? `, ${pastTargetPhrase(t.surplus)}` : ''}.` : `${t.year}: ${formatBillions(t.remaining)} left.`))
     .join(' ');
+}
+
+/**
+ * What removing options from the plan says (the app's `onRemove`, e.g. the bill gate's "Remove these
+ * N"): a short toast, beside its Undo, and the full list for the live region.
+ */
+export function removedMessage(removed: readonly Option[]): { toast: string; announcement: string } {
+  const what = removed.length === 1 ? `“${removed[0]!.title}”` : `${removed.length} options`;
+  return {
+    toast: `Removed ${what} from your plan.`,
+    announcement: `Removed ${joinAnd(removed.map((o) => `“${o.title}”`))} from your plan.`,
+  };
 }
 
 /** The toast the first time both gaps close, beside its "See your plan" button. */
