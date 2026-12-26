@@ -3,7 +3,7 @@
  * and the compiled game, and resolves areas, option overrides, eligibility and vote thresholds.
  * Thresholds are computed from seats, vacancies and the VP; none is typed in anywhere.
  */
-import type { DatasetIndex } from './dataset';
+import { byPageOrder, type DatasetIndex } from './dataset';
 import type { FactSource, SourceEntry } from './facts';
 import {
   ROLES,
@@ -25,7 +25,9 @@ import {
   type VoteRule,
 } from './politics-types';
 import { validatePoliticsContent, validatePositions, validateProcedure } from './politics-validate';
+import { fillTemplate } from './template';
 import type { Option } from './types';
+import { FULL_DATE_PATTERN } from './validation';
 
 export class PoliticsError extends Error {
   constructor(readonly problems: string[]) {
@@ -33,6 +35,12 @@ export class PoliticsError extends Error {
     this.name = 'PoliticsError';
   }
 }
+
+/**
+ * The facts compilePolitics takes: the source manifest and context claims as compileDataset has
+ * already validated them, and positions.json and procedure.json as read (validated here).
+ */
+export type RawPoliticsFacts = Pick<PoliticsFacts, 'sources' | 'context'> & { positions: unknown; procedure: unknown };
 
 export interface CompileOptions {
   /** YYYY-MM-DD. Cells get `stale` flags against it; omit to skip staleness. */
@@ -73,11 +81,16 @@ export function chamberNeed(chamber: Chamber, record: ChamberRecord, rule: VoteR
   return { chamber, rule, serving, threshold, majorityParty, majoritySeats, minorityParty, minoritySeats, need, tieBreak, reachable: need <= minoritySeats };
 }
 
-/** Fills `{party}`, `{party.short}`, `{chamber}` in an actor label. */
+const PARTY_FORMS: readonly string[] = ['plural', 'adjective', 'short'];
+
+/** Fills `{party}`, `{party.short}`, `{chamber}` in an actor label. Either name takes any party form (`{chamber.short}` is the chamber). */
 function actorLabel(template: string, content: PoliticsContent, party: string, chamber: Chamber | null): string {
-  return template.replace(/\{(party|chamber)(?:\.(plural|adjective|short))?\}/g, (_, name: string, form?: 'plural' | 'adjective' | 'short') =>
-    name === 'chamber' ? (chamber ? content.chambers[chamber] : '') : (content.parties[party]?.[form ?? 'plural'] ?? party),
-  );
+  return fillTemplate(template, (name, form) => {
+    if (form !== undefined && !PARTY_FORMS.includes(form)) return undefined;
+    if (name === 'chamber') return chamber ? content.chambers[chamber] : '';
+    if (name === 'party') return content.parties[party]?.[(form ?? 'plural') as 'plural' | 'adjective' | 'short'] ?? party;
+    return undefined;
+  });
 }
 
 const LONG_DATE = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -88,7 +101,8 @@ function withDeadline(v: VehicleContent, iso: string | undefined): VehicleConten
   if (!iso) return v;
   const [y, m, d] = iso.split('-').map(Number);
   const date = new Date(Date.UTC(y!, m! - 1, d!));
-  const fillIn = (s: string) => s.replace(/\{deadline(?:\.(full|short))?\}/g, (_, form?: string) => (form === 'short' ? MONTH_DAY : LONG_DATE).format(date));
+  const fillIn = (s: string) =>
+    fillTemplate(s, (name, form) => (name === 'deadline' && (form === undefined || form === 'full' || form === 'short') ? (form === 'short' ? MONTH_DAY : LONG_DATE).format(date) : undefined));
   const out: VehicleContent = { ...v, name: fillIn(v.name), short: fillIn(v.short), description: fillIn(v.description), canCarry: fillIn(v.canCarry) };
   if (v.note !== undefined) out.note = fillIn(v.note);
   return out;
@@ -117,9 +131,11 @@ export function buildCellIndex(positions: Iterable<CompiledPosition>): Politics[
   return index;
 }
 
-export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, index: DatasetIndex, options: CompileOptions = {}): Politics {
-  const problems = [...validatePositions(facts.positions), ...validateProcedure(facts.procedure), ...validatePoliticsContent(content)];
+export function compilePolitics(rawFacts: RawPoliticsFacts, rawContent: unknown, index: DatasetIndex, options: CompileOptions = {}): Politics {
+  const problems = [...validatePositions(rawFacts.positions), ...validateProcedure(rawFacts.procedure), ...validatePoliticsContent(rawContent)];
   if (problems.length) throw new PoliticsError(problems);
+  const facts = rawFacts as PoliticsFacts;
+  const content = rawContent as PoliticsContent;
 
   const { positions: positionsFile, procedure } = facts;
   const sources = new Map<string, SourceEntry>(facts.sources.sources.map((s) => [s.id, s]));
@@ -200,7 +216,7 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
     if (v.deadline === undefined) return;
     const value = claims.get(v.deadline)?.value;
     if (!claims.has(v.deadline)) problems.push(`content.vehicles[${i}] (${v.id}): claim "${v.deadline}" is not in data/facts/context.json`);
-    else if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) problems.push(`content.vehicles[${i}] (${v.id}): claim "${v.deadline}" has no YYYY-MM-DD value`);
+    else if (typeof value !== 'string' || !FULL_DATE_PATTERN.test(value)) problems.push(`content.vehicles[${i}] (${v.id}): claim "${v.deadline}" has no YYYY-MM-DD value`);
   });
   for (const id of content.staleness.deadlines) if (!claims.has(id)) problems.push(`content.staleness.deadlines: claim "${id}" is not in data/facts/context.json`);
 
@@ -238,7 +254,7 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
   });
   const override = { house: chamberNeed('house', procedure.house, 'two-thirds', vp), senate: chamberNeed('senate', procedure.senate, 'two-thirds', vp) };
 
-  const pageOrder = (ids: Iterable<string>) => [...new Set(ids)].sort((a, b) => index.order.get(a)! - index.order.get(b)!);
+  const pageOrder = (ids: Iterable<string>) => [...new Set(ids)].sort(byPageOrder(index));
   const areaOf = new Map<string, string>();
   const areas: AreaInfo[] = Object.keys(content.areas).map((id) => {
     const factIds = positionsFile.areas[id]!;
