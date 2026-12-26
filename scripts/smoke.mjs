@@ -197,7 +197,7 @@ try {
     await page.waitForTimeout(80);
     same(await page.getAttribute('.view-toggle-btn[data-view="law"]', 'aria-pressed'), 'true', 'the split link switches to "Could it pass?"');
     check((await page.evaluate(() => location.hash)).includes('v=law'), `the share link carries the view: ${await page.evaluate(() => location.hash)}`);
-    const gates = await page.$$eval('.gate-strip .gate', (els) => els.map((e) => e.textContent.trim()));
+    const gates = await page.$$eval('.gate-strip .gate:not(.is-bill)', (els) => els.map((e) => e.textContent.trim()));
     check(gates.length === 3 && (await page.isVisible('.gate-strip .gate-overall')), `the gate strip shows three steps and an overall rating: ${JSON.stringify(gates)}`);
     same(await page.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id)), planBefore, 'switching views keeps the plan');
 
@@ -340,7 +340,7 @@ try {
     const capState = await capPage.evaluate(() => {
       const order = ['is-path', 'is-trade', 'is-long-shot', 'is-no-path'];
       const rank = (el) => order.findIndex((c) => el?.classList.contains(c));
-      const gates = [...document.querySelectorAll('.gate-strip .gate .rating')].map(rank);
+      const gates = [...document.querySelectorAll('.gate-strip .gate:not(.is-bill) .rating')].map(rank);
       const overall = rank(document.querySelector('.gate-strip .gate-overall .rating'));
       const cap = document.querySelector('.gate-strip .gate-cap');
       return { capped: gates.every((g) => overall > g), shown: !!cap && !cap.hidden && cap.textContent.length > 0, text: cap?.textContent ?? '' };
@@ -493,6 +493,22 @@ try {
     }
     check(carry.every((c) => /^\S.*: \S/.test(c.carry) && !c.desc.endsWith(c.carry.split(': ')[1])), `each bill says what it can carry on its own line: ${JSON.stringify(carry.map((c) => c.carry))}`);
     await dp.selectOption('#vehicle', 'best');
+
+    // P1-2: when the bill can't carry the plan, the bill is the first step and the later ones read "not reached".
+    await dp.goto(`${base}#s=o2&v=law&veh=reconciliation`);
+    await dp.waitForSelector('.gate-strip .gate');
+    const strip = await dp.evaluate(() => ({
+      steps: [...document.querySelectorAll('.gate-strip .gate')].map((g) => ({ bill: g.classList.contains('is-bill'), rated: !!g.querySelector('.rating'), skip: !!g.querySelector('.gate-skip') })),
+      overall: document.querySelector('.gate-strip .gate-overall .rating')?.className ?? '',
+    }));
+    same(
+      [strip.steps.map((s) => (s.bill ? 'bill' : s.rated ? 'rated' : s.skip ? 'not reached' : '?')), strip.overall.includes('is-no-path')],
+      [['bill', 'not reached', 'not reached', 'not reached'], true],
+      'a bill that can\'t carry the plan is the first step; the later steps read "not reached"',
+    );
+    await dp.goto(`${base}#s=o2&v=law`);
+    await dp.waitForSelector('.gate-strip .gate');
+    same(await dp.$$eval('.gate-strip .gate.is-bill', (b) => b.length), 0, 'a bill that carries the whole plan is not a step');
     await dp.close();
   }
 

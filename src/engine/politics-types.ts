@@ -248,6 +248,10 @@ export interface PoliticsCopy {
   /** The quiet link under the split and in the completion panel ("Could this pass? ▸"). */
   entryLink: string;
   betaLabel: string;
+  /** The bill as the first step of the gate strip and the debrief ("Bill: No path in 2027"). */
+  gateBill: string;
+  /** A step after one the plan can't pass ("House: not reached"). */
+  gateNotReached: string;
   /** `{date}` */
   positionsAsOf: string;
   /** `{date}`: shown on a stale cell's Why row. */

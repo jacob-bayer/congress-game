@@ -64,10 +64,19 @@ export interface OptionDisplay {
   foot?: string;
 }
 
-export interface GateDisplay {
-  /** "Senate (60)" */
+/**
+ * One step of the path, in order: the bill (only when it limits the plan), then the House, the Senate
+ * and the President. When the bill can't carry part of the plan, the later steps are not reached.
+ */
+export interface StepDisplay {
+  kind: 'bill' | 'gate';
+  /** "Bill", "Senate (60)" */
   label: string;
   rating: RatingDisplay;
+  /** false for a step after one the plan can't pass: the strip shows "not reached" instead of a rating. */
+  reached: boolean;
+  /** Why the step falls short, in order (empty when it has a path). */
+  reasons: ReasonDisplay[];
 }
 
 export interface ReasonDisplay {
@@ -79,8 +88,9 @@ export interface ReasonDisplay {
 
 export interface AssessmentDisplay {
   overall: RatingDisplay;
-  gates: GateDisplay[];
-  reasons: ReasonDisplay[];
+  steps: StepDisplay[];
+  /** "not reached" */
+  notReached: string;
   /** "Positions as of Dec 24, 2026" */
   asOf: string;
   stale: boolean;

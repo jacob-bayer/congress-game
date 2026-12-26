@@ -92,7 +92,8 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
     const sameAsPlan = overlap.ids.length === selection.size && overlap.ids.every((id) => selection.has(id));
 
     // ---- Verdict and why
-    const why = !empty && view.reasons.length > 0 && h('section', { class: 'pol-section' }, h('h3', null, copy.debriefWhy), reasonList(view.reasons));
+    const reasons = view.steps.flatMap((step) => step.reasons);
+    const why = !empty && reasons.length > 0 && h('section', { class: 'pol-section' }, h('h3', null, copy.debriefWhy), reasonList(reasons));
 
     // ---- The overlap plan
     // "Back to my plan" stays until the player acts: they click it or change the plan by hand. Loading

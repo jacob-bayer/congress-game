@@ -1287,6 +1287,12 @@ a {
 .gate-name {
   color: var(--text);
 }
+/* A step after one the plan can't pass (the bill can't carry it): no rating, just "not reached". */
+.gate-skip {
+  color: var(--muted);
+  font-style: italic;
+  white-space: nowrap;
+}
 .gate-empty {
   color: var(--muted);
 }

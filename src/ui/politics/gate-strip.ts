@@ -15,7 +15,8 @@ export interface GateStripLabels {
 /**
  * One line in the sticky scoreboard, updated on every tick (synthesis §1 step 4):
  * "COULD IT PASS?  House: Has a path · Senate (60): Needs a trade · President: Long shot → Long shot  Why ▸".
- * Every step is shown, not only the first one that falls short.
+ * Every step is shown, not only the first one that falls short. When the bill limits the plan it comes
+ * first: "Bill: No path in 2027 · House: not reached · … → No path in 2027".
  */
 export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLButtonElement) => void, trailing?: HTMLElement) {
   const headingId = 'gate-strip-h';
@@ -53,7 +54,16 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
     update(a: AssessmentDisplay) {
       prompt.hidden = true;
       gates.hidden = overall.hidden = asOf.hidden = false;
-      gates.replaceChildren(...a.gates.map((g) => h('li', { class: 'gate' }, h('span', { class: 'gate-name' }, `${g.label}: `), ratingEl(g.rating))));
+      gates.replaceChildren(
+        ...a.steps.map((step) =>
+          h(
+            'li',
+            { class: `gate${step.kind === 'bill' ? ' is-bill' : ''}${step.reached ? '' : ' is-not-reached'}` },
+            h('span', { class: 'gate-name' }, `${step.label}: `),
+            step.reached ? ratingEl(step.rating) : h('span', { class: 'gate-skip' }, a.notReached),
+          ),
+        ),
+      );
       overall.replaceChildren(
         h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'),
         h('span', { class: 'visually-hidden' }, 'Overall: '),
@@ -85,7 +95,7 @@ export function createCompactGates(heading: string, onOpen: () => void) {
     },
     update(a: AssessmentDisplay) {
       overall.replaceChildren(ratingEl(a.overall, true));
-      steps.textContent = a.gates.map((g) => `${g.label} ${g.rating.short ?? g.rating.label}`).join(' · ');
+      steps.textContent = a.steps.map((step) => `${step.label} ${step.reached ? (step.rating.short ?? step.rating.label) : '—'}`).join(' · ');
     },
   };
 }

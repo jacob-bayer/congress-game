@@ -307,6 +307,8 @@
     "viewLaw": "Could it pass?",
     "entryLink": "Could this pass? ▸",
     "betaLabel": "Beta",
+    "gateBill": "Bill",
+    "gateNotReached": "not reached",
     "positionsAsOf": "Positions as of {date}",
     "lastConfirmed": "Last confirmed {date}",
     "onItsOwn": "On its own: {rating}",

@@ -298,6 +298,8 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   viewLaw: [],
   entryLink: [],
   betaLabel: [],
+  gateBill: [],
+  gateNotReached: [],
   positionsAsOf: ['date'],
   lastConfirmed: ['date'],
   onItsOwn: ['rating'],

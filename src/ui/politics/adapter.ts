@@ -26,7 +26,7 @@ import {
   wantedBy,
 } from '../../engine';
 import type { ChamberSeatsDisplay, LedgerDisplay, LedgerRowDisplay } from './trades';
-import type { ActorDisplay, AssessmentDisplay, CellDisplay, LinkDisplay, OptionDisplay, RatingDisplay, ReasonDisplay } from './display';
+import type { ActorDisplay, AssessmentDisplay, CellDisplay, LinkDisplay, OptionDisplay, RatingDisplay, ReasonDisplay, StepDisplay } from './display';
 import { fill, formatDate } from './text';
 
 /**
@@ -96,26 +96,43 @@ function positionsDate(p: Politics, oldest: string | null, newest: string | null
 }
 
 const ELIGIBILITY_TEMPLATES = new Set(['ineligible', 'contested']);
+const worse = (a: Rating, b: Rating): Rating => (RATINGS.indexOf(a) >= RATINGS.indexOf(b) ? a : b);
 
-/** Every step below Has a path, in institution order, with eligibility first (synthesis §4.4 "Reasons"). */
+/**
+ * Every step in order (synthesis §4.4 "Reasons"). When the bill can't carry part of the plan or its
+ * eligibility is contested, the bill is the first step (ux P1-2, lead decision): otherwise three steps
+ * rated "Has a path" on what the bill can carry sat beside an overall "No path in 2027". A bill that
+ * can't carry the plan leaves the later steps not reached; the debrief still lists every failing step.
+ */
 export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessment): AssessmentDisplay {
+  const copy = p.content.copy;
+  const rules = p.content.rules;
   const vehicle = vehicleInfo(p, a.vehicle);
-  const reasons: ReasonDisplay[] = [
-    ...a.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template)).map((r) => reasonDisplay(p, index, vehicle.name, r)),
-    ...a.gates.filter((g) => g.rating !== 'path').flatMap((g) => g.reasons.map((r) => reasonDisplay(p, index, g.label, r))),
+  const billReasons = a.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template));
+  const billRating = (a.ineligible.length ? [rules.ineligible] : []).concat(a.contested.length ? [rules.contestedCap] : []).reduce<Rating | null>((w, r) => (w ? worse(w, r) : r), null);
+  const reached = a.ineligible.length === 0;
+  const steps: StepDisplay[] = [
+    ...(billRating ? [{ kind: 'bill' as const, label: copy.gateBill, rating: ratingDisplay(p, billRating), reached: true, reasons: billReasons.map((r) => reasonDisplay(p, index, copy.gateBill, r)) }] : []),
+    ...a.gates.map((g) => ({
+      kind: 'gate' as const,
+      label: g.label,
+      rating: ratingDisplay(p, g.rating),
+      reached,
+      reasons: g.rating === 'path' ? [] : g.reasons.map((r) => reasonDisplay(p, index, g.label, r)),
+    })),
   ];
-  // "House: Has a path · … → No path in 2027" reads as a contradiction unless the cap is named.
+  // The cap line under the strip: what the bill can't carry, when that alone sets the overall rating.
   const rank = (r: Rating) => RATINGS.indexOf(r);
   const capped = a.gates.every((g) => rank(a.overall) > rank(g.rating));
-  const capReasons = capped ? a.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template)) : [];
+  const capReasons = capped ? billReasons : [];
   return {
     ...(capReasons.length > 0 ? { cap: capReasons.map((r) => describeReason(p, index, r).text).join(' ') } : {}),
     overall: ratingDisplay(p, a.overall),
-    gates: a.gates.map((g) => ({ label: g.label, rating: ratingDisplay(p, g.rating) })),
-    reasons,
+    steps,
+    notReached: copy.gateNotReached,
     asOf: positionsDate(p, a.asOf, a.asOfNewest),
     stale: a.stale,
-    verdict: fill(p.content.copy.debriefVerdict, { rating: p.content.ratings[a.overall].label, vehicle: vehicle.short }),
+    verdict: fill(copy.debriefVerdict, { rating: p.content.ratings[a.overall].label, vehicle: vehicle.short }),
   };
 }
 
