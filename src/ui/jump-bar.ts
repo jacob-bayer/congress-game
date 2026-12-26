@@ -5,8 +5,8 @@ import { h } from './dom';
  * O-3: a row of section chips for phones ("Domestic · Defense · Health …"), with the section on
  * screen marked. It lives in the compact bar and is hidden from screen readers, so the chips are a
  * touch and mouse shortcut, out of the tab order: keyboard and screen-reader users move by the
- * section headings. Buttons, not links: a link would replace the
- * plan in the URL. Hidden by CSS on wider screens.
+ * section headings. Buttons, not links: a link would replace the plan in the URL. Hidden by CSS on
+ * wider screens. A section the page hides loses its chip.
  */
 export function createJumpBar(categories: readonly Category[], sections: readonly HTMLElement[]): HTMLElement {
   const chips = categories.map((category, i) => {
@@ -25,17 +25,17 @@ export function createJumpBar(categories: readonly Category[], sections: readonl
   const markCurrent = () => {
     frame = 0;
     if (bar.getClientRects().length === 0) return; // not shown (wider screens)
-    // The current section is the last one whose heading is within 40 px of the bar (a jump lands
-    // it 12 px below, the page's scroll padding).
+    // The current section is the last shown one whose heading is within 40 px of the bar (a jump
+    // lands it 12 px below, the page's scroll padding).
     const line = Math.max(0, bar.getBoundingClientRect().bottom) + 40;
-    let next = 0;
+    let next = chips.findIndex((chip) => !chip.hidden);
     sections.forEach((section, i) => {
-      if (section.getBoundingClientRect().top <= line) next = i;
+      if (!chips[i]!.hidden && section.getBoundingClientRect().top <= line) next = i;
     });
     if (next === current) return;
     chips[current]?.classList.remove('is-current');
     current = next;
-    chips[current]!.classList.add('is-current');
+    chips[current]?.classList.add('is-current');
     revealCurrent();
   };
   /** Scrolls the row so the current chip shows, a little in from the left. */
@@ -50,6 +50,23 @@ export function createJumpBar(categories: readonly Category[], sections: readonl
   };
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
+  // A section the page hides (the "wanted by" filter in "Could it pass?" hides sections it leaves
+  // empty) loses its chip; its size drops to zero, which the observer sees. Shown again, it's back.
+  const sizes = new ResizeObserver(() => {
+    let changed = false;
+    chips.forEach((chip, i) => {
+      const hidden = sections[i]!.getClientRects().length === 0;
+      if (chip.hidden !== hidden) changed = true;
+      chip.hidden = hidden;
+    });
+    if (!changed) return;
+    bar.classList.toggle('is-empty', chips.every((chip) => chip.hidden)); // the filter's empty state
+    // Re-mark: the current section may be the one that went.
+    chips[current]?.classList.remove('is-current');
+    current = -1;
+    schedule();
+  });
+  for (const section of sections) sizes.observe(section);
   schedule();
   return bar;
 }

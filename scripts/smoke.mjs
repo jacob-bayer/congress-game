@@ -1172,6 +1172,37 @@ async function fixBudget() {
     }
     await ctx.close();
   }
+
+  // Phone jump bar: a section the "wanted by" filter hides loses its chip; "Show all" or "Your
+  // budget" brings it back.
+  const jp = await newPage(PHONE);
+  await load(jp, `${base}#s=o1&v=law`, '.stance');
+  const chipsAndSections = () =>
+    jp.evaluate(() => ({
+      chips: [...document.querySelectorAll('.jump-chip')].map((c) => !c.hidden),
+      sections: [...document.querySelectorAll('.category')].map((c) => c.getClientRects().length > 0),
+      current: [...document.querySelectorAll('.jump-chip.is-current')].filter((c) => !c.hidden).length,
+    }));
+  await jp.selectOption('#wanted-filter', { index: 1 });
+  await jp.evaluate(() => window.scrollTo(0, document.getElementById('options').getBoundingClientRect().top + window.scrollY + 300));
+  await jp.waitForTimeout(300);
+  const filtered = await chipsAndSections();
+  // A side with no wanted option empties the list: no chips, and no empty row of them.
+  const none = await jp.evaluate(() => [...document.querySelectorAll('#wanted-filter option')].findIndex((o) => / \(0\)$/.test(o.textContent)));
+  let emptyRow = true;
+  if (none > 0) {
+    await jp.selectOption('#wanted-filter', { index: none });
+    await jp.waitForTimeout(200);
+    emptyRow = await jp.evaluate(() => document.querySelector('.jump-bar').getClientRects().length === 0);
+  }
+  await jp.locator('.view-toggle-btn[data-view="budget"]').click();
+  await jp.waitForTimeout(300);
+  const budget = await chipsAndSections();
+  check(
+    filtered.sections.includes(false) && JSON.stringify(filtered.chips) === JSON.stringify(filtered.sections) && filtered.current === 1 && emptyRow && budget.chips.every(Boolean) && budget.current === 1,
+    `phone: the jump bar offers chips only for the sections on the page (filtered, emptied, then "Your budget"): ${JSON.stringify({ filtered, emptyRow, budget })}`,
+  );
+  await jp.close();
 }
 
 try {

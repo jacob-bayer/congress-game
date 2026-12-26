@@ -349,6 +349,9 @@
   .jump-bar::-webkit-scrollbar {
     display: none;
   }
+  .jump-bar.is-empty {
+    display: none;
+  }
 }
 .jump-chip {
   flex: none;
