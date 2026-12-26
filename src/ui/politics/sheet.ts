@@ -35,6 +35,48 @@ export function createSheetGroup() {
   const sheets: { sheet: Sheet; handoff: () => HTMLElement | null }[] = [];
   const openOne = () => sheets.find((s) => s.sheet.isOpen) ?? null;
 
+  // ---- History (ux P2-10): opening a panel adds one entry, so Back (an edge swipe on iOS, the
+  // Android back button, Alt+Left) closes the panel instead of leaving the page. Closing it any
+  // other way (Escape, ×, the backdrop) goes back over that entry, so it never piles up.
+  /** Our entry is the current one. */
+  let entry = false;
+  /** We called history.back() ourselves; the popstate it causes is ours to absorb. */
+  let expectPop = false;
+  /** The URL our entry holds. The app replaces it (replaceState) whenever the plan changes. */
+  let entryUrl = '';
+  /** Why the open panel is closing, when it isn't the player closing it: Back, or a view switch. */
+  let cause: 'history' | 'silent' | null = null;
+
+  window.addEventListener(
+    'popstate',
+    (event) => {
+      if (expectPop) expectPop = false;
+      else if (entry && openOne()) {
+        entry = false;
+        cause = 'history';
+        openOne()!.sheet.el.close();
+      } else return;
+      // The entry below still holds the URL from when the panel opened, but the plan may have
+      // changed since (Load, a suggestion chip): keep the current one, so the app's hashchange
+      // handler finds nothing to undo.
+      if (entryUrl && location.href !== entryUrl) history.replaceState(history.state, '', entryUrl);
+      event.stopImmediatePropagation();
+    },
+    { capture: true },
+  );
+
+  /** A panel closed with no other open: drop our history entry the way that fits how it closed. */
+  function leaveEntry() {
+    const why = cause;
+    cause = null;
+    if (!entry) return;
+    entry = false;
+    if (why !== null) return; // Back already took it; a view switch leaves it (harmless)
+    entryUrl = location.href;
+    expectPop = true;
+    history.back();
+  }
+
   function create(options: SheetOptions): Sheet {
     const titleId = `${options.id}-title`;
     const title = h('h2', { class: 'sheet-title', id: titleId }, options.title);
@@ -68,6 +110,7 @@ export function createSheetGroup() {
       opener = null;
       // Another panel is (still or already) open: keep the page locked and leave focus there.
       if (openOne()) return;
+      leaveEntry();
       document.documentElement.classList.remove('has-sheet');
       // Give focus back to whatever opened the sheet, if it is still on the page and visible.
       if (restore?.isConnected && restore.offsetParent !== null) restore.focus({ preventScroll: true });
@@ -91,6 +134,11 @@ export function createSheetGroup() {
         status.textContent = '';
         if (!el.open) el.showModal();
         document.documentElement.classList.add('has-sheet');
+        if (!entry) {
+          history.pushState(history.state, '');
+          entry = true;
+          entryUrl = location.href;
+        }
         body.scrollTop = 0;
         // Start on the heading rather than the close button, so the panel is read from the top.
         title.setAttribute('tabindex', '-1');
@@ -122,8 +170,16 @@ export function createSheetGroup() {
     liveRegion(): HTMLElement | null {
       return openOne()?.sheet.status ?? null;
     },
+    /** Close every panel for a view switch: no trip through history. */
     closeAll() {
-      for (const { sheet } of sheets) sheet.close();
+      const open = openOne();
+      if (!open) return;
+      cause = 'silent';
+      open.sheet.close();
+    },
+    /** Call after the page's URL changes, so Back from a panel keeps the latest plan in the URL. */
+    syncUrl() {
+      if (entry) entryUrl = location.href;
     },
   };
 }

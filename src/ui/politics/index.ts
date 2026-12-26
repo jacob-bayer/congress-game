@@ -262,6 +262,8 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
 
       if (debriefSheet.isOpen) debrief.render(selection, totals, assessment, choice);
       renderTrades();
+      // The app has just replaced the URL (plan or bill changed): Back from a panel must keep it.
+      panels.syncUrl();
     },
   };
 }

@@ -439,6 +439,31 @@ try {
       same(await dp.evaluate(() => document.activeElement?.dataset.action ?? ''), 'load', 'and focus moves to "Load this plan"');
       await dp.keyboard.press('Escape');
     }
+    // P2-10: Back closes an open panel instead of leaving the page, and keeps a plan loaded inside it.
+    await dp.goto('about:blank');
+    await dp.goto(`${base}${polQuery}#${own}&v=law`);
+    await dp.waitForSelector('.stance');
+    const back = async () => {
+      await dp.evaluate(() => history.back());
+      await dp.waitForTimeout(200);
+    };
+    const where = () => dp.evaluate(() => ({ url: location.href.replace(location.origin, ''), open: [...document.querySelectorAll('dialog.sheet[open]')].map((d) => d.id) }));
+    const start = await where();
+    await openDebrief();
+    await back();
+    same(await where(), start, 'Back with the debrief open closes it and stays on the page');
+    await openDebrief();
+    await dp.click('#debrief [data-action="load"]');
+    await dp.waitForTimeout(100);
+    const loaded = await where();
+    await back();
+    same([await where(), (await planIds()).length > 0], [{ ...loaded, open: [] }, true], 'Back after loading a plan in the debrief closes it and keeps the loaded plan');
+    await dp.locator('.vehicle-line button', { hasText: 'How we rate' }).first().click();
+    await dp.waitForTimeout(100);
+    await dp.keyboard.press('Escape');
+    await dp.waitForTimeout(200);
+    await back();
+    same(await dp.evaluate(() => location.href), 'about:blank', 'closing a panel with Escape leaves no extra history entry (the next Back leaves the page)');
     await dp.close();
   }
 
