@@ -1024,6 +1024,224 @@ async function uiRefactorFixes() {
   await up.close();
 }
 
+/**
+ * How tall an element's tap area is (what elementFromPoint finds, a pseudo-element hit area
+ * included), measured down a vertical line through it, and which other buttons or links that line
+ * crosses within 30px.
+ */
+const tapArea = (p, el) =>
+  p.evaluate((target) => {
+    target.scrollIntoView({ block: 'center' });
+    const r = target.getBoundingClientRect();
+    const x = r.left + Math.min(r.width / 2, 20);
+    let top = null;
+    let bottom = null;
+    for (let y = r.top - 30; y <= r.bottom + 30; y += 0.5) {
+      const hit = document.elementFromPoint(x, y);
+      if (hit && (hit === target || target.contains(hit))) {
+        top ??= y;
+        bottom = y;
+      }
+    }
+    return top === null ? 0 : Math.round(bottom - top + 0.5);
+  }, el);
+
+/** fix-budget (wave 4): fixes from the ux re-test in the budget view and the app shell. */
+async function fixBudget() {
+  console.log('fix-budget');
+  // P1-B: savings beyond a target read "past the target", never "surplus" (a plan past the target
+  // still runs a deficit): grid titles, the compact bar, the completion panel and the live region.
+  const past = 'o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1';
+  const fp = await newPage(PHONE);
+  await load(fp, `${base}#s=${past}`);
+  const words = await fp.evaluate(() => ({
+    titles: [...document.querySelectorAll('.grid-title')].map((e) => e.textContent),
+    compact: [...document.querySelectorAll('.compact-status')].map((e) => e.textContent),
+    summary: document.querySelector('.completion-summary').textContent,
+    surplus: /surplus/i.test(document.body.textContent),
+  }));
+  check(
+    words.titles.every((t) => /^\d{4}: \$[\d,]+ billion past the target$/.test(t)) &&
+      words.compact.every((t) => /^\+\$[\d,]+B past target$/.test(t)) &&
+      / \(\$[\d,]+ billion past the target\)/.test(words.summary) &&
+      !/ a \$/.test(words.summary) &&
+      !words.surplus,
+    `a plan past both targets says "past the target", never "surplus": ${JSON.stringify(words)}`,
+  );
+  await fp.close();
+
+  // P2-A: on a phone, closing both gaps far down the list puts "See your plan ↓" in the compact bar
+  // (reachable by screen readers, the bar no taller) and shows a one-time toast with the same action.
+  const touch = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+  const pp = watch(await touch.newPage());
+  await load(pp, `${base}#s=${past.replace('.t1', '')}`);
+  await pp.locator('label[for="opt-t1"]').scrollIntoViewIfNeeded();
+  await pp.evaluate(() => window.scrollBy(0, 150));
+  await pp.waitForTimeout(300);
+  const barHeight = () => pp.evaluate(() => document.querySelector('.compact').offsetHeight);
+  const before = await barHeight();
+  const closedPlanButton = () => pp.evaluate(() => (document.querySelector('.compact-plan').hidden ? null : document.querySelector('.compact-plan').getBoundingClientRect().height));
+  const hiddenBefore = await closedPlanButton();
+  await pp.locator('label[for="opt-t1"] .title').tap();
+  await pp.waitForTimeout(300);
+  const closed = await pp.evaluate(() => {
+    const b = document.querySelector('.compact-plan');
+    return {
+      shown: !b.hidden && b.getBoundingClientRect().height > 0,
+      a11y: !b.closest('[aria-hidden="true"]'),
+      toast: document.querySelector('.notice.is-visible .notice-text')?.textContent ?? null,
+      action: document.querySelector('.notice.is-visible .notice-action:not([hidden])')?.textContent ?? null,
+    };
+  });
+  closed.tap = await tapArea(pp, await pp.$('.compact-plan'));
+  check(hiddenBefore === null && closed.shown && closed.a11y && closed.tap >= 44 && (await barHeight()) === before, `phone: closing both gaps shows "See your plan ↓" in the compact bar, a 44px target (bar ${before}px before and after): ${JSON.stringify(closed)}`);
+  same([closed.toast, closed.action], ['Both gaps closed.', 'See your plan'], 'phone: a toast says both gaps closed and offers "See your plan"');
+  await pp.locator('.compact-plan').tap();
+  await pp.waitForTimeout(300);
+  const landed = await pp.evaluate(() => ({ focus: document.activeElement?.id, top: Math.round(document.getElementById('your-plan').getBoundingClientRect().top), bar: document.querySelector('.compact').getBoundingClientRect().bottom }));
+  check(landed.focus === 'completion-heading' && landed.top >= landed.bar && landed.top < landed.bar + 40, `the compact bar's "See your plan ↓" lands on the plan summary, clear of the bar: ${JSON.stringify(landed)}`);
+  // One time only: reopening and closing again shows no new toast.
+  await pp.locator('label[for="opt-t1"]').scrollIntoViewIfNeeded();
+  await pp.locator('label[for="opt-t1"] .title').tap();
+  await pp.waitForTimeout(150);
+  await pp.locator('label[for="opt-t1"] .title').tap();
+  await pp.waitForTimeout(150);
+  check((await pp.evaluate(() => document.querySelector('.notice.is-visible')?.textContent ?? '')) === '', 'the "Both gaps closed" toast shows only the first time');
+  await touch.close();
+
+  // Desktop: the sticky scoreboard's own "See your plan ↓" is on screen, so no toast.
+  const dp = await newPage(DESKTOP);
+  await load(dp, `${base}#s=${past.replace('.t1', '')}`);
+  await dp.locator('label[for="opt-t1"]').scrollIntoViewIfNeeded();
+  await tick(dp, 't1');
+  check((await dp.evaluate(() => document.querySelector('.notice.is-visible')?.textContent ?? '')) === '' && (await dp.locator('.scoreboard .view-plan').isVisible()), 'desktop: closing both gaps under the sticky scoreboard shows its "See your plan ↓", no toast');
+  await dp.close();
+
+  // P2-E: on touch screens every stand-alone button and link button in "Your budget" is a 44px target
+  // (measured with elementFromPoint, so neighbors' tap areas don't eat into it); source links inside
+  // an option's row get about 26px, no more, so taps on the row still tick it.
+  for (const [name, viewport] of [['iPad', { width: 820, height: 1180 }], ['phone', PHONE]]) {
+    const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: name === 'phone' });
+    const tp = watch(await ctx.newPage());
+    await load(tp, `${base}#s=${past}`);
+    const sizes = {};
+    for (const [label, selector] of [
+      ['See your plan', '.scoreboard .view-plan'],
+      ['Reset', '.scoreboard .actions .btn:not(.view-plan)'],
+      ['Copy link', '.scoreboard .actions .btn:last-child'],
+      ['Could this pass?', '.scoreboard .split-link'],
+      ['Use this instead', '.cover-btn'],
+      ['completion Copy link', '.completion .share-row .btn-primary'],
+      ['Copy summary', '.completion .copy-summary'],
+      ['completion Could this pass?', '.completion .completion-link'],
+    ]) {
+      sizes[label] = await tapArea(tp, await tp.$(selector));
+    }
+    // A source link on one line (a wrapped one is taller anyway; on a phone they all wrap).
+    const oneLine = await tp.evaluateHandle(() => [...document.querySelectorAll('.opt-source-link')].find((a) => a.getClientRects().length === 1) ?? null);
+    const source = (await oneLine.evaluate((a) => !!a)) ? await tapArea(tp, oneLine) : null;
+    check(Object.values(sizes).every((px) => px >= 44) && (source === null || (source >= 24 && source < 34)), `${name}: 44px tap targets in "Your budget", source links about 26px (${source}px): ${JSON.stringify(sizes)}`);
+    if (name === 'phone') {
+      // The section chips: 44px targets that stop at the compact bar's edge, over neither the page
+      // below the bar nor the "Could it pass?" row above them.
+      await tp.goto(`${base}#s=${past}&v=law`);
+      await tp.waitForSelector('.stance');
+      await tp.evaluate(() => window.scrollTo(0, 4000));
+      await tp.waitForTimeout(400);
+      const chips = await tp.evaluate(() => {
+        const chip = [...document.querySelectorAll('.jump-chip')].find((c) => c.getBoundingClientRect().left > 30);
+        const r = chip.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        let top = null;
+        let bottom = null;
+        for (let y = r.top - 20; y <= r.bottom + 20; y += 0.5) {
+          if (document.elementFromPoint(x, y) === chip) {
+            top ??= y;
+            bottom = y;
+          }
+        }
+        const bar = document.querySelector('.compact').getBoundingClientRect();
+        const law = document.querySelector('.compact-law').getBoundingClientRect();
+        return {
+          tap: Math.round(bottom - top + 0.5),
+          belowBar: !document.elementFromPoint(x, bar.bottom + 1)?.closest('.compact'),
+          lawRow: !!document.elementFromPoint(x, law.bottom - 0.5)?.closest('.compact-law'),
+        };
+      });
+      check(chips.tap >= 44 && chips.belowBar && chips.lawRow, `phone: section chips are 44px targets inside the compact bar: ${JSON.stringify(chips)}`);
+    }
+    await ctx.close();
+  }
+
+  // Phone jump bar: a section the "wanted by" filter hides loses its chip; "Show all" or "Your
+  // budget" brings it back.
+  const jp = await newPage(PHONE);
+  await jp.addInitScript(() => {
+    window.__errors = [];
+    window.addEventListener('error', (e) => window.__errors.push(e.message));
+  });
+  await load(jp, `${base}#s=o1&v=law`, '.stance');
+  const chipsAndSections = () =>
+    jp.evaluate(() => ({
+      chips: [...document.querySelectorAll('.jump-chip')].map((c) => !c.hidden),
+      sections: [...document.querySelectorAll('.category')].map((c) => c.getClientRects().length > 0),
+      current: [...document.querySelectorAll('.jump-chip.is-current')].filter((c) => !c.hidden).length,
+    }));
+  await jp.selectOption('#wanted-filter', { index: 1 });
+  await jp.evaluate(() => window.scrollTo(0, document.getElementById('options').getBoundingClientRect().top + window.scrollY + 300));
+  await jp.waitForTimeout(300);
+  const filtered = await chipsAndSections();
+  // A side with no wanted option empties the list: no chips, and no empty row of them.
+  const none = await jp.evaluate(() => [...document.querySelectorAll('#wanted-filter option')].findIndex((o) => / \(0\)$/.test(o.textContent)));
+  let emptyRow = true;
+  if (none > 0) {
+    await jp.selectOption('#wanted-filter', { index: none });
+    await jp.waitForTimeout(200);
+    emptyRow = await jp.evaluate(() => document.querySelector('.jump-bar').getClientRects().length === 0);
+  }
+  await jp.locator('.view-toggle-btn[data-view="budget"]').click();
+  await jp.waitForTimeout(300);
+  const budget = await chipsAndSections();
+  check(
+    filtered.sections.includes(false) && JSON.stringify(filtered.chips) === JSON.stringify(filtered.sections) && filtered.current === 1 && emptyRow && budget.chips.every(Boolean) && budget.current === 1,
+    `phone: the jump bar offers chips only for the sections on the page (filtered, emptied, then "Your budget"): ${JSON.stringify({ filtered, emptyRow, budget })}`,
+  );
+  // P3-10: screen readers reach the chips (a labelled navigation, the current one marked); a jump
+  // moves focus to the section's heading, with no focus ring after a tap.
+  await jp.evaluate(() => window.scrollTo(0, document.getElementById('options').getBoundingClientRect().top + window.scrollY + 300));
+  await jp.waitForTimeout(300);
+  const nav = await jp.evaluate(() => {
+    const bar = document.querySelector('.jump-bar');
+    return { tag: bar.tagName, label: bar.getAttribute('aria-label'), hidden: !!bar.closest('[aria-hidden="true"]'), current: [...bar.querySelectorAll('[aria-current="true"]')].map((c) => c.textContent) };
+  });
+  await jp.locator('.jump-chip').last().click();
+  await jp.waitForTimeout(300);
+  nav.focus = await jp.evaluate(() => ({ heading: document.activeElement === document.querySelector('.category:last-of-type h2'), ring: document.activeElement.matches(':focus-visible') }));
+  check(nav.tag === 'NAV' && !!nav.label && !nav.hidden && nav.current.length === 1 && nav.focus.heading && !nav.focus.ring, `phone: the jump bar is a labelled navigation with the current chip marked, and a jump focuses the section heading: ${JSON.stringify(nav)}`);
+  same(await jp.evaluate(() => window.__errors), [], 'filtering and jumping raise no errors (no ResizeObserver loop)');
+  await jp.close();
+
+  // P3-8: when the clipboard refuses, the page says on screen what to do instead.
+  const deny = await newPage(DESKTOP);
+  await deny.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } });
+    document.execCommand = () => false;
+  });
+  await load(deny, `${base}#s=o1`);
+  await deny.locator('.scoreboard .actions .btn', { hasText: 'Copy link' }).click();
+  await deny.waitForTimeout(150);
+  const refused = await deny.evaluate(() => ({ button: document.querySelector('.scoreboard .actions .btn:last-child').textContent, toast: document.querySelector('.notice.is-visible')?.textContent ?? '' }));
+  same(refused, { button: 'Copy failed', toast: 'Could not copy the link. Copy it from the address bar instead.' }, 'a refused copy shows what to do instead');
+  await deny.close();
+
+  // P3-14: each "Use this instead" names its option for screen readers, after the visible words.
+  const cp = await newPage(DESKTOP);
+  await load(cp, `${base}#s=o1`);
+  const names = await cp.$$eval('.cover-btn', (bs) => bs.map((b) => b.textContent));
+  check(names.length > 1 && names.every((n) => /^Use this instead \(.+\)$/.test(n)) && new Set(names).size === names.length, `each "Use this instead" has its own name: ${JSON.stringify(names)}`);
+  await cp.close();
+}
+
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await newPage(DESKTOP, { consoleErrors: true });
@@ -1035,6 +1253,7 @@ try {
   await shell();
   await budgetList();
   await uiRefactorFixes();
+  await fixBudget();
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));

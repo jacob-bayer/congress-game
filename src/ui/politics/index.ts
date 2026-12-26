@@ -34,6 +34,12 @@ export interface PoliticsLayerActions {
   onLoad(ids: string[], kind: LoadKind): void;
   /** Add one option to the plan (a suggestion chip in "What each side needs"). */
   onAdd(id: string): void;
+  /**
+   * Remove these options from the plan: the bill gate's "Remove these N" (ux-retest P2-C). The app removes them,
+   * announces `notice` and shows it in its toast with Undo (as Reset does), returning focus to `returnFocus`;
+   * `viaKeyboard` moves focus to Undo. Optional: without it the strip offers no remove button.
+   */
+  onRemove?(ids: string[], notice: string, returnFocus: HTMLElement, viaKeyboard: boolean): void;
 }
 
 /**

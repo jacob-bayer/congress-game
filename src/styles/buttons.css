@@ -27,3 +27,10 @@
 .btn[aria-disabled='true']:hover {
   background: var(--btn-bg);
 }
+/* Touch screens: every button is at least 44px tall (ux P2-13, ux-retest P2-E), as phones already
+   are (narrow.css). This covers the politics panels' buttons too. */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+}
