@@ -933,6 +933,20 @@ export function describeLedgerRow(
   };
 }
 
+/**
+ * The caption over the ledger and the seat chart when the bill can't carry the whole plan: they rate only the
+ * options it carries (as the gates do), so say how many those are. Null when it carries every choice.
+ */
+export function describeLedgerScope(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): string | null {
+  const plan = selectedOptions(index, selection);
+  const count = plan.filter((o) => rides(p, o.id, vehicle)).length;
+  if (count === plan.length) return null;
+  const v = p.vehiclesById.get(vehicle)!;
+  return fill(p.content.copy.ledgerScope, (n, form) =>
+    n === 'vehicle' ? (form === 'short' ? v.short : v.name) : n === 'count' ? count.toLocaleString('en-US') : n === 'total' ? plan.length.toLocaleString('en-US') : undefined,
+  );
+}
+
 /** The balance bar's label for one party. */
 export function describeBalance(p: Politics, b: PartyBalance): string {
   const { copy, parties } = p.content;

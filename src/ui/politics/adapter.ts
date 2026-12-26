@@ -23,6 +23,7 @@ import {
   chamberSeats,
   describeBalance,
   describeLedgerRow,
+  describeLedgerScope,
   describeSeatThreshold,
   formatBillions,
   formatBillionsShort,
@@ -278,8 +279,10 @@ export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selec
         reopening: chips.filter((c) => c.reopens).map((c) => c.chip),
       };
     });
+  const scope = describeLedgerScope(p, index, selection, vehicle);
   return {
     title: copy.ledgerTitle,
+    ...(scope ? { scope } : {}),
     suggestLabel: copy.ledgerSuggest,
     reopensLabel: copy.ledgerReopens,
     rows,

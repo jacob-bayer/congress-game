@@ -13,6 +13,7 @@ import {
   chamberSeats,
   describeBalance,
   describeLedgerRow,
+  describeLedgerScope,
   describeLeftOut,
   describeReason,
   describeSeatThreshold,
@@ -324,6 +325,14 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     expect(asksText(['p7', 'p14'])).toEqual(['Asks of Senate Republicans in this game: “Placeholder spending cut A” (covered by your plan).']);
     // Not covered: no mark.
     expect(asksText(['p14'])).toEqual(['Asks of Senate Republicans in this game: “Placeholder spending cut A”.']);
+  });
+  it("when the bill can't carry the whole plan, the ledger and seat chart say they rate only what it carries", () => {
+    // p9 (a tax) can't ride the funding bill; the bipartisan bill carries everything.
+    expect(describeLedgerScope(p, ix, pick(['p1', 'p9'], ix), 'funding-bill')).toBe('These rate only the choices in your plan that the funding bill can carry: 1 of 2.');
+    expect(describeLedgerScope(p, ix, pick(['p9'], ix), 'funding-bill')).toBe('These rate only the choices in your plan that the funding bill can carry: 0 of 1.');
+    expect(describeLedgerScope(p, ix, pick(['p1', 'p9'], ix), 'sixty-vote-bill')).toBeNull();
+    // A contested option rides (with its own cap), so it counts as carried.
+    expect(describeLedgerScope(p, ix, pick(['p14'], ix), 'reconciliation')).toBeNull();
   });
   it('a rules-out is not offsettable: no suggestions', () => {
     const pres = row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president');

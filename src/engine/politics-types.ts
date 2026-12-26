@@ -324,6 +324,8 @@ export interface PoliticsCopy {
   ledgerHeldAllIn: string;
   /** `{actor}`, `{chamber}`, `{vehicle}` (forms): a side whose votes the bill doesn't need, listed after the needed ones. */
   ledgerNotNeeded: string;
+  /** `{vehicle}` (forms), `{count}`, `{total}`: above the ledger and the seat chart when the bill can't carry the whole plan (they rate only what it carries). */
+  ledgerScope: string;
   /** After an ask in "Asks of … in this game" that a bigger option in the plan already includes. */
   askCovered: string;
   /** After an ask in "Asks of … in this game" (the debrief's "What it would take") that the plan already has. */
