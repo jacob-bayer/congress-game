@@ -144,7 +144,7 @@ export function concessionDisplay(p: Politics, index: DatasetIndex, c: Concessio
 }
 
 /**
- * The dates of the positions bearing on the plan: "Positions from May 2025 to Dec 2026", or
+ * The dates of the positions bearing on the plan: "Positions dated May 2025 to Dec 2026", or
  * "Positions as of …" when there is one date. The oldest stays visible (lead decision, spec §5).
  */
 function positionsDate(p: Politics, oldest: string | null, newest: string | null): string {

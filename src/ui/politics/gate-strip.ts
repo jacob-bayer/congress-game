@@ -98,8 +98,9 @@ export function createCompactGates(heading: string, onOpen: () => void) {
     },
     update(a: AssessmentDisplay) {
       overall.replaceChildren(ratingEl(a.overall, true));
-      // "House: Path · Senate (60): Needs trade · President: Long shot"; "—" for a step not reached.
-      steps.textContent = a.steps.map((step) => `${step.label}: ${step.reached ? (step.rating.short ?? step.rating.label) : '—'}`).join(' · ');
+      // "House: Path · Senate: Needs trade · President: Long shot"; "—" for a step not reached. The bar is
+      // narrow, so labels drop their parenthetical ("Senate (60 votes)"); the strip and debrief keep it.
+      steps.textContent = a.steps.map((step) => `${step.label.replace(/\s*\(.*\)$/, '')}: ${step.reached ? (step.rating.short ?? step.rating.label) : '—'}`).join(' · ');
     },
   };
 }

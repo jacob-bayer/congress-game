@@ -269,6 +269,8 @@ export interface PoliticsCopy {
   stanceNoneFound: string;
   /** `{vehicle}`: the dimmed-option line. */
   notOnVehicle: string;
+  /** The label of the bill picker ("Bill"). */
+  vehicleLabel: string;
   debriefTitle: string;
   /** `{rating}`, `{vehicle}` */
   debriefVerdict: string;
@@ -289,6 +291,8 @@ export interface PoliticsCopy {
   balanceKeyRuledOut: string;
   // Trade help: the ledger, the balance bar, tags and the seat charts.
   ledgerTitle: string;
+  /** One line under "What each side needs" that says what an ask is (the word is used everywhere after). */
+  asksExplained: string;
   /** `{areas}` */
   ledgerOpposed: string;
   /** `{options}` */

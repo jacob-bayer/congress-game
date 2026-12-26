@@ -57,6 +57,11 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   // ---- Trades: "What each side needs" under the gate strip and in the debrief, seats in the debrief
   const ledger = createLedger((id) => actions.onAdd(id), { id: 'ledger-main', compact: true });
   const trades = h('section', { class: 'trades law-only', 'aria-label': copy.ledgerTitle }, ledger.el);
+  // "Ask" is used everywhere in this view: say once, under the ledger's heading, what one is (ux P2-6).
+  const asksNote = h('p', { class: 'caption asks-note' }, copy.asksExplained);
+  const ledgerHeading = ledger.el.querySelector('.ledger-title');
+  if (ledgerHeading) ledgerHeading.after(asksNote);
+  else trades.append(asksNote);
   const debriefLedger = createLedger((id) => actions.onAdd(id), { id: 'ledger-debrief' });
   const seatChart = createSeatChart();
   // In the debrief the pictures come first (ux P2-4): the ledger's balance of asks moves up beside the
@@ -127,7 +132,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   // ---- Vehicle line, above the first section
   const vehicleLine = createVehicleLine(
     [{ key: 'best', label: p.content.bestAvailable }, ...p.vehicles.map((v) => ({ key: v.id, label: v.name }))],
-    { vehicle: 'Vehicle', table: copy.tableTitle, method: copy.methodTitle, check: 'Check my plan', canCarry: copy.methodCanCarry },
+    { vehicle: copy.vehicleLabel, table: copy.tableTitle, method: copy.methodTitle, check: 'Check my plan', canCarry: copy.methodCanCarry },
     {
       onVehicle: (key) => actions.onVehicle(key as VehicleChoice),
       onTable: (b) => openTable(b),

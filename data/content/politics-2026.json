@@ -46,7 +46,7 @@
       "name": "{deadline.short} funding bill",
       "short": "the funding bill",
       "description": "Appropriations or a continuing resolution (CR): the bills that avert a shutdown when funding runs out on {deadline}.",
-      "canCarry": "Discretionary spending only.",
+      "canCarry": "Yearly agency budgets (discretionary spending) only.",
       "note": "Sets fiscal 2027 only. Its savings count in 2030 and 2036 only if later laws cap spending at the same level."
     },
     {
@@ -54,7 +54,7 @@
       "name": "Budget reconciliation",
       "short": "a reconciliation bill",
       "description": "A budget process that gets around the filibuster, not the veto. Congress must adopt a budget resolution first.",
-      "canCarry": "Taxes and mandatory spending. Not Social Security."
+      "canCarry": "Taxes and benefit programs (mandatory spending). Not Social Security."
     },
     {
       "id": "sixty-vote-bill",
@@ -118,7 +118,7 @@
     }
   },
   "evidence": {
-    "formal": "Formal document (a budget, SAP, pledge, budget resolution or law)",
+    "formal": "Formal document (a budget, a statement of administration policy, a pledge, a budget resolution or a law)",
     "official": "Official statement",
     "reported": "On-record remarks, reported by two outlets",
     "inferred": "Our read"
@@ -126,7 +126,7 @@
   "fits": {
     "exact": "Exact match",
     "similar": "Similar proposal",
-    "directional": "Same direction, different scale"
+    "directional": "Same idea, different amount"
   },
   "standings": {
     "supports": "Supports",
@@ -155,7 +155,7 @@
   },
   "gateLabels": {
     "house": "House",
-    "senate": "Senate ({threshold})",
+    "senate": "Senate ({threshold} votes)",
     "president": "President"
   },
   "eligibility": {
@@ -315,6 +315,7 @@
     "optionAloneFooter": "These are positions on this option alone. A plan is rated as a whole: each ask a side wants can offset its opposition in one area.",
     "stanceNoneFound": "No public position found for any side",
     "notOnVehicle": "Can't ride {vehicle}. It stays in your plan; pick another bill to count it.",
+    "vehicleLabel": "Bill",
     "debriefTitle": "Could it pass?",
     "debriefVerdict": "Your plan: {rating} ({vehicle})",
     "debriefWhy": "Why",
@@ -323,10 +324,11 @@
     "overlapLeftOut": "{count} options with no public positions on record are left out.",
     "overlapLeftOutOne": "1 option with no public positions on record is left out.",
     "emptyPlan": "Pick some options to see if your plan could pass",
-    "positionsRange": "Positions from {from} to {to}",
+    "positionsRange": "Positions dated {from} to {to}",
     "balanceKey": "= one more ask that side needs",
     "balanceKeyRuledOut": "= a ruled-out item, which a trade can't offset",
     "ledgerTitle": "What each side needs",
+    "asksExplained": "An ask is an option a side wants. Each ask in your plan can offset that side's opposition in one policy area.",
     "ledgerOpposed": "Opposes: {areas}",
     "ledgerWanted": "Gets {options} they want",
     "ledgerShortfall": "{count} more asks needed",

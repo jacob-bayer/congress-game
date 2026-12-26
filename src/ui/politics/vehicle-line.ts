@@ -8,7 +8,7 @@ export interface VehicleOption {
 }
 
 export interface VehicleLineLabels {
-  /** "Vehicle" */
+  /** "Bill": the picker's label. */
   vehicle: string;
   /** "Where they stand" */
   table: string;
@@ -25,7 +25,7 @@ export interface VehicleLineDisplay {
   /** With "Best available": which vehicle the engine picked, e.g. "(a 60-vote bill)". */
   picked?: string;
   description?: string;
-  /** What the bill can carry, e.g. "Discretionary spending only." (shown after the `canCarry` label). */
+  /** What the bill can carry, e.g. "Anything." (shown after the `canCarry` label). */
   canCarry?: string;
   /** e.g. the funding-bill note: "sets fiscal 2027 only; counts in 2030/2036 only with caps". */
   note?: string;

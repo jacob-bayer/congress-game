@@ -511,9 +511,16 @@ try {
     await dp.goto(`${base}#s=o2&v=law`);
     await dp.waitForSelector('.gate-strip .gate');
     same(await dp.$$eval('.gate-strip .gate.is-bill', (b) => b.length), 0, 'a bill that carries the whole plan is not a step');
+    // P2-6: plain words. The picker says "Bill", the Senate step names its votes, and "ask" is explained once.
+    const words = await dp.evaluate(() => ({
+      picker: document.querySelector('label[for="vehicle"]')?.textContent ?? '',
+      senate: [...document.querySelectorAll('.gate-strip .gate-name')].map((g) => g.textContent).find((t) => t.startsWith('Senate')) ?? '',
+      asks: [...document.querySelectorAll('.asks-note')].filter((n) => n.offsetParent !== null).length,
+    }));
+    check(words.picker === 'Bill' && /^Senate \(\d+ votes\): $/.test(words.senate) && words.asks === 1, `the view uses plain words: ${JSON.stringify(words)}`);
     // P3 #4: the phone bar's third row reads "Label: rating" and says "Needs trade", not "Trade".
     const compactText = await dp.evaluate(() => document.querySelector('.compact-gates')?.textContent ?? '');
-    check(/^House: .+ · Senate \(.+\): .+ · President: .+$/.test(compactText) && !/(^|: )Trade\b/.test(compactText), `the phone bar names each step with its rating: "${compactText}"`);
+    check(/^House: .+ · Senate: .+ · President: .+$/.test(compactText) && !/(^|: )Trade\b/.test(compactText), `the phone bar names each step with its rating: "${compactText}"`);
 
     // P1-3: the "wanted by" filter counts each side in the menu, hides groups and sections it leaves
     // empty, and shows one empty state (with "Show all options") for any side with nothing listed.
