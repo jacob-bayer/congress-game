@@ -98,14 +98,16 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
         refocus('load');
       });
     }
+    const ratings = { mine: empty ? null : view.overall, overlap: assessmentDisplay(p, index, overlap.assessment).overall };
+    const table = compareTable(p, index, totals, overlap, ratings, comparing);
     const compare = h('button', { type: 'button', class: 'btn', 'aria-expanded': String(comparing), 'aria-controls': 'debrief-compare' }, 'Compare');
+    // Only the table shows or hides: a re-render would also close any "Why" step the player opened.
     compare.addEventListener('click', () => {
       comparing = !comparing;
-      render(selection, totals, a, choice);
-      el.querySelector<HTMLButtonElement>('[aria-controls="debrief-compare"]')?.focus();
+      table.hidden = !comparing;
+      compare.setAttribute('aria-expanded', String(comparing));
     });
     const titles = overlap.ids.map((id) => optionTitle(index, id));
-    const ratings = { mine: empty ? null : view.overall, overlap: assessmentDisplay(p, index, overlap.assessment).overall };
     const leftOut = describeLeftOut(p, overlap);
     const overlapSection = h(
       'section',
@@ -121,7 +123,7 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
       h('p', { class: 'caption' }, copy.overlapCaption),
       leftOut ? h('p', { class: 'caption' }, leftOut) : '',
       h('div', { class: 'pol-actions' }, load || '', back || '', compare),
-      compareTable(p, index, totals, overlap, ratings, comparing),
+      table,
     );
 
     rest.replaceChildren(
