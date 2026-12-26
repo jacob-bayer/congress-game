@@ -547,6 +547,21 @@ try {
     });
     check(/split-link/.test(taps.above) && /split-link/.test(taps.below) && taps.resetBottom === 'btn', `on a touch screen "Could this pass?" takes taps around its text, not Reset's: ${JSON.stringify(taps)}`);
     await touch.close();
+
+    // "Copy summary" in the completion panel: a factual paragraph that ends with the plan's link.
+    const clip = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    const cp = await clip.newPage();
+    cp.on('pageerror', (e) => errors.push(e.message));
+    await cp.goto(`${base}#s=h11.r1.r16.r18`);
+    await cp.waitForSelector('.option');
+    await cp.locator('.completion .copy-summary').click();
+    await cp.waitForTimeout(80);
+    const summary = await cp.evaluate(async () => ({ text: await navigator.clipboard.readText(), href: location.href }));
+    check(
+      summary.text.startsWith('My ') && summary.text.endsWith(` ${summary.href}`) && /closes the gap in/.test(summary.text) && !/Democrat|Republican/.test(summary.text),
+      `"Copy summary" copies a plain summary ending in the link: "${summary.text}"`,
+    );
+    await clip.close();
   }
 
   same(errors, [], 'no page errors');

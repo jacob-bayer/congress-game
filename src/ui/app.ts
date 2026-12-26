@@ -19,7 +19,7 @@ import {
 import { createCompletion } from './completion';
 import { h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
-import { linkNotices as noticesFor } from './messages';
+import { linkNotices as noticesFor, planSummary } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
@@ -126,13 +126,35 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   const showNotice = (message: string) => toast.show(message);
 
   const copyTimers = new WeakMap<HTMLButtonElement, number>();
+  /** Copies text, then shows the result on the button for 2 seconds and announces it. */
+  async function copyFrom(button: HTMLButtonElement, text: string, labels: { idle: string; done: string; announced: string; failed: string }) {
+    const ok = await copyText(text);
+    window.clearTimeout(copyTimers.get(button));
+    button.textContent = ok ? labels.done : 'Copy failed';
+    announce(ok ? labels.announced : labels.failed);
+    copyTimers.set(button, window.setTimeout(() => (button.textContent = labels.idle), 2000));
+  }
+
   async function copyLink(button: HTMLButtonElement) {
     if (selection.size === 0) return;
-    const ok = await copyText(shareUrl(currentHash()));
-    window.clearTimeout(copyTimers.get(button));
-    button.textContent = ok ? 'Link copied' : 'Copy failed';
-    announce(ok ? 'Link to your plan copied to the clipboard.' : 'Could not copy the link. Copy it from the address bar instead.');
-    copyTimers.set(button, window.setTimeout(() => (button.textContent = 'Copy link'), 2000));
+    await copyFrom(button, shareUrl(currentHash()), {
+      idle: 'Copy link',
+      done: 'Link copied',
+      announced: 'Link to your plan copied to the clipboard.',
+      failed: 'Could not copy the link. Copy it from the address bar instead.',
+    });
+  }
+
+  /** "Copy summary" (O-7): a factual paragraph about the plan, then its link. */
+  async function copySummary(button: HTMLButtonElement) {
+    if (selection.size === 0) return;
+    const text = planSummary({ title: dataset.title, totals, choices: selection.size, url: shareUrl(currentHash()) });
+    await copyFrom(button, text, {
+      idle: 'Copy summary',
+      done: 'Summary copied',
+      announced: 'A summary of your plan, with its link, copied to the clipboard.',
+      failed: 'Could not copy the summary.',
+    });
   }
 
   /**
@@ -257,6 +279,11 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   );
 
   const optionsEl = h('div', { id: 'options', tabindex: '-1' }, sections.el);
+
+  // Beside the completion panel's Copy link.
+  const summaryButton = h('button', { type: 'button', class: 'btn copy-summary' }, 'Copy summary');
+  summaryButton.addEventListener('click', () => copySummary(summaryButton));
+  (completion.el.querySelector('.share-row') ?? completion.el).append(summaryButton);
 
   if (layer) {
     scoreboard.el.append(layer.strip);
