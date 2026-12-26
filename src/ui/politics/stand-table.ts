@@ -1,4 +1,4 @@
-import { h } from '../dom';
+import { externalLink, h } from '../dom';
 import type { ActorDisplay, CellDisplay } from './display';
 import { stanceGlyph } from './glyphs';
 
@@ -27,7 +27,7 @@ function cell(c: CellDisplay): HTMLElement {
   const none = c.stance === 'none';
   const word = h('span', { class: none ? 'stand-word is-none' : 'stand-word' }, c.stanceLabel);
   const source = c.sources.find((s) => s.url);
-  const label = source ? h('a', { href: source.url!, target: '_blank', rel: 'noopener noreferrer', title: source.text }, word) : word;
+  const label = source ? externalLink(source.url!, { title: source.text }, word) : word;
   return h(
     'td',
     null,

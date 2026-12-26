@@ -16,9 +16,9 @@ import {
 } from '../../engine';
 import { h } from '../dom';
 import { assessmentDisplay, concessionDisplay, linkDisplay } from './adapter';
-import type { LinkDisplay, ListDisplay, ReasonDisplay, StepDisplay } from './display';
+import type { LinkDisplay, ReasonDisplay, StepDisplay } from './display';
 import { stepItems } from './gate-strip';
-import { ratingEl, sourceList } from './stance-line';
+import { listEl, ratingEl, sourceList } from './parts';
 import { formatDate } from './text';
 
 /** What a Load in the debrief puts in place: the overlap plan, or the player's own plan put back. */
@@ -27,20 +27,6 @@ export type LoadKind = 'overlap' | 'restore';
 export interface DebriefActions {
   /** Replace the plan with these option ids. */
   onLoad(ids: string[], kind: LoadKind): void;
-}
-
-/** A sentence around a list of options: the lead, the options as bullets, then any tail. */
-function listEl(list: ListDisplay): HTMLElement[] {
-  const out: HTMLElement[] = [
-    h('p', { class: 'reason-lead' }, list.lead),
-    h(
-      'ul',
-      { class: 'reason-items' },
-      list.items.map((item) => h('li', null, item.text, item.mark ? h('span', { class: 'item-mark' }, ` ${item.mark}`) : '')),
-    ),
-  ];
-  if (list.tail) out.push(h('p', { class: 'reason-tail' }, list.tail));
-  return out;
 }
 
 function reasonEls(reason: ReasonDisplay): HTMLElement[] {

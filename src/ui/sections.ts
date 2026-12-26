@@ -8,7 +8,7 @@ import {
   type Option,
   type Selection,
 } from '../engine';
-import { h, setText } from './dom';
+import { externalLink, h, setText } from './dom';
 
 export interface SectionActions {
   onToggle(id: string): void;
@@ -123,9 +123,9 @@ function sourceLine(option: Option, years: readonly string[]): HTMLElement | nul
     : null;
   const cite = option.source
     ? option.source.url
-      ? h(
-          'a',
-          { class: 'opt-source-link', href: option.source.url, target: '_blank', rel: 'noopener noreferrer' },
+      ? externalLink(
+          option.source.url,
+          { class: 'opt-source-link' },
           `Source: ${option.source.text}`,
           h('span', { class: 'ext', 'aria-hidden': 'true' }, ' ↗'),
           h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'),

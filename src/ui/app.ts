@@ -17,7 +17,7 @@ import {
   type View,
 } from '../engine';
 import { createCompletion } from './completion';
-import { h } from './dom';
+import { externalLink, h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
 import { createMasthead } from './masthead';
 import { linkNotices as noticesFor, planSummary } from './messages';
@@ -277,7 +277,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
         h('span', { class: 'sources-label' }, 'Sources: '),
         dataset.sources.flatMap((source, i) => [
           i > 0 ? '; ' : '',
-          source.url ? h('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer' }, source.text) : source.text,
+          source.url ? externalLink(source.url, null, source.text) : source.text,
         ]),
       ),
   );

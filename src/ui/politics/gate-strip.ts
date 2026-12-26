@@ -1,7 +1,7 @@
 import { h, setText } from '../dom';
 import { linkButton } from './controls';
 import type { AssessmentDisplay } from './display';
-import { ratingEl } from './stance-line';
+import { ratingEl } from './parts';
 
 export interface GateStripLabels {
   /** "Could it pass?" */
