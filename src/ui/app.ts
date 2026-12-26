@@ -23,7 +23,7 @@ import { createFeedback, type SendFeedback } from './feedback';
 import { createPageNotes } from './footer';
 import { createPageHistory } from './history';
 import { createMasthead } from './masthead';
-import { COPY_LINK, COPY_SUMMARY, linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement, type LinkProblems } from './messages';
+import { BOTH_CLOSED, COPY_LINK, COPY_SUMMARY, linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement, type LinkProblems } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createPlanButtons, createScoreboard } from './scoreboard';
 import { createSections } from './sections';
@@ -117,14 +117,13 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     announce(`Plan restored. ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
   }
 
-  const scoreboard = createScoreboard(index, {
-    onReset: resetPlan,
-    onCopyLink: copyLink,
-    onViewPlan() {
-      completion.el.scrollIntoView({ block: 'start' });
-      completion.heading.focus({ preventScroll: true });
-    },
-  });
+  /** "See your plan ↓" (the scoreboard, the compact bar, the toast): the completion panel, focused. */
+  function viewPlan() {
+    completion.el.scrollIntoView({ block: 'start' });
+    completion.heading.focus({ preventScroll: true });
+  }
+
+  const scoreboard = createScoreboard(index, { onReset: resetPlan, onCopyLink: copyLink, onViewPlan: viewPlan });
 
   const progress = () => progressText(totals);
   /** The verdict, while "Could it pass?" is showing. */
@@ -149,18 +148,26 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       })
     : null;
 
+  // The first time the player closes both gaps, a toast offers "See your plan" unless the
+  // scoreboard's own button is on screen (ux-retest P2-A: on a phone the gaps close far down the list).
+  let closedOnce = false;
+
   /** A tick (or a suggestion chip in "What each side needs"): change the plan and say what changed. */
   function handleToggle(id: string) {
     const wasDone = totals.done;
     const change = toggleWithChanges(index, selection, id);
     toast.dismissAction(); // a pending Undo would now throw this change away
     setSelection(change.selection);
+    const justClosed = totals.done && !wasDone;
 
     // Overlap deselections can happen far from the click: say so, and show it on screen.
     const overlaps = describeDeselections(change.deselected);
-    if (overlaps.length) toast.show(overlaps.join(' '));
+    if (justClosed && !closedOnce && !scoreboard.viewPlanOnScreen()) {
+      toast.show([...overlaps, BOTH_CLOSED].join(' '), { action: { label: 'See your plan', onAction: viewPlan }, duration: 8000 });
+    } else if (overlaps.length) toast.show(overlaps.join(' '));
+    if (justClosed) closedOnce = true;
     layer?.planEdited();
-    announce(toggleAnnouncement({ change, overlaps, totals, justClosed: totals.done && !wasDone, verdict: lawVerdict() }));
+    announce(toggleAnnouncement({ change, overlaps, totals, justClosed, verdict: lawVerdict() }));
   }
 
   const sections = createSections(index, {
@@ -178,11 +185,11 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   summaryButton.addEventListener('click', () => copySummary(summaryButton));
   completion.shareRow.append(summaryButton);
 
-  scoreboard.compact.append(sections.jumpBar);
+  scoreboard.addJumpBar(sections.jumpBar);
   if (layer) {
     scoreboard.el.append(layer.strip);
     scoreboard.split.append(layer.splitLink);
-    scoreboard.compactInner.append(layer.compactRow);
+    scoreboard.addCompactMirror(layer.compactRow);
     completion.el.append(...layer.completionLinks);
   }
   // The skip link moves focus itself. Following its href would replace the plan in the URL with

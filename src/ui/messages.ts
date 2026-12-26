@@ -65,6 +65,9 @@ export function progressText(totals: Totals): string {
     .join(' ');
 }
 
+/** The toast the first time both gaps close, beside its "See your plan" button. */
+export const BOTH_CLOSED = 'Both gaps closed.';
+
 /**
  * What a tick (or a suggestion chip) changed, for the live region, in one message: what it selected,
  * what it replaced in an exclusive group or removed, the overlap notices (`overlaps`, the engine's

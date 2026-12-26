@@ -3,9 +3,9 @@ import { h } from './dom';
 
 /**
  * O-3: a row of section chips for phones ("Domestic · Defense · Health …"), with the section on
- * screen marked. It lives in the compact bar, which repeats the scoreboard and is hidden from
- * screen readers, so the chips are a touch and mouse shortcut, out of the tab order: keyboard and
- * screen-reader users move by the section headings. Buttons, not links: a link would replace the
+ * screen marked. It lives in the compact bar and is hidden from screen readers, so the chips are a
+ * touch and mouse shortcut, out of the tab order: keyboard and screen-reader users move by the
+ * section headings. Buttons, not links: a link would replace the
  * plan in the URL. Hidden by CSS on wider screens.
  */
 export function createJumpBar(categories: readonly Category[], sections: readonly HTMLElement[]): HTMLElement {
@@ -18,7 +18,7 @@ export function createJumpBar(categories: readonly Category[], sections: readonl
     });
     return chip;
   });
-  const bar = h('div', { class: 'jump-bar' }, chips);
+  const bar = h('div', { class: 'jump-bar', 'aria-hidden': 'true' }, chips);
 
   let current = -1;
   let frame = 0;
@@ -35,10 +35,16 @@ export function createJumpBar(categories: readonly Category[], sections: readonl
     if (next === current) return;
     chips[current]?.classList.remove('is-current');
     current = next;
-    const chip = chips[current]!;
-    chip.classList.add('is-current');
-    bar.scrollTo({ left: Math.max(0, chip.offsetLeft - 24) });
+    chips[current]!.classList.add('is-current');
+    revealCurrent();
   };
+  /** Scrolls the row so the current chip shows, a little in from the left. */
+  const revealCurrent = () => {
+    const chip = chips[current];
+    if (chip) bar.scrollTo({ left: Math.max(0, chip.offsetLeft - 24) });
+  };
+  // The row narrows when "See your plan ↓" appears beside it: keep the current chip in view.
+  new ResizeObserver(revealCurrent).observe(bar);
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(markCurrent);
   };

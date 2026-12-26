@@ -136,9 +136,11 @@ export function compactStatus(t: YearTotals): string {
 
 /**
  * Compact bar for narrow or short screens (docs/03 #5), revealed once the full scoreboard has
- * scrolled away. It repeats the scoreboard, so it's hidden from screen readers.
+ * scrolled away. Its readout repeats the scoreboard, so that part is hidden from screen readers; its
+ * "See your plan ↓" button, shown once both gaps are closed, is not (ux-retest P2-A: on a phone the
+ * scoreboard's own button is thousands of pixels up the page by then).
  */
-function createCompactBar(index: DatasetIndex) {
+function createCompactBar(index: DatasetIndex, onViewPlan: () => void) {
   const rows = index.dataset.years.map((year) => {
     const tax = h('span', { class: 'bar-tax' });
     const spending = h('span', { class: 'bar-spending' });
@@ -148,14 +150,24 @@ function createCompactBar(index: DatasetIndex) {
   });
   const taxPct = h('span', { class: 'kind-tax' });
   const spendingPct = h('span', { class: 'kind-spending' });
-  const done = h('span', { class: 'compact-done' }, 'Both gaps closed');
-  const split = h('div', { class: 'compact-split' }, h('span', null, 'Tax ', taxPct), h('span', null, 'Spending ', spendingPct), done);
-  const inner = h('div', { class: 'compact-inner' }, h('div', { class: 'compact-years' }, rows.map((r) => r.el)), split);
-  const el = h('div', { class: 'compact', 'aria-hidden': 'true' }, inner);
+  const split = h('div', { class: 'compact-split', 'aria-hidden': 'true' }, h('span', null, 'Tax ', taxPct), h('span', null, 'Spending ', spendingPct));
+  // Beside the split on wider screens; on phones, at the start of the section chips' row, so the bar
+  // doesn't grow when it appears (compact.css).
+  const viewPlan = h('button', { type: 'button', class: 'btn btn-primary compact-plan', hidden: true, onclick: onViewPlan }, 'See your plan ↓');
+  const inner = h('div', { class: 'compact-inner' }, h('div', { class: 'compact-years', 'aria-hidden': 'true' }, rows.map((r) => r.el)), split, viewPlan);
+  const el = h('div', { class: 'compact' }, inner);
 
   return {
     el,
-    inner,
+    /** Adds a row that repeats something shown elsewhere (the "Could it pass?" row): hidden from screen readers. */
+    addMirror(row: HTMLElement) {
+      row.setAttribute('aria-hidden', 'true');
+      inner.append(row);
+    },
+    /** Adds the phone section chips, the bar's last row. */
+    addJumpBar(bar: HTMLElement) {
+      inner.append(bar);
+    },
     update(totals: Totals) {
       totals.years.forEach((t, i) => {
         const row = rows[i]!;
@@ -168,6 +180,7 @@ function createCompactBar(index: DatasetIndex) {
       setText(taxPct, `${totals.split.taxPercent}%`);
       setText(spendingPct, `${totals.split.spendingPercent}%`);
       el.classList.toggle('is-done', totals.done);
+      viewPlan.hidden = !totals.done;
     },
   };
 }
@@ -222,7 +235,7 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
     h('div', { class: 'sb-main' }, grids, split),
   );
 
-  const compact = createCompactBar(index);
+  const compact = createCompactBar(index, () => actions.onViewPlan());
 
   /**
    * Sizes both grids on one shared scale (docs/03 #4) so the long-term gap looks as much bigger as
@@ -288,8 +301,16 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
     compact: compact.el,
     /** Where the layer adds its "Could this pass?" link: the end of the split readout. */
     split,
-    /** Where the layer adds the compact bar's "Could it pass?" row. */
-    compactInner: compact.inner,
+    /** Adds the compact bar's "Could it pass?" row (a mirror of the gate strip, hidden from screen readers). */
+    addCompactMirror: compact.addMirror,
+    /** Adds the phone section chips to the compact bar. */
+    addJumpBar: compact.addJumpBar,
+    /** True while the scoreboard's own "See your plan ↓" is on screen (desktop: always, once shown). */
+    viewPlanOnScreen() {
+      if (viewPlan.hidden) return false;
+      const r = viewPlan.getBoundingClientRect();
+      return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
+    },
     layout,
     update(totals: Totals, selectionSize: number) {
       near.update(totals.byYear[index.nearYear]!);

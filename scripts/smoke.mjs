@@ -1024,6 +1024,28 @@ async function uiRefactorFixes() {
   await up.close();
 }
 
+/**
+ * How tall an element's tap area is (what elementFromPoint finds, a pseudo-element hit area
+ * included), measured down a vertical line through it, and which other buttons or links that line
+ * crosses within 30px.
+ */
+const tapArea = (p, el) =>
+  p.evaluate((target) => {
+    target.scrollIntoView({ block: 'center' });
+    const r = target.getBoundingClientRect();
+    const x = r.left + Math.min(r.width / 2, 20);
+    let top = null;
+    let bottom = null;
+    for (let y = r.top - 30; y <= r.bottom + 30; y += 0.5) {
+      const hit = document.elementFromPoint(x, y);
+      if (hit && (hit === target || target.contains(hit))) {
+        top ??= y;
+        bottom = y;
+      }
+    }
+    return top === null ? 0 : Math.round(bottom - top + 0.5);
+  }, el);
+
 /** fix-budget (wave 4): fixes from the ux re-test in the budget view and the app shell. */
 async function fixBudget() {
   console.log('fix-budget');
@@ -1047,6 +1069,53 @@ async function fixBudget() {
     `a plan past both targets says "past the target", never "surplus": ${JSON.stringify(words)}`,
   );
   await fp.close();
+
+  // P2-A: on a phone, closing both gaps far down the list puts "See your plan ↓" in the compact bar
+  // (reachable by screen readers, the bar no taller) and shows a one-time toast with the same action.
+  const touch = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+  const pp = watch(await touch.newPage());
+  await load(pp, `${base}#s=${past.replace('.t1', '')}`);
+  await pp.locator('label[for="opt-t1"]').scrollIntoViewIfNeeded();
+  await pp.evaluate(() => window.scrollBy(0, 150));
+  await pp.waitForTimeout(300);
+  const barHeight = () => pp.evaluate(() => document.querySelector('.compact').offsetHeight);
+  const before = await barHeight();
+  const closedPlanButton = () => pp.evaluate(() => (document.querySelector('.compact-plan').hidden ? null : document.querySelector('.compact-plan').getBoundingClientRect().height));
+  const hiddenBefore = await closedPlanButton();
+  await pp.locator('label[for="opt-t1"] .title').tap();
+  await pp.waitForTimeout(300);
+  const closed = await pp.evaluate(() => {
+    const b = document.querySelector('.compact-plan');
+    return {
+      shown: !b.hidden && b.getBoundingClientRect().height > 0,
+      a11y: !b.closest('[aria-hidden="true"]'),
+      toast: document.querySelector('.notice.is-visible .notice-text')?.textContent ?? null,
+      action: document.querySelector('.notice.is-visible .notice-action:not([hidden])')?.textContent ?? null,
+    };
+  });
+  closed.tap = await tapArea(pp, await pp.$('.compact-plan'));
+  check(hiddenBefore === null && closed.shown && closed.a11y && closed.tap >= 44 && (await barHeight()) === before, `phone: closing both gaps shows "See your plan ↓" in the compact bar, a 44px target (bar ${before}px before and after): ${JSON.stringify(closed)}`);
+  same([closed.toast, closed.action], ['Both gaps closed.', 'See your plan'], 'phone: a toast says both gaps closed and offers "See your plan"');
+  await pp.locator('.compact-plan').tap();
+  await pp.waitForTimeout(300);
+  const landed = await pp.evaluate(() => ({ focus: document.activeElement?.id, top: Math.round(document.getElementById('your-plan').getBoundingClientRect().top), bar: document.querySelector('.compact').getBoundingClientRect().bottom }));
+  check(landed.focus === 'completion-heading' && landed.top >= landed.bar && landed.top < landed.bar + 40, `the compact bar's "See your plan ↓" lands on the plan summary, clear of the bar: ${JSON.stringify(landed)}`);
+  // One time only: reopening and closing again shows no new toast.
+  await pp.locator('label[for="opt-t1"]').scrollIntoViewIfNeeded();
+  await pp.locator('label[for="opt-t1"] .title').tap();
+  await pp.waitForTimeout(150);
+  await pp.locator('label[for="opt-t1"] .title').tap();
+  await pp.waitForTimeout(150);
+  check((await pp.evaluate(() => document.querySelector('.notice.is-visible')?.textContent ?? '')) === '', 'the "Both gaps closed" toast shows only the first time');
+  await touch.close();
+
+  // Desktop: the sticky scoreboard's own "See your plan ↓" is on screen, so no toast.
+  const dp = await newPage(DESKTOP);
+  await load(dp, `${base}#s=${past.replace('.t1', '')}`);
+  await dp.locator('label[for="opt-t1"]').scrollIntoViewIfNeeded();
+  await tick(dp, 't1');
+  check((await dp.evaluate(() => document.querySelector('.notice.is-visible')?.textContent ?? '')) === '' && (await dp.locator('.scoreboard .view-plan').isVisible()), 'desktop: closing both gaps under the sticky scoreboard shows its "See your plan ↓", no toast');
+  await dp.close();
 }
 
 try {

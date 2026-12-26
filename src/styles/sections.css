@@ -328,18 +328,19 @@
   }
 }
 
-/* Section jump bar: a row of chips in the compact bar, phones only (src/ui/sections.ts). */
+/* Section jump bar: a row of chips in the compact bar, phones only (src/ui/sections.ts). It scrolls
+   right out to the screen's edge. */
 .jump-bar {
   display: none;
 }
 @media (max-width: 719.98px) {
   .jump-bar {
+    grid-area: jump;
     position: relative; /* the chips' offsetLeft is measured from here */
     display: flex;
     gap: 6px;
-    max-width: var(--page);
-    margin: 0 auto;
-    padding: 0 var(--pad) 7px;
+    margin-right: calc(-1 * var(--pad));
+    padding-right: var(--pad);
     overflow-x: auto;
     scrollbar-width: none;
   }
