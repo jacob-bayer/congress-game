@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { ResolvedSource } from '../../engine';
 import { linkDisplay } from './adapter';
 import type { CellDisplay } from './display';
-import { cellText, noKnownPositions } from './stance-line';
+import { cellText, noKnownPositions, stanceListLabel } from './stance-line';
 
 const actor = (role: string, label: string, group: string, short: string) => ({ role, label, group, short });
 const HOUSE_D = actor('house-majority', 'House Democrats', 'House', 'D');
@@ -81,5 +81,12 @@ describe('linkDisplay: source link text', () => {
 
   it('falls back to the title only when there is no publisher, and to the archive when there is no URL', () => {
     expect(linkDisplay(source({ publisher: '', url: null, archiveUrl: 'https://web.archive.org/x' }))).toEqual({ text: 'A Headline in the Publisher’s Own Words', url: 'https://web.archive.org/x' });
+  });
+});
+
+describe('stanceListLabel (code review B6)', () => {
+  it('names each option\'s list after the option, so 64 lists don\'t share one name', () => {
+    expect(stanceListLabel('Where they stand', 'Freeze the defense budget')).toBe('Where they stand: Freeze the defense budget');
+    expect(stanceListLabel('Where they stand', 'A')).not.toBe(stanceListLabel('Where they stand', 'B'));
   });
 });

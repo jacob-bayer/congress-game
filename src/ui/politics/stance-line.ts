@@ -26,12 +26,15 @@ export function noKnownPositions(cells: readonly Pick<CellDisplay, 'stance'>[]):
   return cells.length > 0 && cells.every((c) => c.stance === 'none');
 }
 
+/** The name of one option's glyph list, "Where they stand: <option>", so 64 lists don't share one name (code review B6). */
+export const stanceListLabel = (heading: string, optionTitle: string) => `${heading}: ${optionTitle}`;
+
 /**
  * The glyph line, grouped by institution: "President ○ · House D ● R ○ · Senate D ● R ◐". Screen
  * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations; a
  * pointer hovering over an actor gets the same words as a tooltip.
  */
-function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement {
+function glyphLine(cells: CellDisplay[], label?: string): HTMLUListElement {
   const groups = new Map<string, CellDisplay[]>();
   for (const cell of cells) {
     if (!groups.has(cell.actor.group)) groups.set(cell.actor.group, []);
@@ -39,7 +42,7 @@ function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement 
   }
   return h(
     'ul',
-    { class: 'stance-actors', ...(labelledBy ? { 'aria-labelledby': labelledBy } : {}) },
+    { class: 'stance-actors', ...(label ? { 'aria-label': label } : {}) },
     [...groups].map(([group, members]) => {
       const solo = members.length === 1 && members[0]!.actor.short === group;
       return h(
@@ -125,7 +128,9 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
       current = display;
       panelDirty = true;
       // Five "?" in a row is noise (most rows, in places): one plain line instead, "Why ▸" still lists each actor.
-      const next = noKnownPositions(display.cells) ? h('span', { class: 'stance-none' }, labels.none) : glyphLine(display.cells, headingId);
+      // Named by a label, not the visible heading: every row's heading reads "Where they stand", and a label (like
+      // the Why button's) avoids the stray space Chrome adds around hidden text.
+      const next = noKnownPositions(display.cells) ? h('span', { class: 'stance-none' }, labels.none) : glyphLine(display.cells, stanceListLabel(labels.heading, optionTitle));
       if (glyphs) glyphs.replaceWith(next);
       else line.insertBefore(next, null);
       glyphs = next;

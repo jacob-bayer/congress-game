@@ -1120,6 +1120,11 @@ async function fixPolitics() {
     ledger: !!document.querySelector('.trades .ledger').offsetParent,
   }));
   same(wide, { billFirst: true, summary: false, ledger: true }, 'the bill picker comes first, and the whole ledger shows on wide screens');
+  // B6 (code review): each option's glyph list is named after the option, so no two lists share a name.
+  const listNames = await fp.$$eval('.stance-actors', (ls) => ls.map((l) => l.getAttribute('aria-label') ?? ''));
+  check(listNames.length > 20 && new Set(listNames).size === listNames.length && listNames.every((n) => /^Where they stand: \S/.test(n)), `each glyph list names its option (${listNames.length} lists, e.g. "${listNames[0]}")`);
+  const snapshot = await fp.locator('.stance[data-id="o1"]').ariaSnapshot();
+  check(/list "Where they stand: [^"]+"/.test(snapshot), 'screen readers hear the option in the list name');
   await fp.close();
 
   // P2-D on a phone: the inline ledger is one summary line whose link opens the debrief at its ledger.
