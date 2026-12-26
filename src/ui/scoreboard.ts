@@ -19,7 +19,8 @@ const MAX_SCALE = 1;
 export function gridHeadline(t: YearTotals): { title: string; sub: string } {
   if (!t.closed) {
     let sub = t.saved > 0 || t.added > 0 ? `${formatBillions(t.remaining)} left to close` : 'Nothing saved yet';
-    if (t.added > 0) sub += ` (your choices add ${formatBillions(t.added)})`;
+    // "Counting", not "including": the added amount can exceed what's left when savings cover most of it.
+    if (t.added > 0) sub += `, counting ${formatBillions(t.added)} your choices add to the deficit`;
     return { title: `Projected ${t.year} shortfall: ${formatBillions(t.target)}`, sub };
   }
   if (t.surplus > 0) {
