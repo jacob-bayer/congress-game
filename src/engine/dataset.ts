@@ -4,9 +4,9 @@ import { ID_PATTERN, isFiniteNumber, isNonEmptyString, isObject } from './valida
 export { ID_PATTERN };
 
 /** Allowed waffle scales, in billions per box (docs/03 #4). */
-export const BOX_SCALES = [1, 5, 10, 25] as const;
+const BOX_SCALES = [1, 5, 10, 25] as const;
 /** Upper bound on the long-term grid's box count when choosing a scale. */
-export const MAX_LONG_TERM_BOXES = 1500;
+const MAX_LONG_TERM_BOXES = 1500;
 
 /**
  * docs/03 #4: the smallest of $1B / $5B / $10B / $25B per box that keeps the long-term grid at
@@ -43,6 +43,12 @@ export interface DatasetIndex {
   nearYear: string;
   longYear: string;
 }
+
+/** Compares two option ids by page order, for sort(). Engine-internal (index.ts doesn't export it). */
+export const byPageOrder =
+  (index: DatasetIndex) =>
+  (a: string, b: string): number =>
+    index.order.get(a)! - index.order.get(b)!;
 
 export function indexDataset(dataset: Dataset): DatasetIndex {
   const options: Option[] = [];
