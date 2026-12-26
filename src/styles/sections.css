@@ -194,10 +194,6 @@
     appearance: auto;
     -webkit-appearance: auto;
   }
-  .theme-toggle,
-  .feedback-btn {
-    border-color: ButtonText;
-  }
 }
 
 /* "CHECK THIS BOX" onboarding cue, under the first option only. */

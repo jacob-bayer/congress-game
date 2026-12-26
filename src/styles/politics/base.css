@@ -97,6 +97,11 @@
 .view-toggle-btn:focus-visible {
   outline-offset: -3px;
 }
+@media (forced-colors: active) {
+  .view-toggle-btn[aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+}
 
 /* Small-caps labels shared by the strip, the stance lines and the panels. */
 .pol-label {

@@ -67,9 +67,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .notice,
-  .compact,
-  .compact.is-revealed {
+  .notice {
     transition: none;
   }
 }

@@ -88,3 +88,9 @@
 .compact.is-done .compact-done {
   display: block;
 }
+@media (prefers-reduced-motion: reduce) {
+  .compact,
+  .compact.is-revealed {
+    transition: none;
+  }
+}

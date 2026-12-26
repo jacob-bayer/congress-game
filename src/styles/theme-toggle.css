@@ -32,3 +32,11 @@
   width: 20px;
   height: 20px;
 }
+/* Forced colors: a visible edge on the corner buttons. feedback.css loads later and its .feedback-btn
+   rule sets the border again, so for that button this rule loses the cascade (as it always has). */
+@media (forced-colors: active) {
+  .theme-toggle,
+  .feedback-btn {
+    border-color: ButtonText;
+  }
+}
