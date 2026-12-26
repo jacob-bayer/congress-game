@@ -324,6 +324,12 @@ export interface PoliticsCopy {
   concessionBoth: string;
   /** `{party}`, `{asks}` */
   concessionAsks: string;
+  /** `{near}`, `{nearYear}`, `{long}`, `{longYear}`: what a concession adds over the most ambitious plan. */
+  concessionAdded: string;
+  /** After an ask the player's plan already has. */
+  concessionInPlan: string;
+  /** After an ask that a bigger option in the plan already includes. */
+  concessionCoveredByPlan: string;
   debriefWhen: string;
   /** `{area}`: an area with no mapped window. */
   noWindow: string;

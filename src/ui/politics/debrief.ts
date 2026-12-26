@@ -1,5 +1,4 @@
 import {
-  describeConcession,
   describeLeftOut,
   describeWindow,
   formatBillions,
@@ -16,8 +15,9 @@ import {
   type VehicleChoice,
 } from '../../engine';
 import { h } from '../dom';
-import { assessmentDisplay, linkDisplay } from './adapter';
-import type { ReasonDisplay } from './display';
+import { assessmentDisplay, concessionDisplay, linkDisplay } from './adapter';
+import type { LinkDisplay, ListDisplay, ReasonDisplay, StepDisplay } from './display';
+import { stepItems } from './gate-strip';
 import { ratingEl, sourceList } from './stance-line';
 import { formatDate } from './text';
 
@@ -26,45 +26,64 @@ export interface DebriefActions {
   onLoad(ids: string[], kind: 'overlap' | 'restore'): void;
 }
 
-/** Every failing step, grouped by step in institution order: "1. Senate: … 2. President: …". */
-function reasonList(reasons: ReasonDisplay[]): HTMLElement {
-  const groups: { gate: string; items: ReasonDisplay[] }[] = [];
-  for (const r of reasons) {
-    const last = groups[groups.length - 1];
-    if (last && last.gate === r.gate) last.items.push(r);
-    else groups.push({ gate: r.gate, items: [r] });
-  }
-  return h(
-    'ol',
-    { class: 'debrief-reasons' },
-    groups.map((g) =>
-      h(
-        'li',
-        null,
-        h('span', { class: 'reason-gate' }, `${g.gate}: `),
-        g.items.map((item, i) => [i ? ' ' : '', item.text]),
-        (() => {
-          const sources = g.items.flatMap((i) => i.sources);
-          const seen = new Set<string>();
-          const unique = sources.filter((s) => !seen.has(s.text) && seen.add(s.text));
-          return unique.length > 0 && h('span', { class: 'reason-sources' }, sourceList(unique));
-        })(),
-      ),
+/** A sentence around a list of options: the lead, the options as bullets, then any tail. */
+function listEl(list: ListDisplay): HTMLElement[] {
+  const out: HTMLElement[] = [
+    h('p', { class: 'reason-lead' }, list.lead),
+    h(
+      'ul',
+      { class: 'reason-items' },
+      list.items.map((item) => h('li', null, item.text, item.mark ? h('span', { class: 'item-mark' }, ` (${item.mark})`) : '')),
     ),
-  );
+  ];
+  if (list.tail) out.push(h('p', { class: 'reason-tail' }, list.tail));
+  return out;
+}
+
+function reasonEls(reason: ReasonDisplay): HTMLElement[] {
+  return reason.list ? listEl(reason.list) : [h('p', null, reason.text)];
+}
+
+function uniqueSources(reasons: ReasonDisplay[]): LinkDisplay[] {
+  const seen = new Set<string>();
+  return reasons.flatMap((r) => r.sources).filter((s) => !seen.has(s.text) && !!seen.add(s.text));
+}
+
+/**
+ * Every failing step, in order, each collapsed under its rating ("Senate (60): Long shot ▸"), with
+ * its reasons and its sources inside (ux P2-4). Steps that have a path have nothing to explain.
+ */
+function whySteps(steps: StepDisplay[]): HTMLElement[] {
+  return steps
+    .filter((step) => step.reasons.length > 0)
+    .map((step) => {
+      const sources = uniqueSources(step.reasons);
+      return h(
+        'details',
+        { class: 'why-step' },
+        h('summary', null, h('span', { class: 'reason-gate' }, `${step.label}: `), ratingEl(step.rating)),
+        h('div', { class: 'why-step-body' }, step.reasons.flatMap(reasonEls), sources.length > 0 && h('p', { class: 'reason-sources' }, sourceList(sources))),
+      );
+    });
 }
 
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
 /**
- * The debrief (synthesis §1 step 5, §4.5): the verdict and every reason, the most ambitious plan
- * every needed signer is at least open to, what each side would have to accept (always in pairs,
- * fixed order, then both), and when the blocked pieces could pass.
+ * The debrief (synthesis §1 step 5, §4.5), in the order a non-specialist reads it (ux P2-4, lead
+ * decision): the verdict and its steps; the pictures (the balance of asks and the seat charts, which
+ * the layer places in `slots.visuals`); what each side needs (`slots.needs`); the most ambitious plan
+ * every needed signer is at least open to, and what each side would have to accept (always in pairs,
+ * fixed order, then both); then every reason, collapsed per step; and when the blocked pieces could pass.
  */
 export function createDebrief(index: DatasetIndex, p: Politics, actions: DebriefActions, emptyText: string) {
   const copy = p.content.copy;
   const { nearYear, longYear } = index;
-  const el = h('div', { class: 'debrief' });
+  const head = h('div', { class: 'debrief-head' });
+  const visuals = h('div', { class: 'debrief-visuals' });
+  const needs = h('div', { class: 'debrief-needs' });
+  const rest = h('div', { class: 'debrief-rest' });
+  const el = h('div', { class: 'debrief' }, head, visuals, needs, rest);
   // overlapPlan and whatItWouldTake depend only on the vehicle, so they're computed once per vehicle.
   const cache = new Map<VehicleChoice, { overlap: OverlapPlan; take: Concession[] }>();
   let restoreIds: string[] | null = null;
@@ -91,9 +110,16 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
     const empty = selection.size === 0;
     const sameAsPlan = overlap.ids.length === selection.size && overlap.ids.every((id) => selection.has(id));
 
-    // ---- Verdict and why
-    const reasons = view.steps.flatMap((step) => step.reasons);
-    const why = !empty && reasons.length > 0 && h('section', { class: 'pol-section' }, h('h3', null, copy.debriefWhy), reasonList(reasons));
+    // ---- Verdict, and the steps as in the gate strip (which the panel covers on phones)
+    head.replaceChildren(
+      empty ? h('p', { class: 'debrief-verdict is-empty' }, emptyText) : h('p', { class: 'debrief-verdict' }, view.verdict),
+      empty ? '' : h('ol', { class: 'gates debrief-steps', 'aria-label': copy.viewLaw }, stepItems(view)),
+      // When the bill alone sets the rating, say what it can't carry right away: the pictures below
+      // rate only what the bill can carry.
+      !empty && view.cap ? h('p', { class: 'debrief-cap' }, view.cap) : '',
+      empty ? '' : h('p', { class: view.stale ? 'asof is-stale' : 'asof' }, view.asOf),
+    );
+    visuals.hidden = needs.hidden = empty;
 
     // ---- The overlap plan
     // "Back to my plan" stays until the player acts: they click it or change the plan by hand. Loading
@@ -130,15 +156,16 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
     });
     const titles = overlap.ids.map((id) => index.optionsById.get(id)?.title ?? id);
     const planList = (names: string[]) => {
-      if (names.length <= SHOWN + 1 || showAll) return h('p', { class: 'plan-names' }, names.join(' · '));
+      const items = (list: string[]) => list.map((n) => h('li', null, n));
+      if (names.length <= SHOWN + 1 || showAll) return h('ul', { class: 'plan-names' }, items(names));
       const more = h('button', { type: 'button', class: 'link-btn plan-more', 'aria-expanded': 'false' }, `and ${names.length - SHOWN} more`, h('span', { class: 'caret', 'aria-hidden': 'true' }, ' ▸'));
       more.addEventListener('click', () => {
         showAll = true;
-        const full = h('p', { class: 'plan-names', tabindex: '-1' }, names.join(' · '));
-        more.parentElement?.replaceWith(full);
+        const full = h('ul', { class: 'plan-names', tabindex: '-1' }, items(names));
+        more.closest('ul')?.replaceWith(full);
         full.focus({ preventScroll: true }); // the button is gone: keep focus in place
       });
-      return h('p', { class: 'plan-names' }, `${names.slice(0, SHOWN).join(' · ')} · `, more);
+      return h('ul', { class: 'plan-names' }, items(names.slice(0, SHOWN)), h('li', { class: 'plan-more-item' }, more));
     };
     const overlapView = assessmentDisplay(p, index, overlap.assessment);
     const compareTable = h(
@@ -189,17 +216,15 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
         'ul',
         { class: 'concessions' },
         take.map((c) => {
-          const d = describeConcession(p, index, c);
-          return h(
-            'li',
-            null,
-            h('strong', null, d.heading),
-            ` → +${formatBillions(c.added.near)} in ${nearYear}, +${formatBillions(c.added.long)} in ${longYear}`,
-            c.asks.length > 0 && h('span', { class: 'reason-sources' }, d.asks),
-          );
+          const d = concessionDisplay(p, index, c, selection);
+          return h('li', null, h('p', { class: 'concession-head' }, h('strong', null, d.heading)), h('p', { class: 'concession-added' }, d.added), d.asks && h('div', { class: 'concession-asks' }, listEl(d.asks)));
         }),
       ),
     );
+
+    // ---- Why: every failing step, collapsed
+    const steps = whySteps(view.steps);
+    const whySection = !empty && steps.length > 0 && h('section', { class: 'pol-section debrief-why' }, h('h3', null, copy.debriefWhy), steps);
 
     // ---- When the rest could pass
     const windows = windowsFor(p, a.ruledOutAreas);
@@ -227,25 +252,17 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
         ),
       );
 
-    el.replaceChildren(
-      empty ? h('p', { class: 'debrief-verdict is-empty' }, emptyText) : h('p', { class: 'debrief-verdict' }, view.verdict),
-      empty ? '' : h('p', { class: view.stale ? 'asof is-stale' : 'asof' }, view.asOf),
-      why || '',
-      overlapSection,
-      takeSection,
-      whenSection || '',
-    );
+    rest.replaceChildren(overlapSection, takeSection, whySection || '', whenSection || '');
   }
 
   return {
     el,
     render,
+    /** Where the layer puts the balance of asks and the seat charts, and the ledger: they're built once. */
+    slots: { visuals, needs },
     /** Forget a pending "Back to my plan" (e.g. the player changed the plan by hand). */
     clearRestore() {
       restoreIds = null;
-    },
-    get restoreIds() {
-      return restoreIds;
     },
   };
 }

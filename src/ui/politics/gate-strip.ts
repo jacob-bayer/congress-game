@@ -12,6 +12,18 @@ export interface GateStripLabels {
   why: string;
 }
 
+/** The steps as list items, "Bill: No path in 2027", "House: not reached": the strip and the debrief share them. */
+export function stepItems(a: AssessmentDisplay): HTMLElement[] {
+  return a.steps.map((step) =>
+    h(
+      'li',
+      { class: `gate${step.kind === 'bill' ? ' is-bill' : ''}${step.reached ? '' : ' is-not-reached'}` },
+      h('span', { class: 'gate-name' }, `${step.label}: `),
+      step.reached ? ratingEl(step.rating) : h('span', { class: 'gate-skip' }, a.notReached),
+    ),
+  );
+}
+
 /**
  * One line in the sticky scoreboard, updated on every tick (synthesis §1 step 4):
  * "COULD IT PASS?  House: Has a path · Senate (60): Needs a trade · President: Long shot → Long shot  Why ▸".
@@ -54,16 +66,7 @@ export function createGateStrip(labels: GateStripLabels, onWhy: (button: HTMLBut
     update(a: AssessmentDisplay) {
       prompt.hidden = true;
       gates.hidden = overall.hidden = asOf.hidden = false;
-      gates.replaceChildren(
-        ...a.steps.map((step) =>
-          h(
-            'li',
-            { class: `gate${step.kind === 'bill' ? ' is-bill' : ''}${step.reached ? '' : ' is-not-reached'}` },
-            h('span', { class: 'gate-name' }, `${step.label}: `),
-            step.reached ? ratingEl(step.rating) : h('span', { class: 'gate-skip' }, a.notReached),
-          ),
-        ),
-      );
+      gates.replaceChildren(...stepItems(a));
       overall.replaceChildren(
         h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'),
         h('span', { class: 'visually-hidden' }, 'Overall: '),

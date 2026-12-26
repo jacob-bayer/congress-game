@@ -1,12 +1,15 @@
 import {
   assessOption,
   cellsFor,
+  describeConcession,
   describeReason,
+  formatBillions,
   eligibilityFor,
   optionNotes,
   type Actor,
   type Assessment,
   type Cell,
+  type Concession,
   type DatasetIndex,
   type Politics,
   type Rating,
@@ -26,7 +29,7 @@ import {
   wantedBy,
 } from '../../engine';
 import type { ChamberSeatsDisplay, LedgerDisplay, LedgerRowDisplay } from './trades';
-import type { ActorDisplay, AssessmentDisplay, CellDisplay, LinkDisplay, OptionDisplay, RatingDisplay, ReasonDisplay, StepDisplay } from './display';
+import type { ActorDisplay, AssessmentDisplay, CellDisplay, ConcessionDisplay, LinkDisplay, ListDisplay, OptionDisplay, RatingDisplay, ReasonDisplay, StepDisplay } from './display';
 import { fill, formatDate } from './text';
 
 /**
@@ -83,9 +86,61 @@ export function cellDisplay(p: Politics, cell: Cell): CellDisplay {
   return display;
 }
 
+/**
+ * Splits a content template at one list placeholder and fills each side with `render`, so the list
+ * between them can be drawn as bullets. The words are still content's, filled by the engine.
+ */
+function splitAround(template: string, name: string, render: (part: string) => string): { lead: string; tail: string } | null {
+  const at = template.indexOf(`{${name}}`);
+  if (at < 0) return null;
+  const tail = render(template.slice(at + name.length + 2)).trim();
+  return { lead: render(template.slice(0, at)).trim(), tail: /^[.,;:]?$/.test(tail) ? '' : tail };
+}
+
+const optionTitle = (index: DatasetIndex, id: string) => index.optionsById.get(id)?.title ?? id;
+
 export function reasonDisplay(p: Politics, index: DatasetIndex, gate: string, reason: Reason): ReasonDisplay {
   const d = describeReason(p, index, reason);
-  return { gate, text: d.text, sources: d.sources.map(linkDisplay) };
+  const display: ReasonDisplay = { gate, text: d.text, sources: d.sources.map(linkDisplay) };
+  // Two or more option titles read better as bullets (ux P2-4): the same sentence, split around them.
+  for (const [name, param] of Object.entries(reason.params)) {
+    if (param.type !== 'options' || param.ids.length < 2) continue;
+    const reasons = p.content.reasons;
+    const parts = splitAround(reasons[reason.template], name, (part) =>
+      describeReason({ ...p, content: { ...p.content, reasons: { ...reasons, [reason.template]: part } } }, index, reason).text,
+    );
+    if (parts) display.list = { ...parts, items: param.ids.map((id) => ({ text: optionTitle(index, id) })) };
+    break;
+  }
+  return display;
+}
+
+/**
+ * "What it would take", one row: the parties' concession, what it adds over the most ambitious plan
+ * (ux P2-5: say what the "+$" figure is), and their asks as bullets, each marked when the player's
+ * plan already has it or a bigger option in the plan includes it.
+ */
+export function concessionDisplay(p: Politics, index: DatasetIndex, c: Concession, selection: Selection): ConcessionDisplay {
+  const copy = p.content.copy;
+  const d = describeConcession(p, index, c);
+  // Contained, as the budget list words it ("Already included in …"): the plan's option lists this one
+  // and not the other way round. Options that list each other only overlap (one replaces the other).
+  const lists = (a: string, b: string) => index.includes.get(a)?.has(b) ?? false;
+  const covered = (id: string) => [...selection].some((s) => lists(s, id) && !lists(id, s));
+  let asks: ListDisplay | null = null;
+  if (c.asks.length > 0) {
+    const parts = splitAround(copy.concessionAsks, 'asks', (part) => describeConcession({ ...p, content: { ...p.content, copy: { ...copy, concessionAsks: part } } }, index, c).asks);
+    const items = c.asks.map((id) => {
+      const mark = selection.has(id) ? copy.concessionInPlan : covered(id) ? copy.concessionCoveredByPlan : undefined;
+      return mark ? { text: optionTitle(index, id), mark } : { text: optionTitle(index, id) };
+    });
+    asks = parts ? { ...parts, items } : { lead: d.asks, items: [], tail: '' };
+  }
+  return {
+    heading: d.heading,
+    added: fill(copy.concessionAdded, { near: formatBillions(c.added.near), nearYear: index.nearYear, long: formatBillions(c.added.long), longYear: index.longYear }),
+    asks,
+  };
 }
 
 /**

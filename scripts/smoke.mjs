@@ -543,6 +543,39 @@ try {
       const reset = await dp.evaluate(() => ({ value: document.getElementById('wanted-filter').value, hidden: [...document.querySelectorAll('.option')].filter((o) => o.offsetParent === null).length, focus: document.activeElement?.id }));
       same(reset, { value: '', hidden: 0, focus: 'wanted-filter' }, '"Show all options" clears the filter');
     }
+
+    // P2-4 and P2-5: the debrief reads verdict → pictures → what each side needs → most ambitious plan →
+    // what it would take → why (collapsed per step, options as bullets); the "+$" figure says what it is.
+    await dp.goto(`${base}#s=o1.o4.o5.d1.h4.h5.h6.h7.h15.h9.h17.h14.s5.s10&v=law`);
+    await dp.waitForSelector('.stance');
+    await openDebrief();
+    const debrief = await dp.evaluate(() => {
+      const d = document.getElementById('debrief');
+      const heads = [...d.querySelectorAll('.pol-section > h3')];
+      const parts = [
+        ['verdict', d.querySelector('.debrief-verdict')],
+        ['balance', d.querySelector('.debrief-visuals .balance')],
+        ['seats', d.querySelector('.debrief-visuals .seat-chart')],
+        ['needs', d.querySelector('.debrief-needs .ledger-rows')],
+        ...heads.map((h) => [h.textContent, h]),
+      ].filter(([, el]) => el);
+      const ordered = parts.every(([, el], i) => i === 0 || parts[i - 1][1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const steps = [...d.querySelectorAll('.debrief-why details.why-step')];
+      return {
+        order: parts.map(([name]) => name),
+        ordered,
+        steps: steps.map((s) => ({ open: s.open, rated: !!s.querySelector('summary .rating') })),
+        bullets: d.querySelectorAll('.debrief-why .reason-items li').length,
+        added: [...d.querySelectorAll('.concession-added')].map((p) => p.textContent),
+        marks: [...d.querySelectorAll('.concession-asks .item-mark')].map((m) => m.textContent.trim()),
+      };
+    });
+    check(debrief.ordered && debrief.order.slice(0, 4).join() === 'verdict,balance,seats,needs', `the debrief puts the pictures and what each side needs first: ${JSON.stringify(debrief.order)}`);
+    check(debrief.steps.length > 0 && debrief.steps.every((s) => !s.open && s.rated) && debrief.bullets > 0, `"Why" has one collapsed, rated block per failing step, with options as bullets (${debrief.steps.length} steps, ${debrief.bullets} bullets)`);
+    check(debrief.added.length > 0 && debrief.added.every((t) => !t.startsWith('+') && / more in /.test(t)), `"What it would take" says what its figures are: "${debrief.added[0]}"`);
+    check(debrief.marks.some((m) => /your plan/.test(m)), `asks already in the plan are marked: ${JSON.stringify([...new Set(debrief.marks)])}`);
+    await dp.keyboard.press('Escape');
+    await dp.waitForTimeout(200);
     await dp.close();
 
     // ---- stance: the glyph key, glyph tooltips, the all-unknown line and the "Where they stand" table (shipped data)

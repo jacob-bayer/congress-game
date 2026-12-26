@@ -59,13 +59,16 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   const trades = h('section', { class: 'trades law-only', 'aria-label': copy.ledgerTitle }, ledger.el);
   const debriefLedger = createLedger((id) => actions.onAdd(id), { id: 'ledger-debrief' });
   const seatChart = createSeatChart();
-  const debriefTrades = h('div', { class: 'debrief-trades' }, debriefLedger.el, seatChart.el);
-  debriefSheet.body.append(debriefTrades);
+  // In the debrief the pictures come first (ux P2-4): the ledger's balance of asks moves up beside the
+  // seat charts, and the ledger's rows follow as "What each side needs". The ledger still updates its
+  // own balance element wherever it sits.
+  const debriefBalance = debriefLedger.el.querySelector<HTMLElement>('.balance');
+  debrief.slots.visuals.append(...(debriefBalance ? [debriefBalance] : []), seatChart.el);
+  debrief.slots.needs.append(debriefLedger.el);
   const renderTrades = () => {
     if (!assessment) return;
     const empty = selection.size === 0;
     trades.hidden = empty;
-    debriefTrades.hidden = empty;
     if (empty) return;
     const d = ledgerDisplay(p, index, selection, assessment.vehicle);
     ledger.update(d);
