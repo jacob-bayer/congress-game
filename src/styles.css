@@ -524,6 +524,16 @@ a {
 .swatch-empty {
   background: var(--empty);
 }
+/* Touch screens: room above "Could this pass?" for its 44px hit area (see .link-btn), so it never
+   covers the bottom of Reset and Copy link; below, the hit area stops inside the scoreboard. */
+@media (pointer: coarse) {
+  .scoreboard .split .split-link {
+    margin-top: 12px;
+  }
+  .scoreboard .split-link::after {
+    bottom: -8px;
+  }
+}
 /* Tablet widths: a little more room for the grids, so their titles stay on one line at 810-834px
    (iPad portrait) instead of shrinking the boxes below MIN_READABLE_SCALE (scoreboard.ts). The
    split column still fits "100%" beside a two-line label. */
@@ -1227,6 +1237,29 @@ a {
 }
 .link-btn[aria-expanded='true'] .caret {
   transform: rotate(90deg);
+}
+/* Touch screens: the stand-alone link buttons get an invisible hit area about 44px tall (P2-13),
+   drawn by a pseudo-element so nothing moves. It reaches 5px sideways, less than half the " · "
+   between two of them. Links inside sentences keep their size (the per-option "Why" pads itself). */
+@media (pointer: coarse) {
+  .view-link,
+  .gate-why,
+  .vehicle-meta .link-btn {
+    position: relative;
+  }
+  .view-link::after,
+  .gate-why::after,
+  .vehicle-meta .link-btn::after {
+    content: '';
+    position: absolute;
+    inset: -13px -5px;
+  }
+  /* The view toggle can wrap right under "Why", and "Check my plan" sits under the vehicle box's
+     links: stop 4px below them, within the gap. */
+  .gate-why::after,
+  .vehicle-meta .link-btn::after {
+    bottom: -4px;
+  }
 }
 
 /* The entry point in "Your budget": one quiet line under the split, and the same in the completion panel. */

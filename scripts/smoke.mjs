@@ -530,6 +530,23 @@ try {
     const tall = await stuck(1100);
     check(tall.scoreboard === 'sticky' && !tall.compact, `at 1280x1100 the full scoreboard stays sticky: ${JSON.stringify(tall)}`);
     await sp.close();
+
+    // Touch screens (iPad): "Could this pass?" answers taps well above and below its text, and its
+    // hit area doesn't cover Reset or Copy link above it.
+    const touch = await browser.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true });
+    const tp2 = await touch.newPage();
+    tp2.on('pageerror', (e) => errors.push(e.message));
+    await tp2.goto(`${base}#s=d1`);
+    await tp2.waitForSelector('.option');
+    const taps = await tp2.evaluate(() => {
+      const link = document.querySelector('.split-link').getBoundingClientRect();
+      const reset = document.querySelector('.scoreboard .actions .btn:not(.view-plan)').getBoundingClientRect();
+      const at = (x, y) => document.elementFromPoint(x, y)?.closest('button')?.className ?? '';
+      const x = link.left + link.width / 2;
+      return { above: at(x, link.top - 10), below: at(x, link.bottom + 6), resetBottom: at(reset.left + reset.width / 2, reset.bottom - 1) };
+    });
+    check(/split-link/.test(taps.above) && /split-link/.test(taps.below) && taps.resetBottom === 'btn', `on a touch screen "Could this pass?" takes taps around its text, not Reset's: ${JSON.stringify(taps)}`);
+    await touch.close();
   }
 
   same(errors, [], 'no page errors');
