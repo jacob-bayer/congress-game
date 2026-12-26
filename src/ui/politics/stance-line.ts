@@ -36,9 +36,15 @@ export function reasonEl(tag: 'p' | 'li', reason: ReasonDisplay, extraClass = ''
   );
 }
 
+/** "House Democrats: Opposes", plus the evidence for "our read" cells: what a glyph means, in words. */
+export function cellText(cell: CellDisplay): string {
+  return `${cell.actor.label}: ${cell.stanceLabel}${cell.inferred && cell.evidence ? ` (${cell.evidence})` : ''}`;
+}
+
 /**
  * The glyph line, grouped by institution: "President ○ · House D ● R ○ · Senate D ● R ◐". Screen
- * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations.
+ * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations; a
+ * pointer hovering over an actor gets the same words as a tooltip.
  */
 export function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement {
   const groups = new Map<string, CellDisplay[]>();
@@ -58,10 +64,10 @@ export function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListE
         members.map((cell) =>
           h(
             'span',
-            { class: 'stance-actor' },
+            { class: 'stance-actor', title: cellText(cell) },
             solo ? null : h('span', { 'aria-hidden': 'true' }, cell.actor.short),
             stanceGlyph(cell.stance, { inferred: cell.inferred }),
-            h('span', { class: 'visually-hidden' }, `${cell.actor.label}: ${cell.stanceLabel}${cell.inferred && cell.evidence ? ` (${cell.evidence})` : ''}.`),
+            h('span', { class: 'visually-hidden' }, `${cellText(cell)}.`),
           ),
         ),
       );

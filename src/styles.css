@@ -1885,6 +1885,26 @@ html.has-sheet {
   color: var(--link);
 }
 
+/* The same key in the vehicle box, below everything else in it, so the row glyphs never need a guess. */
+.vehicle-line > .stance-key {
+  order: 1;
+  grid-column: 1 / -1;
+}
+.stance-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule-soft);
+}
+.stance-key .stand-legend {
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text);
+}
+
 /* ---------- "How we rate" ---------- */
 
 .method p,

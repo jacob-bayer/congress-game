@@ -366,6 +366,19 @@ try {
     await page.evaluate((h) => (location.hash = h), planPart);
     await page.waitForTimeout(150);
     same(await liveText(), 'Your budget', 'a hash change back to "Your budget" is announced');
+
+    // ---- stance: the glyph key, glyph tooltips, the all-unknown line and the "Where they stand" table (shipped data)
+    {
+      const sp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      sp.on('pageerror', (e) => errors.push(e.message));
+      await sp.goto(`${base}#s=o1&v=law`);
+      await sp.waitForSelector('.stance');
+      const key = await sp.$$eval('.vehicle-line .stance-key li', (ls) => ls.map((l) => l.textContent.trim()));
+      check(key.length >= 5 && (await sp.isVisible('.vehicle-line .stance-key')), `the vehicle box shows the glyph key: ${JSON.stringify(key)}`);
+      const titles = await sp.$$eval('.stance .stance-actor', (as) => as.map((a) => a.title));
+      check(titles.length > 0 && titles.every((t) => /^[^:]+: \S/.test(t)), `every glyph has a tooltip in words (${titles.length}, e.g. "${titles[0]}")`);
+      await sp.close();
+    }
   }
 
   same(errors, [], 'no page errors');

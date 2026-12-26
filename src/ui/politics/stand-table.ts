@@ -2,10 +2,17 @@ import { h } from '../dom';
 import type { ActorDisplay, CellDisplay } from './display';
 import { stanceGlyph } from './glyphs';
 
+/** One entry of the glyph key: "● Wants / Open to". */
+export interface LegendItem {
+  stance: string;
+  label: string;
+  inferred?: boolean;
+}
+
 export interface StandTableDisplay {
   /** "Positions as of …", the method summary, etc. */
   intro: string[];
-  legend: { stance: string; label: string; inferred?: boolean }[];
+  legend: LegendItem[];
   /** Column header for the area column, e.g. "Policy area". */
   areaHeading: string;
   actors: ActorDisplay[];
@@ -26,16 +33,24 @@ function cell(c: CellDisplay): HTMLElement {
   );
 }
 
+function legendList(items: LegendItem[], attrs: Record<string, string>): HTMLUListElement {
+  return h('ul', { class: 'stand-legend', ...attrs }, items.map((l) => h('li', null, stanceGlyph(l.stance, { inferred: l.inferred }), l.label)));
+}
+
+/**
+ * The glyph key on its own, for the vehicle box: "WHERE THEY STAND ● Wants / Open to ◐ Divided …".
+ * The label repeats the one on every option row, so the key reads as the key to those lines.
+ */
+export function renderStanceKey(label: string, items: LegendItem[]): HTMLElement {
+  return h('div', { class: 'stance-key' }, h('span', { class: 'pol-label', 'aria-hidden': 'true' }, label), legendList(items, { 'aria-label': `${label}: key` }));
+}
+
 /** The full "Where they stand" table: one row per policy area, one column per actor in the fixed order. */
 export function renderStandTable(d: StandTableDisplay): DocumentFragment {
   const frag = document.createDocumentFragment();
   frag.append(
     ...d.intro.map((p) => h('p', null, p)),
-    h(
-      'ul',
-      { class: 'stand-legend', 'aria-label': 'Key' },
-      d.legend.map((l) => h('li', null, stanceGlyph(l.stance, { inferred: l.inferred }), l.label)),
-    ),
+    legendList(d.legend, { 'aria-label': 'Key' }),
     h(
       'div',
       { class: 'stand-wrap', tabindex: '0', role: 'region', 'aria-label': d.areaHeading },

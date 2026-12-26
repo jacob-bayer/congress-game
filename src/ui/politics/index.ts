@@ -21,7 +21,7 @@ import { createCompactGates, createGateStrip } from './gate-strip';
 import { renderMethod } from './method';
 import { createSheet } from './sheet';
 import { createStanceBlock } from './stance-line';
-import { renderStandTable, type StandTableDisplay } from './stand-table';
+import { renderStanceKey, renderStandTable, type LegendItem, type StandTableDisplay } from './stand-table';
 import { fill, formatDate } from './text';
 import { createLedger, createSeatChart } from './trades';
 import { createVehicleLine } from './vehicle-line';
@@ -137,6 +137,13 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       onCheck: (b) => openDebrief(b),
     },
   );
+  // The glyph key ("● Wants / Open to …"), drawn last in the vehicle box (CSS order), so the row
+  // glyphs are readable without opening the table.
+  const legend: LegendItem[] = [
+    ...STANCES.filter((s) => s !== 'open').map((s) => ({ stance: s, label: s === 'wants' ? `${p.content.stances.wants.label} / ${p.content.stances.open.label}` : p.content.stances[s].label })),
+    { stance: 'opposes', label: p.content.evidence.inferred, inferred: true },
+  ];
+  vehicleLine.el.append(renderStanceKey(copy.tableTitle, legend));
 
   // ---- One stance block per option, placed by sections.ts after the option's label
   const blocks = new Map<string, { block: ReturnType<typeof createStanceBlock>; row: HTMLElement; key: string }>();
@@ -193,10 +200,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     }
     return {
       intro: [p.checkedOn ? fill(copy.positionsAsOf, { date: formatDate(p.checkedOn) }) : '', copy.optionAloneFooter].filter(Boolean),
-      legend: [
-        ...STANCES.filter((s) => s !== 'open').map((s) => ({ stance: s, label: s === 'wants' ? `${p.content.stances.wants.label} / ${p.content.stances.open.label}` : p.content.stances[s].label })),
-        { stance: 'opposes', label: p.content.evidence.inferred, inferred: true },
-      ],
+      legend,
       areaHeading: copy.tableArea,
       actors: p.actors.map((a) => ({ role: a.role, label: a.label, group: a.group ?? a.shortLabel, short: a.shortLabel })),
       rows,
