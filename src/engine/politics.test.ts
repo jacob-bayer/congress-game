@@ -299,6 +299,18 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     expect(minority).toMatchObject({ standing: 'divided', share: 'part', rating: 'path' });
     expect(describeLedgerRow(p, ix, minority, 'sixty-vote-bill').shortfall).toBe('No more asks needed');
   });
+  it("a side the bill doesn't need is named as such, with one template for every side (ux P3 #11)", () => {
+    const sixty = tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
+    expect(sixty.filter((r) => !r.needed).map((r) => describeLedgerRow(p, ix, r, 'sixty-vote-bill').notNeeded)).toEqual([
+      'House Republicans: not needed to pass the House on a bipartisan bill.',
+    ]);
+    const recon = tradeLedger(p, ix, pick(['p9'], ix), 'reconciliation');
+    expect(recon.filter((r) => !r.needed).map((r) => describeLedgerRow(p, ix, r, 'reconciliation').notNeeded)).toEqual([
+      'House Republicans: not needed to pass the House on a reconciliation bill.',
+      'Senate Republicans: not needed to pass the Senate on a reconciliation bill.',
+    ]);
+    expect(describeLedgerRow(p, ix, row(sixty, 'senate-minority'), 'sixty-vote-bill').notNeeded).toBeNull();
+  });
   it('a rules-out is not offsettable: no suggestions', () => {
     const pres = row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president');
     expect(pres).toMatchObject({ standing: 'ruled-out', ruledOut: ['p9'], suggestions: [] });

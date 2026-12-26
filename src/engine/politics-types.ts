@@ -307,6 +307,8 @@ export interface PoliticsCopy {
   ledgerHeldNone: string;
   /** `{actor}` (in-sentence label): every option the side wants is already in the plan. */
   ledgerHeldAllIn: string;
+  /** `{actor}`, `{chamber}`, `{vehicle}` (forms): a side whose votes the bill doesn't need, listed after the needed ones. */
+  ledgerNotNeeded: string;
   balanceTitle: string;
   /** `{party}`, `{count}` */
   balanceLabel: string;

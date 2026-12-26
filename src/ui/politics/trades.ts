@@ -82,6 +82,8 @@ export interface LedgerDisplay {
   rows: LedgerRowDisplay[];
   /** What each glyph in the rows means: the standings present, in a fixed order. */
   key: { standing: string; label: string }[];
+  /** One muted line per side whose votes this bill doesn't need ("House Republicans: not needed to pass the House on …"). */
+  notNeeded: string[];
   balance: BalanceDisplay;
 }
 
@@ -128,7 +130,7 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
     update(d: LedgerDisplay) {
       setText(heading, d.title);
       balance.update(d.balance);
-      const fingerprint = JSON.stringify([d.rows, d.key]);
+      const fingerprint = JSON.stringify([d.rows, d.key, d.notNeeded]);
       if (fingerprint === lastKey) return;
       lastKey = fingerprint;
       key.replaceChildren(...d.key.map((k) => h('span', null, standingGlyph(k.standing), ` ${k.label}`)));
@@ -151,6 +153,7 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
             suggestRow(d.reopensLabel, row.reopening, ' is-reopening'),
           ),
         ),
+        ...d.notNeeded.map((line) => h('li', { class: 'ledger-row is-not-needed' }, h('p', { class: 'ledger-line' }, line))),
       );
     },
   };

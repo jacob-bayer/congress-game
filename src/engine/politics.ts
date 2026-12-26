@@ -879,9 +879,18 @@ function describeHeld(p: Politics, index: DatasetIndex, row: LedgerRow, vehicle:
   return out.join(' ');
 }
 
+/** The line for a role the vehicle's gates don't count (only a minority can be one; ux P3 #11). */
+function describeNotNeeded(p: Politics, role: Role, vehicle: Vehicle): string {
+  const v = p.vehiclesById.get(vehicle)!;
+  const chamber = p.content.chambers[role.startsWith('house') ? 'house' : 'senate'];
+  return fill(p.content.copy.ledgerNotNeeded, (n, form) =>
+    n === 'actor' ? p.actorsByRole.get(role)!.label : n === 'chamber' ? chamber : n === 'vehicle' ? (form === 'short' ? v.short : v.name) : undefined,
+  );
+}
+
 /**
  * A ledger row's lines, filled from content: what it opposes and gets, the shortfall, a rules-out, why
- * no suggestion is offered (`held`), and each suggestion's effects on other needed roles ("Then Senate
+ * no suggestion is offered (`held`), why a role isn't needed (`notNeeded`), and each suggestion's effects on other needed roles ("Then Senate
  * Democrats: 1 more ask needed"). `vehicle` is the bill the ledger was computed on.
  */
 export function describeLedgerRow(
@@ -895,6 +904,8 @@ export function describeLedgerRow(
   shortfall: string;
   rulesOut: string | null;
   held: string | null;
+  /** For a role the vehicle doesn't need: "House Republicans: not needed to pass the House on a bipartisan bill." */
+  notNeeded: string | null;
   suggestions: Array<{ id: string; effects: string[] }>;
 } {
   const { copy } = p.content;
@@ -909,6 +920,7 @@ export function describeLedgerRow(
     shortfall: settledText(p, row) ?? shortfallText(p, row.shortfall),
     rulesOut: row.ruledOut.length ? fill(copy.ledgerRulesOut, (n) => (n === 'actor' ? actor.inlineLabel : n === 'options' ? titles(index, row.ruledOut) : undefined)) : null,
     held: describeHeld(p, index, row, vehicle),
+    notNeeded: row.needed ? null : describeNotNeeded(p, row.role, vehicle),
     suggestions: row.suggestions.map((sug) => ({ id: sug.id, effects: sug.effects.map(effect) })),
   };
 }

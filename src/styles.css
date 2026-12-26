@@ -2098,6 +2098,10 @@ html.has-sheet {
   margin: 2px 0 0 18px;
   color: var(--text);
 }
+/* A side whose votes this bill doesn't need: one muted line, after the needed sides. */
+.ledger-row.is-not-needed {
+  color: var(--muted);
+}
 /* What the row glyphs mean (only the standings shown). */
 .ledger-key {
   display: flex;
