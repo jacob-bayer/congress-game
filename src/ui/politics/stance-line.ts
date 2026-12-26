@@ -11,6 +11,8 @@ export interface StanceLabels {
   why: string;
   /** "How we rate" */
   method: string;
+  /** "No public position found for any side": replaces the glyph line when every cell is unknown. */
+  none: string;
 }
 
 export function ratingEl(rating: RatingDisplay, short = false): HTMLElement {
@@ -36,9 +38,20 @@ export function reasonEl(tag: 'p' | 'li', reason: ReasonDisplay, extraClass = ''
   );
 }
 
+/** "House Democrats: Opposes", plus the evidence for "our read" cells: what a glyph means, in words. */
+export function cellText(cell: CellDisplay): string {
+  return `${cell.actor.label}: ${cell.stanceLabel}${cell.inferred && cell.evidence ? ` (${cell.evidence})` : ''}`;
+}
+
+/** True when no actor has a known position, so five "?" glyphs would say nothing (one line says it instead). */
+export function noKnownPositions(cells: readonly Pick<CellDisplay, 'stance'>[]): boolean {
+  return cells.length > 0 && cells.every((c) => c.stance === 'none');
+}
+
 /**
  * The glyph line, grouped by institution: "President ○ · House D ● R ○ · Senate D ● R ◐". Screen
- * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations.
+ * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations; a
+ * pointer hovering over an actor gets the same words as a tooltip.
  */
 export function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement {
   const groups = new Map<string, CellDisplay[]>();
@@ -58,10 +71,10 @@ export function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListE
         members.map((cell) =>
           h(
             'span',
-            { class: 'stance-actor' },
+            { class: 'stance-actor', title: cellText(cell) },
             solo ? null : h('span', { 'aria-hidden': 'true' }, cell.actor.short),
             stanceGlyph(cell.stance, { inferred: cell.inferred }),
-            h('span', { class: 'visually-hidden' }, `${cell.actor.label}: ${cell.stanceLabel}${cell.inferred && cell.evidence ? ` (${cell.evidence})` : ''}.`),
+            h('span', { class: 'visually-hidden' }, `${cellText(cell)}.`),
           ),
         ),
       );
@@ -101,8 +114,9 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
   const headingId = `${base}-h`;
   const line = h('div', { class: 'stance-line' }, h('span', { class: 'pol-label', id: headingId }, labels.heading));
   const why = linkButton(labels.why, () => {}, 'stance-why');
-  // "Why" alone is ambiguous in a list of 64 rows; screen readers hear which option it is about.
-  why.insertBefore(h('span', { class: 'visually-hidden' }, `: ${optionTitle}`), why.lastChild);
+  // "Why" alone is ambiguous in a list of 64 rows; screen readers hear which option it is about. A
+  // label, not hidden text: hidden text is absolutely positioned, so Chrome joins it with a stray space.
+  why.setAttribute('aria-label', `${labels.why}: ${optionTitle}`);
   const vehicle = h('p', { class: 'stance-vehicle', hidden: true });
   const info = h('p', { class: 'stance-note', hidden: true });
   const panel = h('div', { class: 'why-panel', id: `${base}-why` });
@@ -130,7 +144,8 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
     update(display: OptionDisplay) {
       current = display;
       panelDirty = true;
-      const next = glyphLine(display.cells, headingId);
+      // Five "?" in a row is noise (most rows, in places): one plain line instead, "Why ▸" still lists each actor.
+      const next = noKnownPositions(display.cells) ? h('span', { class: 'stance-none' }, labels.none) : glyphLine(display.cells, headingId);
       if (glyphs) glyphs.replaceWith(next);
       else line.insertBefore(next, null);
       glyphs = next;
