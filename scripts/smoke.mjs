@@ -514,6 +514,35 @@ try {
     // P3 #4: the phone bar's third row reads "Label: rating" and says "Needs trade", not "Trade".
     const compactText = await dp.evaluate(() => document.querySelector('.compact-gates')?.textContent ?? '');
     check(/^House: .+ · Senate \(.+\): .+ · President: .+$/.test(compactText) && !/(^|: )Trade\b/.test(compactText), `the phone bar names each step with its rating: "${compactText}"`);
+
+    // P1-3: the "wanted by" filter counts each side in the menu, hides groups and sections it leaves
+    // empty, and shows one empty state (with "Show all options") for any side with nothing listed.
+    await dp.goto(`${base}#s=o1&v=law`);
+    await dp.waitForSelector('.stance');
+    const filterRun = [];
+    let emptyRole = null;
+    for (const { value, label } of await dp.$$eval('#wanted-filter option', (os) => os.filter((o) => o.value).map((o) => ({ value: o.value, label: o.textContent })))) {
+      await dp.selectOption('#wanted-filter', value);
+      const r = await dp.evaluate(() => {
+        const shown = (el) => el.offsetParent !== null;
+        const options = [...document.querySelectorAll('.option')].filter(shown).length;
+        const bare = [...document.querySelectorAll('.category, .group')].filter((c) => shown(c) && ![...c.querySelectorAll('.option')].some(shown)).length;
+        const empty = document.querySelector('.filter-empty');
+        return { options, bare, empty: empty && shown(empty) ? empty.querySelector('p').textContent : null };
+      });
+      filterRun.push({ label, ...r });
+      if (r.options === 0) emptyRole ??= value;
+    }
+    check(
+      filterRun.every((r) => r.label.endsWith(`(${r.options})`) && r.bare === 0 && (r.options === 0) === (r.empty !== null) && (r.empty === null || r.empty.includes(r.label.replace(/ \(\d+\)$/, '')))),
+      `each side's count matches its rows, no empty group or section shows, and only a side with none gets the empty state: ${JSON.stringify(filterRun)}`,
+    );
+    if (emptyRole) {
+      await dp.selectOption('#wanted-filter', emptyRole);
+      await dp.click('.filter-empty button');
+      const reset = await dp.evaluate(() => ({ value: document.getElementById('wanted-filter').value, hidden: [...document.querySelectorAll('.option')].filter((o) => o.offsetParent === null).length, focus: document.activeElement?.id }));
+      same(reset, { value: '', hidden: 0, focus: 'wanted-filter' }, '"Show all options" clears the filter');
+    }
     await dp.close();
 
     // ---- stance: the glyph key, glyph tooltips, the all-unknown line and the "Where they stand" table (shipped data)

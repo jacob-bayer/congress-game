@@ -310,6 +310,10 @@ export interface PoliticsCopy {
   wantedBy: string;
   wantedFilter: string;
   filterAll: string;
+  /** `{actor}`: shown when no option is listed as wanted by the side picked in the filter. */
+  filterEmpty: string;
+  /** The button that clears the filter. */
+  filterShowAll: string;
   seatCaption: string;
   /** `{count}` */
   seatThreshold: string;

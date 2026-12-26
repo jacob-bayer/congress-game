@@ -1361,6 +1361,29 @@ a {
   font-weight: 600;
   color: var(--text);
 }
+/* "Show options wanted by": the empty state (one template for every side), and groups and sections
+   the filter leaves empty. */
+.filter-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  border: 1px dashed var(--rule);
+  background: var(--bg);
+}
+.filter-empty[hidden] {
+  display: none;
+}
+.filter-empty p {
+  margin: 0;
+  color: var(--text);
+}
+.view-law .group.is-filtered,
+.view-law .category.is-filtered {
+  display: none;
+}
 .vehicle-note {
   font-style: italic;
 }

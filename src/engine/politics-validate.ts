@@ -333,6 +333,8 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   wantedBy: [],
   wantedFilter: [],
   filterAll: [],
+  filterEmpty: ['actor'],
+  filterShowAll: [],
   seatCaption: [],
   seatThreshold: ['count'],
   debriefTake: [],
