@@ -321,8 +321,13 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   let session = entrySession() ?? newSession();
   const writeHistory = (mode: 'push' | 'replace') => {
     const url = shareUrl(currentHash());
-    if (mode === 'push') window.history.pushState({ [HISTORY_KEY]: session }, '', url);
-    else window.history.replaceState({ ...historyState(), [HISTORY_KEY]: session }, '', url);
+    if (mode === 'push') {
+      // Back and Forward between views then keep the scroll position, as the toggle does (scroll
+      // anchoring keeps the same rows in view); the browser's own restore would land elsewhere,
+      // since the other view's extra blocks change the page's height. Set on both entries.
+      window.history.scrollRestoration = 'manual';
+      window.history.pushState({ [HISTORY_KEY]: session }, '', url);
+    } else window.history.replaceState({ ...historyState(), [HISTORY_KEY]: session }, '', url);
   };
   // Mark the entry the page opened on, without touching its link.
   window.history.replaceState({ ...historyState(), [HISTORY_KEY]: session }, '', window.location.href);
