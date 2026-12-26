@@ -180,7 +180,8 @@ export function createSections(index: DatasetIndex, actions: SectionActions) {
         h(
           'div',
           { class: 'category-head' },
-          h('h2', { class: 'category-title', id: headingId }, category.title),
+          // Focusable from script: the phone jump bar moves focus here.
+          h('h2', { class: 'category-title', id: headingId, tabindex: '-1' }, category.title),
           h(
             'div',
             { class: 'col-head', 'aria-hidden': 'true' },

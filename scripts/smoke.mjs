@@ -1202,6 +1202,18 @@ async function fixBudget() {
     filtered.sections.includes(false) && JSON.stringify(filtered.chips) === JSON.stringify(filtered.sections) && filtered.current === 1 && emptyRow && budget.chips.every(Boolean) && budget.current === 1,
     `phone: the jump bar offers chips only for the sections on the page (filtered, emptied, then "Your budget"): ${JSON.stringify({ filtered, emptyRow, budget })}`,
   );
+  // P3-10: screen readers reach the chips (a labelled navigation, the current one marked); a jump
+  // moves focus to the section's heading, with no focus ring after a tap.
+  await jp.evaluate(() => window.scrollTo(0, document.getElementById('options').getBoundingClientRect().top + window.scrollY + 300));
+  await jp.waitForTimeout(300);
+  const nav = await jp.evaluate(() => {
+    const bar = document.querySelector('.jump-bar');
+    return { tag: bar.tagName, label: bar.getAttribute('aria-label'), hidden: !!bar.closest('[aria-hidden="true"]'), current: [...bar.querySelectorAll('[aria-current="true"]')].map((c) => c.textContent) };
+  });
+  await jp.locator('.jump-chip').last().click();
+  await jp.waitForTimeout(300);
+  nav.focus = await jp.evaluate(() => ({ heading: document.activeElement === document.querySelector('.category:last-of-type h2'), ring: document.activeElement.matches(':focus-visible') }));
+  check(nav.tag === 'NAV' && !!nav.label && !nav.hidden && nav.current.length === 1 && nav.focus.heading && !nav.focus.ring, `phone: the jump bar is a labelled navigation with the current chip marked, and a jump focuses the section heading: ${JSON.stringify(nav)}`);
   await jp.close();
 
   // P3-14: each "Use this instead" names its option for screen readers, after the visible words.

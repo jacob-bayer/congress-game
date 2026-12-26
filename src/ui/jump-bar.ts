@@ -2,23 +2,25 @@ import type { Category } from '../engine';
 import { h } from './dom';
 
 /**
- * O-3: a row of section chips for phones ("Domestic · Defense · Health …"), with the section on
- * screen marked. It lives in the compact bar and is hidden from screen readers, so the chips are a
- * touch and mouse shortcut, out of the tab order: keyboard and screen-reader users move by the
- * section headings. Buttons, not links: a link would replace the plan in the URL. Hidden by CSS on
- * wider screens. A section the page hides loses its chip.
+ * O-3: a row of section chips for phones ("Domestic · Defense · Health …"), in the compact bar, with
+ * the section on screen marked (`aria-current`). A labelled navigation that screen readers reach
+ * while the bar shows (ux-retest P3-10); the chips stay out of the tab order, since keyboard users
+ * move by the section headings and the skip link. A jump moves focus to the section's heading, so a
+ * screen reader carries on reading from there. Buttons, not links: a link would replace the plan in
+ * the URL. Hidden by CSS on wider screens. A section the page hides loses its chip.
  */
 export function createJumpBar(categories: readonly Category[], sections: readonly HTMLElement[]): HTMLElement {
   const chips = categories.map((category, i) => {
     const chip = h('button', { type: 'button', class: 'jump-chip', tabindex: '-1' }, category.shortTitle ?? category.title);
     chip.addEventListener('click', () => {
       // The page's scroll padding already clears the compact bar, this row included.
-      sections[i]!.scrollIntoView({ block: 'start' });
-      chip.blur();
+      const section = sections[i]!;
+      section.scrollIntoView({ block: 'start' });
+      section.querySelector<HTMLElement>('h2[tabindex]')?.focus({ preventScroll: true });
     });
     return chip;
   });
-  const bar = h('div', { class: 'jump-bar', 'aria-hidden': 'true' }, chips);
+  const bar = h('nav', { class: 'jump-bar', 'aria-label': 'Sections' }, chips);
 
   let current = -1;
   let frame = 0;
@@ -33,10 +35,15 @@ export function createJumpBar(categories: readonly Category[], sections: readonl
       if (!chips[i]!.hidden && section.getBoundingClientRect().top <= line) next = i;
     });
     if (next === current) return;
-    chips[current]?.classList.remove('is-current');
+    unmark();
     current = next;
     chips[current]?.classList.add('is-current');
+    chips[current]?.setAttribute('aria-current', 'true');
     revealCurrent();
+  };
+  const unmark = () => {
+    chips[current]?.classList.remove('is-current');
+    chips[current]?.removeAttribute('aria-current');
   };
   /** Scrolls the row so the current chip shows, a little in from the left. */
   const revealCurrent = () => {
@@ -62,7 +69,7 @@ export function createJumpBar(categories: readonly Category[], sections: readonl
     if (!changed) return;
     bar.classList.toggle('is-empty', chips.every((chip) => chip.hidden)); // the filter's empty state
     // Re-mark: the current section may be the one that went.
-    chips[current]?.classList.remove('is-current');
+    unmark();
     current = -1;
     schedule();
   });
