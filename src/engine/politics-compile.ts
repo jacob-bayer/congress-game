@@ -35,6 +35,12 @@ export class PoliticsError extends Error {
   }
 }
 
+/**
+ * The facts compilePolitics takes: the source manifest and context claims as compileDataset has
+ * already validated them, and positions.json and procedure.json as read (validated here).
+ */
+export type RawPoliticsFacts = Pick<PoliticsFacts, 'sources' | 'context'> & { positions: unknown; procedure: unknown };
+
 export interface CompileOptions {
   /** YYYY-MM-DD. Cells get `stale` flags against it; omit to skip staleness. */
   today?: string;
@@ -124,9 +130,11 @@ export function buildCellIndex(positions: Iterable<CompiledPosition>): Politics[
   return index;
 }
 
-export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, index: DatasetIndex, options: CompileOptions = {}): Politics {
-  const problems = [...validatePositions(facts.positions), ...validateProcedure(facts.procedure), ...validatePoliticsContent(content)];
+export function compilePolitics(rawFacts: RawPoliticsFacts, rawContent: unknown, index: DatasetIndex, options: CompileOptions = {}): Politics {
+  const problems = [...validatePositions(rawFacts.positions), ...validateProcedure(rawFacts.procedure), ...validatePoliticsContent(rawContent)];
   if (problems.length) throw new PoliticsError(problems);
+  const facts = rawFacts as PoliticsFacts;
+  const content = rawContent as PoliticsContent;
 
   const { positions: positionsFile, procedure } = facts;
   const sources = new Map<string, SourceEntry>(facts.sources.sources.map((s) => [s.id, s]));
