@@ -20,7 +20,7 @@ import { createCompactGates, createGateStrip } from './gate-strip';
 import { createLedger } from './ledger';
 import { renderMethod } from './method';
 import { createSeatChart } from './seat-chart';
-import { createSheetGroup } from './sheet';
+import { createSheetGroup, type Sheet } from './sheet';
 import { createStanceBlock } from './stance-line';
 import { renderStanceKey, renderStandTable } from './stand-table';
 import { createVehicleLine } from './vehicle-line';
@@ -83,22 +83,19 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     }
   };
 
-  let tableBuilt = false;
-  let methodBuilt = false;
-  const openTable = (from: HTMLElement | null) => {
-    if (!tableBuilt) {
-      tableSheet.body.append(renderStandTable(standTableDisplay(p, index, legend)));
-      tableBuilt = true;
-    }
-    tableSheet.open(from);
+  // The table and "How we rate" don't change with the plan: each is built the first time it opens.
+  const builtOnFirstOpen = (sheet: Sheet, build: () => Node) => {
+    let built = false;
+    return (from: HTMLElement | null) => {
+      if (!built) {
+        sheet.body.append(build());
+        built = true;
+      }
+      sheet.open(from);
+    };
   };
-  const openMethod = (from: HTMLElement | null) => {
-    if (!methodBuilt) {
-      methodSheet.body.append(renderMethod(p));
-      methodBuilt = true;
-    }
-    methodSheet.open(from);
-  };
+  const openTable = builtOnFirstOpen(tableSheet, () => renderStandTable(standTableDisplay(p, index, legend)));
+  const openMethod = builtOnFirstOpen(methodSheet, () => renderMethod(p));
 
   // ---- State mirrored from the app (set by update)
   let selection: Selection = new Set();
