@@ -5,11 +5,13 @@ import {
   cellsFor,
   describeConcession,
   describeReason,
+  describeTradeBasis,
   eligibilityFor,
   formatBillions,
   optionNotes,
   selectedOverlaps,
   STANCES,
+  tradeBases,
   wantedBy,
   worseRating,
   type Actor,
@@ -22,6 +24,7 @@ import {
   type Reason,
   type ResolvedSource,
   type Selection,
+  type TradeBasis,
   type VehicleChoice,
   type VehicleInfo,
   type Vehicle,
@@ -29,6 +32,7 @@ import {
 import type {
   ActorDisplay,
   AssessmentDisplay,
+  BillActionsDisplay,
   CellDisplay,
   ConcessionDisplay,
   LegendItem,
@@ -47,9 +51,17 @@ import { fill, formatDate } from './text';
  * engine's describe* helpers; this file only picks and arranges them.
  */
 
-export function ratingDisplay(p: Politics, rating: Rating): RatingDisplay {
+/** A rating's words; for "Needs a trade", `bases` (tradeBases) add which state it is (ux P1-A). */
+export function ratingDisplay(p: Politics, rating: Rating, bases: readonly TradeBasis[] = []): RatingDisplay {
   const r = p.content.ratings[rating];
-  return { key: rating, label: r.label, short: r.short };
+  const basis = describeTradeBasis(p, bases);
+  return { key: rating, label: r.label, short: r.short, ...(basis ? { basis, basisTemplate: p.content.copy.ratingBasis } : {}) };
+}
+
+/** A rating as plain text, with its basis: "Needs a trade (trade in place)". `short` uses the phone bar's form. */
+export function ratingText(r: RatingDisplay, short = false): string {
+  const label = short && r.short ? r.short : r.label;
+  return r.basis && r.basisTemplate ? fill(r.basisTemplate, { rating: label, basis: r.basis }) : label;
 }
 
 /**
@@ -95,7 +107,7 @@ export function cellDisplay(p: Politics, cell: Cell): CellDisplay {
   if (pos) {
     if (pos.quote) display.quote = pos.quote;
     else if (pos.rationale) display.reason = pos.rationale;
-    const evidence = p.content.evidence[pos.evidence];
+    const evidence = p.content.evidenceShort[pos.evidence];
     display.evidence = pos.fit === 'exact' ? evidence : `${evidence} · ${p.content.fits[pos.fit]}`;
     display.date = formatDate(pos.asOf);
     if (cell.stale) display.stale = fill(p.content.copy.lastConfirmed, { date: formatDate(pos.asOf) });
@@ -190,11 +202,13 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
   const billRating = (a.ineligible.length ? [rules.ineligible] : []).concat(a.contested.length ? [rules.contestedCap] : []).reduce<Rating | null>((w, r) => (w ? worseRating(w, r) : r), null);
   const reached = a.ineligible.length === 0;
   const steps: StepDisplay[] = [
-    ...(billRating ? [{ kind: 'bill' as const, label: copy.gateBill, rating: ratingDisplay(p, billRating), reached: true, reasons: billReasons.map((r) => reasonDisplay(p, index, copy.gateBill, r)) }] : []),
+    ...(billRating
+      ? [{ kind: 'bill' as const, label: copy.gateBill, rating: ratingDisplay(p, billRating, tradeBases(a, 'bill')), reached: true, reasons: billReasons.map((r) => reasonDisplay(p, index, copy.gateBill, r)) }]
+      : []),
     ...a.gates.map((g) => ({
       kind: 'gate' as const,
       label: g.label,
-      rating: ratingDisplay(p, g.rating),
+      rating: ratingDisplay(p, g.rating, tradeBases(a, g.gate)),
       reached,
       reasons: g.rating === 'path' ? [] : g.reasons.map((r) => reasonDisplay(p, index, g.label, r)),
     })),
@@ -202,14 +216,15 @@ export function assessmentDisplay(p: Politics, index: DatasetIndex, a: Assessmen
   // The cap line under the strip: what the bill can't carry, when that alone sets the overall rating.
   const capped = a.gates.every((g) => !atLeast(a.overall, g.rating));
   const capReasons = capped ? billReasons : [];
+  const overall = ratingDisplay(p, a.overall, tradeBases(a));
   return {
     ...(capReasons.length > 0 ? { cap: capReasons.map((r) => describeReason(p, index, r).text).join(' ') } : {}),
-    overall: ratingDisplay(p, a.overall),
+    overall,
     steps,
     notReached: copy.gateNotReached,
     asOf: positionsDate(p, a.asOf, a.asOfNewest),
     stale: a.stale,
-    verdict: fill(copy.debriefVerdict, { rating: p.content.ratings[a.overall].label, vehicle: vehicle.short }),
+    verdict: fill(copy.debriefVerdict, { rating: ratingText(overall), vehicle: vehicle.short }),
   };
 }
 
@@ -231,15 +246,48 @@ export function optionDisplay(
   const display: OptionDisplay = {
     cells: cellsFor(p, index, optionId, selection, inUse).map((c) => cellDisplay(p, c)),
     ownTemplate: p.content.copy.onItsOwn,
-    own: ratingDisplay(p, own.overall),
+    own: ratingDisplay(p, own.overall, tradeBases(own)),
     notes: own.reasons.filter((r) => ELIGIBILITY_TEMPLATES.has(r.template)).map((r) => reasonDisplay(p, index, vehicle.name, r)),
     optionNotes: optionNotes(p, optionId).map((n) => ({ text: n.text, sources: n.sources.map(linkDisplay) })),
     foot: p.content.copy.optionAloneFooter,
   };
-  if (choice !== 'best' && eligibilityFor(p, optionId, choice).status === 'ineligible') {
-    display.ineligible = fill(p.content.copy.notOnVehicle, { vehicle: vehicle.short });
+  if (choice !== 'best' && eligibilityFor(p, optionId, choice).status === 'ineligible') display.dimmed = true;
+  // A tag on each option the bill in use can't carry: every such row once the player picks a bill, and the
+  // plan's own ones under "Best available" (ux-retest P2-C). A selected one also says it stays in the plan.
+  const selected = selection.has(optionId);
+  if (inUse && (choice !== 'best' || selected) && eligibilityFor(p, optionId, inUse).status === 'ineligible') {
+    const bill = vehicleInfo(p, inUse).short;
+    display.rideTag = fill(p.content.copy.rideTag, { vehicle: bill });
+    if (selected) display.ineligible = fill(p.content.copy.notOnVehicle, { vehicle: bill });
   }
   return display;
+}
+
+/**
+ * The bill gate's actions (ux-retest P2-C), when the bill in use can't carry part of the plan: remove those
+ * options (the app offers Undo), or switch to the best-rated other bill that can carry all of it. Empty otherwise.
+ */
+export function billActionsDisplay(p: Politics, selection: Selection, a: Assessment): BillActionsDisplay {
+  if (a.ineligible.length === 0) return {};
+  const copy = p.content.copy;
+  const bill = vehicleInfo(p, a.vehicle).short;
+  const n = a.ineligible.length;
+  const count = n.toLocaleString('en-US');
+  const out: BillActionsDisplay = {
+    remove: {
+      ids: [...a.ineligible],
+      label: n === 1 ? copy.removeIneligibleOne : fill(copy.removeIneligible, { count }),
+      name: fill(copy.removeIneligibleName, { vehicle: bill }),
+      notice: n === 1 ? fill(copy.removedNoticeOne, { vehicle: bill }) : fill(copy.removedNotice, { count, vehicle: bill }),
+    },
+  };
+  let carrier: Assessment['byVehicle'][number] | null = null;
+  for (const b of a.byVehicle) {
+    if (b.vehicle === a.vehicle || ![...selection].every((id) => eligibilityFor(p, id, b.vehicle).status !== 'ineligible')) continue;
+    if (!carrier || !atLeast(carrier.overall, b.overall)) carrier = b; // ties keep table order
+  }
+  if (carrier) out.switchTo = { vehicle: carrier.vehicle, label: fill(copy.switchVehicle, { vehicle: vehicleInfo(p, carrier.vehicle).short }) };
+  return out;
 }
 
 /**
@@ -276,9 +324,12 @@ export function standTableDisplay(p: Politics, index: DatasetIndex, legend: Lege
       rows.push({ area: fill(copy.tableOverride, { option: optionTitle(index, o.optionId) }), cells: o.cells.map((c) => cellDisplay(p, c)), sub: true });
     }
   }
+  const { days, nearDeadlineDays } = p.content.staleness;
+  const anyStale = rows.some((r) => r.cells.some((c) => c.stale));
   return {
     intro: [p.checkedOn ? fill(copy.positionsAsOf, { date: formatDate(p.checkedOn) }) : '', copy.tableIntro].filter(Boolean),
     legend,
+    ...(anyStale ? { staleNote: fill(copy.tableStale, { days: String(days), near: String(nearDeadlineDays) }) } : {}),
     areaHeading: copy.tableArea,
     actors: p.actors.map(actorDisplay),
     rows,

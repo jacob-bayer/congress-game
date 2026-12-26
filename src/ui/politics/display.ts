@@ -10,6 +10,10 @@ export interface RatingDisplay {
   label: string;
   /** Shorter form for the phone bar, if content has one. */
   short?: string;
+  /** For "Needs a trade": which state it is ("trade in place; bill rules unsettled", ux P1-A). */
+  basis?: string;
+  /** The template that joins the two: "{rating} ({basis})". Set with `basis`. */
+  basisTemplate?: string;
 }
 
 export interface LinkDisplay {
@@ -53,7 +57,11 @@ export interface OptionDisplay {
   /** "On its own: {rating}" (content copy; the rating is filled in as an element). */
   ownTemplate: string;
   own: RatingDisplay;
-  /** Set when the option can't ride on the chosen vehicle (dimmed, never deselected). */
+  /** The bill the player picked can't carry the option: the row is dimmed (never deselected). */
+  dimmed?: boolean;
+  /** "Can't ride a reconciliation bill": on each option the bill in use can't carry (ux-retest P2-C). */
+  rideTag?: string;
+  /** Under a selected option the chosen bill can't carry: it stays in the plan but doesn't count. */
   ineligible?: string;
   /** The option's own eligibility reasons on the vehicle (contested or ineligible), with links. */
   notes: ReasonDisplay[];
@@ -74,6 +82,8 @@ export interface StandTableDisplay {
   /** "Positions as of …", the method summary, etc. */
   intro: string[];
   legend: LegendItem[];
+  /** What an italic (stale) date means, when the table has one. */
+  staleNote?: string;
   /** Column header for the area column, e.g. "Policy area". */
   areaHeading: string;
   actors: ActorDisplay[];
@@ -118,8 +128,16 @@ export interface ConcessionDisplay {
   heading: string;
   /** "Then the most ambitious plan with a path could save $557 billion more in 2030 and …" */
   added: string;
-  /** "Asks of Democrats in this game:" and the options, each marked when the plan already has it. */
+  /** "Wanted by Democrats in this game:" and the options, each marked when the plan already has it. */
   asks: ListDisplay | null;
+}
+
+/** What the player can do when the bill in use can't carry part of the plan (ux-retest P2-C). */
+export interface BillActionsDisplay {
+  /** "Remove these 3": the selected options the bill can't carry, the button's name, and the toast after it. */
+  remove?: { ids: string[]; label: string; name: string; notice: string };
+  /** "Switch to a bipartisan bill": another bill that can carry the whole plan (the best-rated one). */
+  switchTo?: { vehicle: string; label: string };
 }
 
 export interface AssessmentDisplay {
@@ -191,6 +209,8 @@ export interface LedgerDisplay {
   rows: LedgerRowDisplay[];
   /** What each glyph in the rows means: the standings present, in a fixed order. */
   key: { standing: string; label: string }[];
+  /** "Key", shown before it. */
+  keyLabel: string;
   /** One muted line per side whose votes this bill doesn't need ("House Republicans: not needed to pass the House on …"). */
   notNeeded: string[];
   balance: BalanceDisplay;

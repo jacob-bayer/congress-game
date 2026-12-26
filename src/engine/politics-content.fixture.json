@@ -118,17 +118,23 @@
     "reported": "On-record remarks, reported by two outlets",
     "inferred": "Our read"
   },
+  "evidenceShort": {
+    "formal": "Formal document",
+    "official": "Official statement",
+    "reported": "On-record remarks",
+    "inferred": "Our read"
+  },
   "fits": {
     "exact": "Exact match",
     "similar": "Similar proposal",
     "directional": "Same direction, different scale"
   },
   "standings": {
-    "supports": "Supports",
+    "supports": "Wants / Open to",
     "divided": "Divided, or no position found",
     "offset": "Trade in place",
-    "opposed": "Opposed",
-    "ruled-out": "Ruled out"
+    "opposed": "Opposes",
+    "ruled-out": "Has ruled it out"
   },
   "ratings": {
     "path": {
@@ -147,6 +153,12 @@
       "label": "No path in 2027",
       "short": "No path"
     }
+  },
+  "tradeBases": {
+    "offset": "trade in place",
+    "divided": "divided or no position found",
+    "opposed": "more asks needed",
+    "contested": "bill rules unsettled"
   },
   "gateLabels": {
     "house": "House",
@@ -193,7 +205,7 @@
     "standing-offset": "{actor}: opposed to {areas}, offset in this plan by {options} (one ask for each area).",
     "standing-divided": "{actor}: divided on {options}.",
     "standing-no-position": "{actor}: no public position found on {options}.",
-    "asks": "Asks of {actor.inline} in this game: {options}."
+    "asks": "Wanted by {actor.inline} in this game: {options}."
   },
   "windows": [
     {
@@ -219,22 +231,31 @@
   "copy": {
     "viewBudget": "Your budget",
     "viewLaw": "Could it pass?",
-    "entryLink": "Could this pass? ▸",
+    "entryLink": "Could it pass? ▸",
     "betaLabel": "Beta",
     "gateBill": "Bill",
     "gateNotReached": "not reached",
+    "ratingBasis": "{rating} ({basis})",
+    "removeIneligible": "Remove these {count}",
+    "removeIneligibleOne": "Remove this one",
+    "removeIneligibleName": "Remove from your plan what {vehicle} can't carry",
+    "removedNotice": "Removed {count} choices {vehicle} can't carry.",
+    "removedNoticeOne": "Removed 1 choice {vehicle} can't carry.",
+    "switchVehicle": "Switch to {vehicle}",
     "positionsAsOf": "Positions as of {date}",
     "lastConfirmed": "Last confirmed {date}",
     "onItsOwn": "On its own: {rating}",
     "optionAloneFooter": "These are positions on this option alone. A plan is rated as a whole: each ask a side wants can offset its opposition in one area.",
     "stanceNoneFound": "No public position found for any side",
-    "notOnVehicle": "Can't ride {vehicle}. It stays in your plan; pick another bill to count it.",
+    "notOnVehicle": "It stays in your plan but doesn't count on this bill.",
+    "rideTag": "Can't ride {vehicle}",
     "vehicleLabel": "Bill",
     "debriefTitle": "Could it pass?",
-    "debriefVerdict": "Your plan: {rating} ({vehicle})",
+    "debriefVerdict": "Your plan on {vehicle}: {rating}",
     "debriefWhy": "Why",
-    "debriefOverlap": "Most ambitious plan with a path",
-    "overlapCaption": "What every needed signer is at least open to, under these rules. Not a recommendation.",
+    "debriefOverlap": "Most ambitious plan rated Needs a trade or better",
+    "overlapCaption": "Each option in it rates Needs a trade or better on its own, under these rules. Not a recommendation.",
+    "overlapEmpty": "No option {vehicle.short} can carry qualifies on its own, so there is no plan to show.",
     "overlapLeftOut": "{count} options with no public positions on record are left out.",
     "overlapLeftOutOne": "1 option with no public positions on record is left out.",
     "emptyPlan": "Pick some options to see if your plan could pass",
@@ -249,9 +270,10 @@
     "ledgerShortfallOne": "1 more ask needed",
     "ledgerSettled": "No more asks needed",
     "ledgerRulesOut": "{actor} has ruled out {options}, which a trade can't offset",
-    "ledgerOffset": "No more asks needed. A trade in place counts as {rating}.",
-    "ledgerDivided": "No more asks needed. Divided or no position found on {count} of your choices counts as {rating}.",
+    "ledgerOffset": "Trade in place: no more asks needed",
+    "ledgerDivided": "Divided or no position found on {count} of your choices: no more asks needed",
     "ledgerSuggest": "Add:",
+    "keyLabel": "Key",
     "ledgerReopens": "Would reopen your gap:",
     "ledgerEffect": "Then {actor}: {what}",
     "ledgerHeldVehicle": "Their asks: {options} can't ride {vehicle.short}; {carrier} can.",
@@ -266,6 +288,8 @@
     "balanceTitle": "Asks still needed, by party",
     "balanceLabel": "{party}: {count} more asks needed",
     "balanceLabelOne": "{party}: 1 more ask needed",
+    "balanceSplit": "{total} ({parts})",
+    "balanceSplitPart": "{where} {count}",
     "balanceSettled": "{party}: no more asks needed",
     "wantedBy": "Wanted by",
     "wantedFilter": "Show options wanted by",
@@ -277,14 +301,15 @@
     "debriefTake": "What it would take",
     "concessionOne": "If {party} accepted {areas}",
     "concessionBoth": "If both parties accepted {areas}",
-    "concessionAsks": "Asks of {party} in this game: {asks}",
-    "concessionAdded": "Then the most ambitious plan with a path could save {near} more in {nearYear} and {long} more in {longYear}.",
+    "concessionAsks": "Wanted by {party} in this game: {asks}",
+    "concessionAdded": "Then the most ambitious plan rated Needs a trade or better could save {near} more in {nearYear} and {long} more in {longYear}.",
     "debriefWhen": "When the rest could pass",
     "noWindow": "{area}: no forcing event in view",
     "tableTitle": "Where they stand",
     "tableArea": "Policy area",
     "tableOverride": "{option}: specific to this option",
     "tableIntro": "Each row shows positions on one policy area alone, or on one option where the row says so. A plan is rated as a whole: each ask a side wants can offset its opposition in one area.",
+    "tableStale": "Dates in italics are more than {days} days old ({near} days when a deadline is close), so those positions may have changed.",
     "methodTitle": "How we rate",
     "methodNote": "Each plan is judged by the bill it rides on, then at three steps: the House, the Senate and the President, with a veto override as the fallback. Each step is rated from a sourced, dated table of where five actors stand on each policy area. The same rules apply to every actor and both parties. Dollars are shown but never change a rating. A side's opposition in one area can be offset by one item it asks for. Positions are quoted, dated and linked; where none is found we say so rather than guess. These are paths, not predictions.",
     "methodVehicles": "Which bill, and who has to sign",
@@ -294,6 +319,7 @@
     "shareWhole": "Needs the side nearly united",
     "sharePart": "Needs only some of its members",
     "methodTrade": "Each item a side asks for can offset its opposition in one policy area, so one ask can't carry a whole package.",
+    "methodTradeBases": "“Needs a trade” always says which of four states it is: trade in place (an option a side wants already offsets its opposition, so no more asks are needed); divided or no position found (a side whose votes are needed is divided, or has no public position, on part of the plan); more asks needed (only some of a side's votes are needed, and it opposes part of the plan); or bill rules unsettled (whether the bill can carry an option is not settled).",
     "methodEvidence": "Evidence, strongest first",
     "methodCoverage": "How much we found for each side",
     "coverageNoPosition": "No public position found: {share}",

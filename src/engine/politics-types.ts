@@ -43,6 +43,15 @@ export type Rating = (typeof RATINGS)[number];
 export const STANDINGS = ['supports', 'divided', 'offset', 'opposed', 'ruled-out'] as const;
 export type Standing = (typeof STANDINGS)[number];
 
+/**
+ * Why a step (or a plan) rates "Needs a trade" (ux P1-A): the rating covers four states, and every place it
+ * appears says which. A trade already in the plan (`offset`); a needed side divided, or with no public position
+ * (`divided`); some votes needed from a side that opposes part of the plan, which more asks could offset
+ * (`opposed`); whether the bill can carry an option is unsettled (`contested`). Fixed order.
+ */
+export const TRADE_BASES = ['offset', 'divided', 'opposed', 'contested'] as const;
+export type TradeBasis = (typeof TRADE_BASES)[number];
+
 /** "whole" = the gate needs the role nearly united; "part" = it needs only some of its members. */
 export type Share = 'whole' | 'part';
 export type Chamber = 'house' | 'senate';
@@ -250,13 +259,25 @@ export interface StalenessRule {
 export interface PoliticsCopy {
   viewBudget: string;
   viewLaw: string;
-  /** The quiet link under the split and in the completion panel ("Could this pass? ▸"). */
+  /** The quiet link under the split and in the completion panel ("Could it pass? ▸", the view's own name; ux-retest P3 #1). */
   entryLink: string;
   betaLabel: string;
   /** The bill as the first step of the gate strip and the debrief ("Bill: No path in 2027"). */
   gateBill: string;
   /** A step after one the plan can't pass ("House: not reached"). */
   gateNotReached: string;
+  /** `{rating}`, `{basis}`: a "Needs a trade" with the state it is ("Needs a trade (trade in place)", ux P1-A). */
+  ratingBasis: string;
+  /** The bill gate's action when the bill can't carry part of the plan: `{count}` ("Remove these 3"), and its one-option form. */
+  removeIneligible: string;
+  removeIneligibleOne: string;
+  /** `{vehicle}`: the same button's accessible name. */
+  removeIneligibleName: string;
+  /** `{count}`, `{vehicle}`: the toast after it (with Undo), and its one-option form. */
+  removedNotice: string;
+  removedNoticeOne: string;
+  /** `{vehicle}`: the bill gate's other action, when another bill can carry the whole plan. */
+  switchVehicle: string;
   /** `{date}` */
   positionsAsOf: string;
   /** `{date}`: shown on a stale cell's Why row. */
@@ -267,16 +288,21 @@ export interface PoliticsCopy {
   optionAloneFooter: string;
   /** Replaces an option's glyph line when no actor has a known position (five "?" would say nothing). */
   stanceNoneFound: string;
-  /** `{vehicle}`: the dimmed-option line. */
+  /** The line under a selected option the chosen bill can't carry (it stays in the plan). */
   notOnVehicle: string;
+  /** `{vehicle}`: the tag on each option the bill in use can't carry ("Can't ride a reconciliation bill", ux-retest P2-C). */
+  rideTag: string;
   /** The label of the bill picker ("Bill"). */
   vehicleLabel: string;
   debriefTitle: string;
   /** `{rating}`, `{vehicle}` */
   debriefVerdict: string;
   debriefWhy: string;
+  /** The overlap plan's name; it names the rating its options are held to (rules.overlapFloor), so it matches the rating it gets (ux P1-A). */
   debriefOverlap: string;
   overlapCaption: string;
+  /** `{vehicle}`: in place of the overlap plan's savings when no option on that bill qualifies. */
+  overlapEmpty: string;
   /** `{count}`: under the overlap plan, the options left out because no role has a coded stance on them. */
   overlapLeftOut: string;
   /** The same line when exactly one option is left out. */
@@ -308,6 +334,8 @@ export interface PoliticsCopy {
   /** `{count}`, `{rating}`: the settled line for a side that is divided or has no position on part of the plan, when that rates below Has a path. */
   ledgerDivided: string;
   ledgerSuggest: string;
+  /** "Key": before the ledger's glyph key (ux-retest P3 #4), and the name of the table's key. */
+  keyLabel: string;
   /** Label before suggestions that would reopen a closed gap (listed after the safe ones). */
   ledgerReopens: string;
   /** `{actor}` (in-sentence label), `{what}` (a shortfall line or a standing label): what a suggestion would cost another needed side. */
@@ -326,15 +354,22 @@ export interface PoliticsCopy {
   ledgerNotNeeded: string;
   /** `{vehicle}` (forms), `{count}`, `{total}`: above the ledger and the seat chart when the bill can't carry the whole plan (they rate only what it carries). */
   ledgerScope: string;
-  /** After an ask in "Asks of … in this game" that a bigger option in the plan already includes. */
+  /** After an ask in "Wanted by … in this game" that a bigger option in the plan already includes. */
   askCovered: string;
-  /** After an ask in "Asks of … in this game" (the debrief's "What it would take") that the plan already has. */
+  /** After an ask in "Wanted by … in this game" (the debrief's "What it would take") that the plan already has. */
   askInPlan: string;
   balanceTitle: string;
   /** `{party}`, `{count}` */
   balanceLabel: string;
   /** `{party}` */
   balanceLabelOne: string;
+  /**
+   * `{total}`, `{parts}`: a party's count split by where its asks are needed, when that is more than one place:
+   * "Democrats: 5 more asks needed (House 2, Senate 3)", since one ask can count in both chambers (ux-retest P3 #3).
+   */
+  balanceSplit: string;
+  /** `{where}`, `{count}`: one part, "House 2". */
+  balanceSplitPart: string;
   /** `{party}` */
   balanceSettled: string;
   wantedBy: string;
@@ -366,6 +401,8 @@ export interface PoliticsCopy {
   tableOverride: string;
   /** Above the table: what its rows cover (areas, and option overrides), and that a plan is rated as a whole. */
   tableIntro: string;
+  /** `{days}`, `{near}` (content.staleness): what an italic date in the table means, shown when one is there (ux-retest P3 #6). */
+  tableStale: string;
   methodTitle: string;
   methodNote: string;
   /** Heading for the vehicles × steps table, and its "can carry" column header. */
@@ -378,6 +415,8 @@ export interface PoliticsCopy {
   shareWhole: string;
   sharePart: string;
   methodTrade: string;
+  /** What "Needs a trade" can mean, in the words the game shows after it (content.tradeBases). */
+  methodTradeBases: string;
   /** Heading for the evidence ladder (strongest first). */
   methodEvidence: string;
   methodCoverage: string;
@@ -413,10 +452,14 @@ export interface PoliticsContent {
   areas: Record<string, { label: string; /** In-sentence form ("tariffs in law"); defaults to `label`. */ inline?: string }>;
   stances: Record<Stance, { label: string; glyph: string }>;
   evidence: Record<Evidence, string>;
+  /** The same, short, for each Why row ("Formal document"); "How we rate" keeps the full definitions (ux-retest P3 #5). */
+  evidenceShort: Record<Evidence, string>;
   fits: Record<Fit, string>;
   standings: Record<Standing, string>;
   /** `short` is for the phone bar. */
   ratings: Record<Rating, { label: string; short: string }>;
+  /** The words after a "Needs a trade" rating that say which state it is ("trade in place"), per basis (ux P1-A). */
+  tradeBases: Record<TradeBasis, string>;
   /** `{threshold}` is filled from the vehicle's vote rule, e.g. "Senate ({threshold})". */
   gateLabels: Record<Gate, string>;
   eligibility: Record<EligibilityStatus, string>;
@@ -665,7 +708,7 @@ export interface Assessment {
   /** Some position that bears on the plan is stale (never changes a rating; the UI says so). */
   stale: boolean;
   /** Every vehicle's overall rating, table order. */
-  byVehicle: Array<{ vehicle: Vehicle; overall: Rating }>;
+  byVehicle: Array<{ vehicle: Vehicle; overall: Rating; /** Why it rates "Needs a trade" (empty otherwise). */ bases: TradeBasis[] }>;
 }
 
 export interface OverlapPlan {

@@ -1,4 +1,4 @@
-/** Phones show the panels as bottom sheets. Keep in step with the breakpoint in styles.css. */
+/** Phones show the panels as bottom sheets. Keep in step with the breakpoint in src/styles/politics/sheet.css. */
 const BOTTOM_SHEET = '(max-width: 719.98px)';
 
 /**
