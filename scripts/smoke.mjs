@@ -464,6 +464,24 @@ try {
     await dp.waitForTimeout(200);
     await back();
     same(await dp.evaluate(() => location.href), 'about:blank', 'closing a panel with Escape leaves no extra history entry (the next Back leaves the page)');
+    // P3 #13: on a phone, dragging the sheet's handle row down closes it; a short drag springs back.
+    await dp.setViewportSize({ width: 390, height: 844 });
+    await dp.goto(`${base}${polQuery}#${own}&v=law`);
+    await dp.waitForSelector('.stance');
+    const drag = async (dy) => {
+      const box = await dp.locator('#debrief .sheet-head').boundingBox();
+      const x = box.x + 40;
+      const y = box.y + box.height / 2;
+      await dp.mouse.move(x, y);
+      await dp.mouse.down();
+      for (let i = 1; i <= 6; i++) await dp.mouse.move(x, y + (dy * i) / 6), await dp.waitForTimeout(30);
+      await dp.mouse.up();
+      await dp.waitForTimeout(250);
+      return dp.evaluate(() => ({ open: document.getElementById('debrief').open, transform: document.getElementById('debrief').style.transform }));
+    };
+    await openDebrief();
+    same(await drag(30), { open: true, transform: '' }, 'a short drag on the phone sheet springs back');
+    same(await drag(260), { open: false, transform: '' }, 'dragging the phone sheet down closes it');
     await dp.close();
   }
 
