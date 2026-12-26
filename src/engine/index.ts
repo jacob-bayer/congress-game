@@ -3,7 +3,7 @@
  * for src/ui). Pure: no DOM access, no JSON imports anywhere in this folder outside tests.
  */
 export * from './types';
-export * from './dataset';
+export { BOX_SCALES, chooseBoxScale, DatasetError, ID_PATTERN, indexDataset, MAX_LONG_TERM_BOXES, parseDataset, type DatasetIndex } from './dataset';
 export * from './engine';
 export * from './feasibility';
 export * from './hash';

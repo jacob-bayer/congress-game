@@ -1,4 +1,4 @@
-import type { DatasetIndex } from './dataset';
+import { byPageOrder, type DatasetIndex } from './dataset';
 import { joinList } from './template';
 import type { Group, Option } from './types';
 
@@ -73,7 +73,8 @@ export function selectWithChanges(index: DatasetIndex, selection: Selection, id:
     }
   }
   next.add(id);
-  deselected.sort((a, b) => index.order.get(a.option.id)! - index.order.get(b.option.id)!);
+  const byPage = byPageOrder(index);
+  deselected.sort((a, b) => byPage(a.option.id, b.option.id));
   return { selection: next, selected: [option], deselected };
 }
 

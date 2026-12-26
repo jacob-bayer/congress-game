@@ -117,7 +117,7 @@ function cellFrom(p: Politics, role: Role, pos: CompiledPosition | null): Cell {
  */
 export function cellsFor(p: Politics, index: DatasetIndex, optionId: string, selection: Selection = new Set(), vehicle?: Vehicle): Cell[] {
   const plan = selectedOptions(index, select(index, selection, optionId));
-  const riding = vehicle ? plan.filter((o) => eligibilityFor(p, o.id, vehicle).status !== 'ineligible') : plan;
+  const riding = vehicle ? ridingOptions(p, plan, vehicle) : plan;
   const fires = netTaxIncrease(index, riding);
   return ROLES.map((role) => cellFrom(p, role, resolve(p, role, optionId, fires)));
 }
@@ -151,6 +151,12 @@ export function eligibilityFor(p: Politics, optionId: string, vehicle: Vehicle):
   if (!cell) throw new Error(`No eligibility for option "${optionId}" on ${vehicle}`);
   return cell;
 }
+
+/** Whether an option can go on the vehicle (eligible or contested). */
+export const canRide = (p: Politics, optionId: string, vehicle: Vehicle): boolean => eligibilityFor(p, optionId, vehicle).status !== 'ineligible';
+
+/** The options that can go on the vehicle, in the order given. */
+export const ridingOptions = (p: Politics, options: readonly Option[], vehicle: Vehicle): Option[] => options.filter((o) => canRide(p, o.id, vehicle));
 
 // ---- Standing (§4.2) --------------------------------------------------------------------------------
 

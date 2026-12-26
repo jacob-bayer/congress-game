@@ -2,7 +2,7 @@
  * Trade help (Dec 24, user request): the trade rule as a ledger with suggestions, the party balance,
  * and the seat chart's numbers. Counts and ids only; politics-describe.ts turns them into sentences.
  */
-import type { DatasetIndex } from './dataset';
+import { byPageOrder, type DatasetIndex } from './dataset';
 import { computeTotals, select, selectedOptions, selectWithChanges, type Selection } from './engine';
 import {
   ROLES,
@@ -18,13 +18,13 @@ import {
   type Share,
   type Vehicle,
 } from './politics-types';
-import { eligibilityFor, netTaxIncrease, partyOfRole, partyOrder, ratingRank, resolve, standingOf } from './politics-cells';
+import { canRide, netTaxIncrease, partyOfRole, partyOrder, ratingRank, resolve, ridingOptions, standingOf } from './politics-cells';
 
 // ---- Trade help (Dec 24, user request) ---------------------------------------------------------------
 
 /** Each role's standing on a plan over the options the vehicle can carry, exactly as assessPlan computes it. */
 function standingsFor(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): Map<Role, RoleStanding> {
-  const riding = selectedOptions(index, selection).filter((o) => eligibilityFor(p, o.id, vehicle).status !== 'ineligible');
+  const riding = ridingOptions(p, selectedOptions(index, selection), vehicle);
   const fires = netTaxIncrease(index, riding);
   return new Map(ROLES.map((role) => [role, standingOf(p, role, riding, fires).standing]));
 }
@@ -50,8 +50,6 @@ const standingRank = (p: Politics, s: RoleStanding) => ratingRank(p.content.rule
 /** Wanted items still missing: opposed areas minus wanted items, floored at 0. */
 const shortfallOf = (s: RoleStanding) => Math.max(0, s.opposedAreas.length - s.wanted.length);
 
-const rides = (p: Politics, optionId: string, vehicle: Vehicle) => eligibilityFor(p, optionId, vehicle).status !== 'ineligible';
-
 /**
  * The other vehicle to name for asks this one can't carry: of those that carry at least one, the one that
  * carries the most of the plan, then the most of the asks, then table order. Null when none carries any.
@@ -60,7 +58,7 @@ function carrierFor(p: Politics, asks: readonly string[], plan: Selection, vehic
   let best: { v: Vehicle; plan: number; asks: number } | null = null;
   for (const { id: v } of p.vehicles) {
     if (v === vehicle) continue;
-    const n = { v, plan: [...plan].filter((id) => rides(p, id, v)).length, asks: asks.filter((id) => rides(p, id, v)).length };
+    const n = { v, plan: [...plan].filter((id) => canRide(p, id, v)).length, asks: asks.filter((id) => canRide(p, id, v)).length };
     if (n.asks > 0 && (!best || n.plan > best.plan || (n.plan === best.plan && n.asks > best.asks))) best = n;
   }
   return best?.v ?? null;
@@ -94,8 +92,9 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
   const before = standingsFor(p, index, selection, vehicle);
   const needed = neededRoles(p, vehicle);
   const plan = selectedOptions(index, selection);
-  const fires = netTaxIncrease(index, plan.filter((o) => eligibilityFor(p, o.id, vehicle).status !== 'ineligible'));
+  const fires = netTaxIncrease(index, ridingOptions(p, plan, vehicle));
   const long = (id: string) => index.optionsById.get(id)!.savings[index.longYear] ?? 0;
+  const byPage = byPageOrder(index);
   const closedBefore = computeTotals(index, selection).years.filter((t) => t.closed).map((t) => t.year);
   // One candidate can be suggested to several roles: work out its effect on the plan once.
   const afterCache = new Map<string, { standings: Map<Role, RoleStanding>; reopens: string[] }>();
@@ -124,7 +123,7 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
       const undercut: string[] = [];
       const candidates: LedgerSuggestion[] = [];
       for (const id of wanted) {
-        if (!rides(p, id, vehicle)) {
+        if (!canRide(p, id, vehicle)) {
           offVehicle.push(id);
           continue;
         }
@@ -148,13 +147,13 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
             Number(a.reopens.length > 0) - Number(b.reopens.length > 0) ||
             Number(a.effects.length > 0) - Number(b.effects.length > 0) ||
             long(b.id) - long(a.id) ||
-            index.order.get(a.id)! - index.order.get(b.id)!,
+            byPage(a.id, b.id),
         )
         .slice(0, 3);
       if (!suggestions.length) {
         const carrier = carrierFor(p, offVehicle, selection, vehicle);
         held = {
-          offVehicle: carrier ? offVehicle.filter((id) => rides(p, id, carrier)) : [],
+          offVehicle: carrier ? offVehicle.filter((id) => canRide(p, id, carrier)) : [],
           carrier,
           replacing,
           replaced: index.options.map((o) => o.id).filter((id) => replaced.has(id)),
@@ -172,7 +171,7 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
       wanted: [...s.wanted],
       shortfall,
       ruledOut: [...s.ruledOut],
-      divided: [...s.divided, ...s.unknown].sort((a, b) => index.order.get(a)! - index.order.get(b)!),
+      divided: [...s.divided, ...s.unknown].sort(byPage),
       share,
       rating: p.content.rules.gate[share][s.standing],
       suggestions,

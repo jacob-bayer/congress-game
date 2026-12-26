@@ -44,6 +44,12 @@ export interface DatasetIndex {
   longYear: string;
 }
 
+/** Compares two option ids by page order, for sort(). Engine-internal (index.ts doesn't export it). */
+export const byPageOrder =
+  (index: DatasetIndex) =>
+  (a: string, b: string): number =>
+    index.order.get(a)! - index.order.get(b)!;
+
 export function indexDataset(dataset: Dataset): DatasetIndex {
   const options: Option[] = [];
   const optionsById = new Map<string, Option>();

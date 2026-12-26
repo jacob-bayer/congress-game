@@ -20,7 +20,20 @@ import {
   type Share,
   type Vehicle,
 } from './politics-types';
-import { betterRating, eligibilityFor, isStale, netTaxIncrease, ratingRank, resolve, standingOf, worseRating, worstOf, type StandingCalc } from './politics-cells';
+import {
+  betterRating,
+  canRide,
+  eligibilityFor,
+  isStale,
+  netTaxIncrease,
+  ratingRank,
+  resolve,
+  ridingOptions,
+  standingOf,
+  worseRating,
+  worstOf,
+  type StandingCalc,
+} from './politics-cells';
 import { fillTemplate } from './template';
 import type { Option } from './types';
 
@@ -90,7 +103,7 @@ function positionSources(calc: StandingCalc, ids: string[]): ReasonSource[] {
 function asksOf(ctx: Ctx, role: Role): ReasonParam {
   const { index } = ctx;
   const ids = index.options
-    .filter((o) => !ctx.selected.has(o.id) && eligibilityFor(ctx.p, o.id, ctx.vehicle).status !== 'ineligible')
+    .filter((o) => !ctx.selected.has(o.id) && canRide(ctx.p, o.id, ctx.vehicle))
     .filter((o) => resolve(ctx.p, role, o.id, ctx.fires)?.stance === 'wants')
     .map((o) => o.id);
   const covered = ids.filter((id) => [...ctx.selected].some((sel) => index.includes.get(sel)?.has(id) && !index.includes.get(id)?.has(sel)));
@@ -181,7 +194,7 @@ export function assessOn(p: Politics, index: DatasetIndex, plan: readonly Option
   const status = (o: Option) => eligibilityFor(p, o.id, vehicle);
   const ineligible = plan.filter((o) => status(o).status === 'ineligible');
   const contested = plan.filter((o) => status(o).status === 'contested');
-  const riding = plan.filter((o) => status(o).status !== 'ineligible');
+  const riding = ridingOptions(p, plan, vehicle);
   const fires = netTaxIncrease(index, riding);
   const standings = new Map(ROLES.map((role) => [role, standingOf(p, role, riding, fires)]));
   const ctx: Ctx = { p, index, vehicle, standings, selected: new Set(plan.map((o) => o.id)), fires, explained: new Set() };

@@ -3,7 +3,7 @@
  * and the compiled game, and resolves areas, option overrides, eligibility and vote thresholds.
  * Thresholds are computed from seats, vacancies and the VP; none is typed in anywhere.
  */
-import type { DatasetIndex } from './dataset';
+import { byPageOrder, type DatasetIndex } from './dataset';
 import type { FactSource, SourceEntry } from './facts';
 import {
   ROLES,
@@ -245,7 +245,7 @@ export function compilePolitics(facts: PoliticsFacts, content: PoliticsContent, 
   });
   const override = { house: chamberNeed('house', procedure.house, 'two-thirds', vp), senate: chamberNeed('senate', procedure.senate, 'two-thirds', vp) };
 
-  const pageOrder = (ids: Iterable<string>) => [...new Set(ids)].sort((a, b) => index.order.get(a)! - index.order.get(b)!);
+  const pageOrder = (ids: Iterable<string>) => [...new Set(ids)].sort(byPageOrder(index));
   const areaOf = new Map<string, string>();
   const areas: AreaInfo[] = Object.keys(content.areas).map((id) => {
     const factIds = positionsFile.areas[id]!;

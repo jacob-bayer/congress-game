@@ -2,12 +2,12 @@
  * The debrief (docs/politics/00-synthesis.md §4.5): the overlap plan every needed signer is at least
  * open to, what each party would have to accept for more, and the forcing-event windows.
  */
-import type { DatasetIndex } from './dataset';
+import { byPageOrder, type DatasetIndex } from './dataset';
 import { paretoPlans } from './feasibility';
 import { buildCellIndex } from './politics-compile';
 import { ROLES, type Concession, type OverlapPlan, type Politics, type Stance, type Vehicle, type Window } from './politics-types';
 import { assessOn, assessPlan } from './politics-assess';
-import { atLeast, eligibilityFor, EPS, netTaxIncrease, partyOfRole, partyOrder, resolve } from './politics-cells';
+import { atLeast, canRide, EPS, netTaxIncrease, partyOfRole, partyOrder, resolve } from './politics-cells';
 
 // ---- Debrief (§4.5) ---------------------------------------------------------------------------------
 
@@ -24,7 +24,7 @@ export function overlapPlan(p: Politics, index: DatasetIndex, vehicle?: Vehicle 
     const frontier = paretoPlans(index, (o) => !skip.has(o.id) && atLeast(assessOn(p, index, [o], v).overall, floor));
     const top = frontier.reduce((b, f) => (beats(f, b) ? f : b));
     if (best && !beats(top, best)) continue;
-    const ids = [...top.ids].sort((a, b) => index.order.get(a)! - index.order.get(b)!);
+    const ids = [...top.ids].sort(byPageOrder(index));
     best = { vehicle: v, leftOut, ids, near: top.near, long: top.long, assessment: assessPlan(p, index, new Set(ids), v) };
   }
   return best!;
@@ -55,7 +55,7 @@ export function whatItWouldTake(p: Politics, index: DatasetIndex, vehicle?: Vehi
     const conceded = new Set<string>();
     for (const id of plan.ids) if (roles.some((r) => resolve(p, r, id, fires)?.stance === 'opposes')) conceded.add(p.areaOf.get(id) ?? id);
     const asks = index.options
-      .filter((o) => eligibilityFor(p, o.id, plan.vehicle).status !== 'ineligible')
+      .filter((o) => canRide(p, o.id, plan.vehicle))
       .filter((o) => roles.some((r) => resolve(p, r, o.id, false)?.stance === 'wants'))
       .map((o) => o.id);
     return {
