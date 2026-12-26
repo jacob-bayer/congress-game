@@ -1,8 +1,12 @@
 /* ---------- Trades: "What each side needs", the balance, the seat chart ---------- */
 
-/* The filter hides the option row and its stance block (a sibling, not a child, of the row). */
+/* The "wanted by" filter hides the option row with its stance block and cover line (siblings, not
+   children, of the row), and the groups and sections it leaves empty. */
 .view-law .option.is-filtered,
-.view-law .stance.is-filtered {
+.view-law .stance.is-filtered,
+.view-law .option.is-filtered + .cover-line,
+.view-law .group.is-filtered,
+.view-law .category.is-filtered {
   display: none;
 }
 .wanted-field {

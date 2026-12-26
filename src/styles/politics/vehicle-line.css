@@ -44,8 +44,8 @@
   font-weight: 600;
   color: var(--text);
 }
-/* "Show options wanted by": the empty state (one template for every side), and groups and sections
-   the filter leaves empty. */
+/* "Show options wanted by": the empty state (one template for every side). What the filter hides:
+   politics/trades.css. */
 .filter-empty {
   grid-column: 1 / -1;
   display: flex;
@@ -62,10 +62,6 @@
 .filter-empty p {
   margin: 0;
   color: var(--text);
-}
-.view-law .group.is-filtered,
-.view-law .category.is-filtered {
-  display: none;
 }
 .vehicle-note {
   font-style: italic;

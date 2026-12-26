@@ -309,9 +309,6 @@
 .view-law .cover-line {
   padding-bottom: 6px;
 }
-.view-law .option.is-filtered + .cover-line {
-  display: none;
-}
 .replaces-note {
   display: block;
   margin-top: 4px;
