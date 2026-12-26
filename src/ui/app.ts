@@ -109,7 +109,10 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     // Clear first so repeating the same message is still announced.
     window.clearTimeout(announceTimer);
     status.textContent = '';
-    announceTimer = window.setTimeout(() => (status.textContent = message), 50);
+    // While a panel is open the page behind it is inert, its live region too: speak from the panel.
+    const region = layer?.liveRegion() ?? status;
+    region.textContent = '';
+    announceTimer = window.setTimeout(() => (region.textContent = message), 50);
   };
 
   // A visible notice that fades, for changes the player might not see: overlapping options

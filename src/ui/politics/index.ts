@@ -218,6 +218,8 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     closeAll() {
       panels.closeAll();
     },
+    /** Where announcements go while a panel is open (the page behind it is inert); null otherwise. */
+    liveRegion: () => panels.liveRegion(),
     /** The player changed the plan by hand: a pending "Back to my plan" no longer applies. */
     planEdited() {
       debrief.clearRestore();

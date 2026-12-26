@@ -8,6 +8,11 @@ import { h } from '../dom';
 export interface Sheet {
   el: HTMLDialogElement;
   body: HTMLElement;
+  /**
+   * A polite live region inside the panel. While a modal panel is open the rest of the page is
+   * inert, its live region included, so announcements have to come from in here (code review B2).
+   */
+  status: HTMLElement;
   open(opener?: HTMLElement | null): void;
   close(): void;
   readonly isOpen: boolean;
@@ -39,10 +44,11 @@ export function createSheetGroup() {
       h('span', { 'aria-hidden': 'true' }, '×'),
     );
     const body = h('div', { class: 'sheet-body' });
+    const status = h('div', { class: 'visually-hidden sheet-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
     const el = h(
       'dialog',
       { class: `sheet${options.wide ? ' is-wide' : ''}`, id: options.id, 'aria-labelledby': titleId },
-      h('div', { class: 'sheet-panel' }, h('div', { class: 'sheet-head' }, h('span', { class: 'sheet-grip', 'aria-hidden': 'true' }), title, closeButton), body),
+      h('div', { class: 'sheet-panel' }, h('div', { class: 'sheet-head' }, h('span', { class: 'sheet-grip', 'aria-hidden': 'true' }), title, closeButton), body, status),
     );
 
     let opener: HTMLElement | null = null;
@@ -70,6 +76,7 @@ export function createSheetGroup() {
     const sheet: Sheet = {
       el,
       body,
+      status,
       open(from) {
         const requested = from ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
         const current = sheets.find((s) => s.sheet !== sheet && s.sheet.isOpen);
@@ -81,6 +88,7 @@ export function createSheetGroup() {
         } else if (!el.open) {
           opener = requested;
         }
+        status.textContent = '';
         if (!el.open) el.showModal();
         document.documentElement.classList.add('has-sheet');
         body.scrollTop = 0;
@@ -110,6 +118,10 @@ export function createSheetGroup() {
 
   return {
     create,
+    /** The open panel's live region, or null when no panel is open (the page's own region is live then). */
+    liveRegion(): HTMLElement | null {
+      return openOne()?.sheet.status ?? null;
+    },
     closeAll() {
       for (const { sheet } of sheets) sheet.close();
     },

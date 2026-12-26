@@ -387,6 +387,13 @@ try {
     await dp.keyboard.press('Escape');
     await dp.waitForTimeout(80);
     same(await panelState(), { open: [], locked: false, focus: 'Where they stand ▸' }, 'closing it unlocks the page and returns focus to its opener');
+    // B2: with a panel open the page is inert, so "Load this plan" is announced from inside the panel.
+    await dp.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
+    await dp.waitForTimeout(100);
+    await dp.locator('#debrief .pol-actions .btn-primary').click();
+    await dp.waitForTimeout(150);
+    const spoken = await dp.evaluate(() => ({ panel: document.querySelector('#debrief .sheet-status')?.textContent ?? '', page: document.querySelector('[role="status"]:not(.sheet-status)')?.textContent ?? '' }));
+    check(spoken.panel.length > 0 && spoken.page === '', `loading a plan in the debrief is announced inside the panel: "${spoken.panel}"`);
     await dp.close();
   }
 
