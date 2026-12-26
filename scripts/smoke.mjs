@@ -445,6 +445,20 @@ try {
     await sp.goBack();
     await sp.waitForTimeout(120);
     same(await where(), inLaw, 'Back from a pasted link brings the previous plan and view back');
+
+    // A link whose options overlap keeps the later one and says so (it used to drop them silently).
+    await sp.goto(`${base}#s=o1.o2.i1`);
+    await sp.waitForSelector('.option');
+    await sp.waitForTimeout(120);
+    const dropped = await sp.evaluate(() => ({
+      checked: [...document.querySelectorAll('.check:checked')].map((c) => c.id),
+      notice: document.querySelector('.notice.is-visible .notice-text')?.textContent ?? '',
+      live: document.querySelector('[role="status"]')?.textContent ?? '',
+    }));
+    check(
+      JSON.stringify(dropped.checked) === '["opt-i1"]' && /2 options that can't be combined/.test(dropped.notice) && dropped.live.includes(dropped.notice),
+      `a link with overlapping options keeps the last one and says so: ${JSON.stringify(dropped)}`,
+    );
     await sp.close();
   }
 

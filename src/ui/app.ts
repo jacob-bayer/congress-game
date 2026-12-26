@@ -19,6 +19,7 @@ import {
 import { createCompletion } from './completion';
 import { h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
+import { linkNotices as noticesFor } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
@@ -79,18 +80,6 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** "This link included 2 options that no longer exist; they were skipped." */
-function unknownIdsMessage(count: number): string {
-  return count === 1
-    ? 'This link included 1 option that no longer exists; it was skipped.'
-    : `This link included ${count} options that no longer exist; they were skipped.`;
-}
-
-/** A `veh=` value the game doesn't know: the page falls back to "Best available". */
-function unknownVehicleMessage(fallback: string): string {
-  return `This link named a bill that isn't in the game; showing "${fallback}" instead.`;
-}
-
 export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOptions = {}) {
   const index = indexDataset(dataset);
   document.title = dataset.title;
@@ -102,7 +91,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   const initialHash = window.location.hash;
   const initial = isPlanHash(initialHash)
     ? decodeShare(index, initialHash)
-    : { selection: emptySelection, unknown: [] as string[], view: 'budget' as View, vehicle: 'best' as VehicleChoice };
+    : { selection: emptySelection, unknown: [] as string[], dropped: [] as string[], view: 'budget' as View, vehicle: 'best' as VehicleChoice };
   let selection: Selection = initial.selection;
   let totals: Totals = computeTotals(index, selection);
   let hintDismissed = selection.size > 0;
@@ -110,11 +99,12 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   let view: View = politics ? initial.view : 'budget';
   let vehicle: VehicleChoice = politics ? initial.vehicle : 'best';
 
-  /** What a link got wrong: options that no longer exist, and (with the political layer) an unknown bill. */
-  const linkNotices = (decoded: { unknown: readonly string[]; unknownVehicle?: string }): string[] => [
-    ...(decoded.unknown.length ? [unknownIdsMessage(decoded.unknown.length)] : []),
-    ...(politics && decoded.unknownVehicle ? [unknownVehicleMessage(politics.content.bestAvailable)] : []),
-  ];
+  /**
+   * What a link got wrong: options that no longer exist, options a later choice in the link
+   * replaced, and (with the political layer) an unknown bill.
+   */
+  const linkNotices = (decoded: { unknown: readonly string[]; dropped: readonly string[]; unknownVehicle?: string }): string[] =>
+    noticesFor(decoded, politics?.content.bestAvailable);
 
   /** The share link's hash: the plan, plus the view and vehicle when the political layer is on. */
   const currentHash = () => encodeShare(index, selection, politics ? { view, vehicle } : {});
