@@ -293,6 +293,35 @@ try {
     await tp.waitForTimeout(150);
     const seatCounts = await tp.$$eval('#debrief .seat-chamber', (fs) => fs.map((f) => f.querySelectorAll('circle.seat').length));
     same(seatCounts, [435, 100], 'the seat chart draws every House and Senate seat');
+    // Party colors: Democrats and Republicans differ from each other and from ink, on the dots, the
+    // legend glyphs and the balance boxes; vacant seats (no party) stay ink.
+    const partyColors = await tp.evaluate(() => {
+      const color = (sel) => {
+        const el = document.querySelector(sel);
+        return el ? getComputedStyle(el).color : null;
+      };
+      const box = (sel) => {
+        const el = document.querySelector(sel);
+        return el ? getComputedStyle(el).backgroundColor : null;
+      };
+      return {
+        ink: color('#debrief .seat-svg'),
+        dots: ['D', 'R'].map((p) => color(`#debrief .seat-group[data-party="${p}"] circle.seat`)),
+        legend: ['D', 'R'].map((p) => color(`#debrief .seat-legend [data-party="${p}"] .glyph`)),
+        boxes: ['D', 'R'].map((p) => box(`.balance-side[data-party="${p}"] .balance-box:not(.is-ruled)`)),
+        labels: ['D', 'R'].map((p) => color(`.trades .balance-labels [data-party="${p}"]`)),
+      };
+    });
+    const distinct = ([d, r], ink) => !!d && !!r && d !== r && d !== ink && r !== ink;
+    check(
+      distinct(partyColors.dots, partyColors.ink) && distinct(partyColors.legend, partyColors.ink) && JSON.stringify(partyColors.dots) === JSON.stringify(partyColors.legend),
+      `seat dots and legend glyphs take their party's color: ${JSON.stringify(partyColors)}`,
+    );
+    // A side with no asks left draws no boxes, so compare the boxes there are with their side's label.
+    check(
+      distinct(partyColors.labels, partyColors.ink) && partyColors.boxes.every((c, i) => c === null || c === partyColors.labels[i]),
+      `balance boxes and labels take their party's color: ${JSON.stringify({ boxes: partyColors.boxes, labels: partyColors.labels })}`,
+    );
     // At phone width, with the debrief open (ledger, chips, seat chart): nothing scrolls sideways.
     await tp.setViewportSize({ width: 390, height: 844 });
     await tp.locator('#debrief .seat-chart').scrollIntoViewIfNeeded();

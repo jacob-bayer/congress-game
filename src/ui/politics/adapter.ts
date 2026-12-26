@@ -187,6 +187,7 @@ export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selec
     balance: {
       title: copy.balanceTitle,
       parties: partyBalance(p, ledger).map((b) => ({
+        party: b.party,
         label: p.content.parties[b.party]?.plural ?? b.party,
         shortfall: b.shortfall,
         ruledOut: b.ruledOut,
@@ -214,6 +215,7 @@ export function seatsDisplay(p: Politics, index: DatasetIndex, selection: Select
       thresholdLabel: describeSeatThreshold(p, c),
       groups: blocks.map((b) => ({
         label: capitalize(p.content.parties[b.party]?.plural ?? b.party),
+        party: b.party,
         seats: b.seats,
         standing: b.standing,
         standingLabel: p.content.standings[b.standing],

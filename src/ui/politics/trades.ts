@@ -5,8 +5,10 @@ import type { ActorDisplay } from './display';
 /**
  * Trades (lead decision, Dec 24): "What each side needs" (one row per needed actor, with up to three
  * suggestions that add an option), the balance of asks between the two parties, and a seat chart per
- * chamber. Shapes and text carry the meaning, never party colors. All wording arrives already filled
- * from content (adapter.ts), so these components compose no political copy.
+ * chamber. Shapes and text carry the meaning. The seat chart and the balance also tint each party
+ * (Democrats blue, Republicans red, independents gray; tokens --party-d/r/i, keyed by `data-party`),
+ * but nothing depends on telling the colors apart. All wording arrives already filled from content
+ * (adapter.ts), so these components compose no political copy.
  */
 
 /** The glyph for an actor's standing on the plan: the same shapes as the stance glyphs. */
@@ -34,8 +36,8 @@ export interface LedgerRowDisplay {
 
 export interface BalanceDisplay {
   title: string;
-  /** The two parties, in the fixed order. */
-  parties: { label: string; shortfall: number; ruledOut: number; text: string }[];
+  /** The two parties, in the fixed order. `party` is the code ("D"), for the party color. */
+  parties: { party: string; label: string; shortfall: number; ruledOut: number; text: string }[];
   /** "= one more ask that side needs", drawn after a box. */
   key: string;
   /** "= a ruled-out item, …", drawn after ⊘ (shown only when one is on the bar). */
@@ -130,9 +132,11 @@ export function createBalance(id: string) {
     update(d: BalanceDisplay) {
       setText(title, d.title);
       const [a, b] = d.parties;
+      if (a) left.dataset.party = a.party;
+      if (b) right.dataset.party = b.party;
       left.replaceChildren(...(a ? boxes(a.shortfall, a.ruledOut).reverse() : []));
       right.replaceChildren(...(b ? boxes(b.shortfall, b.ruledOut) : []));
-      labels.replaceChildren(...d.parties.map((p, i) => h('span', { class: i === 0 ? 'is-left' : 'is-right' }, p.text)));
+      labels.replaceChildren(...d.parties.map((p, i) => h('span', { class: i === 0 ? 'is-left' : 'is-right', 'data-party': p.party }, p.text)));
       const anyRuled = d.parties.some((p) => p.ruledOut > 0);
       key.replaceChildren(
         h('span', null, h('span', { class: 'balance-box', 'aria-hidden': 'true' }), ` ${d.key}`),
@@ -147,6 +151,8 @@ export function createBalance(id: string) {
 export interface SeatGroupDisplay {
   /** "Democrats" */
   label: string;
+  /** The seat holders' party code ("D", "I"), for the party color. */
+  party: string;
   seats: number;
   standing: string;
   standingLabel: string;
@@ -168,8 +174,9 @@ const GAP = 6;
 
 /**
  * One chamber: every seat a dot, filled column by column (top to bottom) and grouped by party, each
- * group starting a new column. A dot's shape is its party's standing on the plan. A stepped line marks
- * the threshold exactly: every seat to the left of (or above) it is one of the first `threshold` seats.
+ * group starting a new column. A dot's shape is its caucus's standing on the plan and its color is the
+ * seat holders' party. A stepped line marks the threshold exactly: every seat to the left of (or above)
+ * it is one of the first `threshold` seats.
  */
 function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
   const parts: SVGElement[] = [];
@@ -177,13 +184,15 @@ function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
   let x = 0;
   let seat = 0;
   let step: string | null = null;
-  const groups: { label: string; seats: number; shape: GlyphShape | 'vacant'; x0: number }[] = [
-    ...d.groups.map((g) => ({ label: g.label, seats: g.seats, shape: STANDING_SHAPES[g.standing] ?? 'unknown', x0: 0 })),
+  const groups: { label: string; party?: string; seats: number; shape: GlyphShape | 'vacant'; x0: number }[] = [
+    ...d.groups.map((g) => ({ label: g.label, party: g.party, seats: g.seats, shape: STANDING_SHAPES[g.standing] ?? 'unknown', x0: 0 })),
     ...(d.vacancies ? [{ label: '', seats: d.vacancies, shape: 'vacant' as const, x0: 0 }] : []),
   ];
   const r = DOT;
   for (const g of groups) {
     g.x0 = x;
+    // One <g> per party group, so its color comes from one `data-party` (vacant seats have none).
+    const dots: SVGElement[] = [];
     for (let i = 0; i < g.seats; i++) {
       const c = Math.floor(i / rows);
       const row = i % rows;
@@ -191,10 +200,10 @@ function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
       const cy = row * PITCH + PITCH / 2;
       const cls = `seat seat-${g.shape}`;
       if (g.shape === 'half') {
-        parts.push(s('path', { class: 'seat-fill', d: `M${cx} ${cy - r}A${r} ${r} 0 0 0 ${cx} ${cy + r}Z` }));
+        dots.push(s('path', { class: 'seat-fill', d: `M${cx} ${cy - r}A${r} ${r} 0 0 0 ${cx} ${cy + r}Z` }));
       }
-      parts.push(s('circle', { class: cls, cx, cy, r }));
-      if (g.shape === 'ruled-out') parts.push(s('path', { class: 'seat-slash', d: `M${cx - 2.8} ${cy + 2.8}L${cx + 2.8} ${cy - 2.8}` }));
+      dots.push(s('circle', { class: cls, cx, cy, r }));
+      if (g.shape === 'ruled-out') dots.push(s('path', { class: 'seat-slash', d: `M${cx - 2.8} ${cy + 2.8}L${cx + 2.8} ${cy - 2.8}` }));
       seat++;
       if (seat === d.threshold) {
         // Right of this seat's column down to its row, then left one column, then down to the bottom.
@@ -205,6 +214,7 @@ function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
         step = row === rows - 1 ? `M${right} -3V${bottom + 3}` : `M${right} -3V${yRow}H${left}V${bottom + 3}`;
       }
     }
+    parts.push(s('g', { class: 'seat-group', 'data-party': g.party }, ...dots));
     const cols = Math.ceil(g.seats / rows);
     col += cols;
     x += cols * PITCH + GAP;
@@ -243,7 +253,7 @@ export function createSeatChart() {
             h(
               'ul',
               { class: 'seat-legend' },
-              c.groups.map((g) => h('li', null, glyph(STANDING_SHAPES[g.standing] ?? 'unknown'), `${g.label} ${g.seats}: ${g.standingLabel}`)),
+              c.groups.map((g) => h('li', { 'data-party': g.party }, glyph(STANDING_SHAPES[g.standing] ?? 'unknown'), `${g.label} ${g.seats}: ${g.standingLabel}`)),
               c.vacancies > 0 && h('li', null, h('span', { class: 'seat-vacant-key', 'aria-hidden': 'true' }), `Vacant ${c.vacancies}`),
             ),
           );

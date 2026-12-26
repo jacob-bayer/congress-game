@@ -29,6 +29,11 @@
   --spending: #24578a;
   --tax: #a85600;
   --cost: #9b1c1c; /* 7.6:1; numbers for options that add to the deficit */
+  /* Party colors, only on the seat chart and the balance ("Could it pass?"): 6.0, 5.7 and 5.3:1 on
+     white. Brighter than --spending and --cost, so they don't read as the waffle's kinds. */
+  --party-d: #1d5fc4;
+  --party-r: #c8202f;
+  --party-i: #6b6b6b; /* independents: a neutral gray */
   --hint: #ffffc8;
   --hint-text: #000;
   --row-hover: #f8f8f8;
@@ -88,6 +93,9 @@
     --spending: #6699d6;
     --tax: #f2a65a;
     --cost: #f28b82;
+    --party-d: #6fa8ff;
+    --party-r: #ff7a70;
+    --party-i: #a09a91;
     --hint: #4d4620;
     --hint-text: #f4f1ec;
     --row-hover: #252320;
@@ -130,6 +138,9 @@
   --spending: #6699d6;
   --tax: #f2a65a;
   --cost: #f28b82;
+  --party-d: #6fa8ff;
+  --party-r: #ff7a70;
+  --party-i: #a09a91;
   --hint: #4d4620;
   --hint-text: #f4f1ec;
   --row-hover: #252320;
@@ -1115,7 +1126,8 @@ a {
 
 /* ======================================================================================
  * Political layer: the opt-in "Could it pass?" view (docs/politics/00-synthesis.md §1, §4.6).
- * Display rules: no party colors (ink shapes only), fixed actor order, every failing step listed.
+ * Display rules: shapes carry every stance; party colors only tint the seat chart and the balance
+ * (never needed to read them); fixed actor order; every failing step listed.
  * Everything here is hidden in "Your budget", which stays exactly as it was.
  * ====================================================================================== */
 
@@ -2142,12 +2154,23 @@ html.has-sheet {
   align-self: stretch;
   background: var(--ink);
 }
+/* Party colors: `data-party` sets --party, which the balance boxes, the seat dots and the legend
+   glyphs use. Without one (the key, vacant seats) they stay ink. */
+[data-party='D'] {
+  --party: var(--party-d);
+}
+[data-party='R'] {
+  --party: var(--party-r);
+}
+[data-party='I'] {
+  --party: var(--party-i);
+}
 .balance-box {
   display: inline-flex;
   width: 12px;
   height: 12px;
-  border: 1.5px solid var(--ink);
-  background: var(--ink);
+  border: 1.5px solid var(--party, var(--ink));
+  background: var(--party, var(--ink));
 }
 .balance-box.is-ruled {
   align-items: center;
@@ -2158,6 +2181,7 @@ html.has-sheet {
 .balance-box.is-ruled .glyph {
   width: 13px;
   height: 13px;
+  color: var(--party, var(--ink));
 }
 .balance-labels {
   display: grid;
@@ -2167,6 +2191,9 @@ html.has-sheet {
 }
 .balance-labels .is-left {
   text-align: right;
+}
+.balance-labels [data-party] {
+  color: var(--party);
 }
 .balance-key {
   display: flex;
@@ -2204,6 +2231,9 @@ html.has-sheet {
   height: auto;
   color: var(--ink);
 }
+.seat-group {
+  color: var(--party, var(--ink));
+}
 .seat {
   fill: none;
   stroke: currentColor;
@@ -2226,7 +2256,7 @@ html.has-sheet {
 }
 .seat-threshold {
   fill: none;
-  stroke: var(--link);
+  stroke: var(--ink); /* not --link: a blue line would vanish among blue seats */
   stroke-width: 2;
 }
 .seat-legend {
@@ -2242,6 +2272,9 @@ html.has-sheet {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+.seat-legend .glyph {
+  color: var(--party, var(--ink));
 }
 .seat-vacant-key {
   width: 9px;
