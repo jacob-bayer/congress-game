@@ -46,15 +46,22 @@ const choicesPhrase = (count: number) => (count === 1 ? '1 choice' : `${count} c
 /** A list joined for a sentence: "A", "A and B", "A, B and C". */
 export const joinAnd = (parts: readonly string[]) => (parts.length <= 2 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`);
 
-/** What one year saves: "$440 billion in 2030 (a $22 billion surplus)". The summary and the completion panel use it. */
+/**
+ * Savings beyond a year's target: "$22 billion past the target" (ux-retest P1-B). Never "surplus": the
+ * target only brings the deficit down to a level the debt can sustain, so a plan past it still runs
+ * a deficit. (The engine's field is still named `surplus`.)
+ */
+export const pastTargetPhrase = (amount: number) => `${formatBillions(amount)} past the target`;
+
+/** What one year saves: "$440 billion in 2030 ($22 billion past the target)". The summary and the completion panel use it. */
 export function savedPhrase(t: YearTotals): string {
-  return `${formatBillions(t.saved)} in ${t.year}${t.surplus > 0 ? ` (a ${formatBillions(t.surplus)} surplus)` : ''}`;
+  return `${formatBillions(t.saved)} in ${t.year}${t.surplus > 0 ? ` (${pastTargetPhrase(t.surplus)})` : ''}`;
 }
 
-/** Where the plan stands, one sentence per year: "2030 gap closed, $12 billion surplus. 2036: $400 billion left." */
+/** Where the plan stands, one sentence per year: "2030 gap closed, $12 billion past the target. 2036: $400 billion left." */
 export function progressText(totals: Totals): string {
   return totals.years
-    .map((t) => (t.closed ? `${t.year} gap closed${t.surplus > 0 ? `, ${formatBillions(t.surplus)} surplus` : ''}.` : `${t.year}: ${formatBillions(t.remaining)} left.`))
+    .map((t) => (t.closed ? `${t.year} gap closed${t.surplus > 0 ? `, ${pastTargetPhrase(t.surplus)}` : ''}.` : `${t.year}: ${formatBillions(t.remaining)} left.`))
     .join(' ');
 }
 
@@ -81,7 +88,7 @@ export function toggleAnnouncement(input: { change: SelectionChange; overlaps: r
  * The text "Copy summary" puts on the clipboard (O-7): one factual paragraph about the plan, then
  * the link. Numbers and wording come from the scoreboard and the completion panel; no politics.
  * "My Fix the Budget plan closes the gap in 2030 and 2036 with 14 choices. It saves $820 billion in
- * 2030 (a $30 billion surplus) and $1,400 billion in 2036. 38% of the 2036 savings come from tax
+ * 2030 ($30 billion past the target) and $1,400 billion in 2036. 38% of the 2036 savings come from tax
  * increases and 62% from spending cuts. https://…"
  */
 export function planSummary(input: { title: string; totals: Totals; choices: number; url: string }): string {

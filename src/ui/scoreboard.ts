@@ -1,5 +1,6 @@
 import { boxCounts, gridBoxCount, formatBillions, formatBillionsShort, formatNumber, type DatasetIndex, type Kind, type Totals, type YearTotals } from '../engine';
 import { h, s, setText } from './dom';
+import { pastTargetPhrase } from './messages';
 import { axisTicks, BLOCK_COLUMNS, boxPaths, columnX, fillPaths, gridGeometry } from './waffle';
 
 export interface ScoreboardActions {
@@ -19,7 +20,10 @@ const MAX_SCALE = 1;
 /** "Projected 2030 shortfall: $790 billion": a grid's title until its gap is closed, and its longest. */
 const shortfallTitle = (year: string, target: number) => `Projected ${year} shortfall: ${formatBillions(target)}`;
 
-/** Title and subtitle for one year's grid (docs/03 #7: an over-closed year's title becomes "Surplus"). */
+/**
+ * Title and subtitle for one year's grid. An over-closed year's title says how far past the target
+ * it is (docs/03 #7; never "surplus", ux-retest P1-B).
+ */
 export function gridHeadline(t: YearTotals): { title: string; sub: string } {
   if (!t.closed) {
     let sub = t.saved > 0 || t.added > 0 ? `${formatBillions(t.remaining)} left to close` : 'Nothing saved yet';
@@ -28,7 +32,7 @@ export function gridHeadline(t: YearTotals): { title: string; sub: string } {
     return { title: shortfallTitle(t.year, t.target), sub };
   }
   if (t.surplus > 0) {
-    return { title: `${t.year} surplus: ${formatBillions(t.surplus)}`, sub: `Gap of ${formatBillions(t.target)} closed` };
+    return { title: `${t.year}: ${pastTargetPhrase(t.surplus)}`, sub: `Gap of ${formatBillions(t.target)} closed` };
   }
   return { title: `${t.year} gap closed`, sub: `Saved exactly ${formatBillions(t.target)}` };
 }
@@ -40,8 +44,8 @@ export function gridLabel(t: YearTotals): string {
   if (!t.closed) {
     return `${t.year}: ${formatBillions(t.saved)} saved toward the ${formatBillions(t.target)} shortfall (${parts}). ${formatBillions(t.remaining)} left.`;
   }
-  const surplus = t.surplus > 0 ? ` with a ${formatBillions(t.surplus)} surplus` : '';
-  return `${t.year}: gap closed${surplus}. ${formatBillions(t.saved)} saved (${parts}).`;
+  const past = t.surplus > 0 ? `, ${pastTargetPhrase(t.surplus)}` : '';
+  return `${t.year}: gap closed${past}. ${formatBillions(t.saved)} saved (${parts}).`;
 }
 
 function createGrid(index: DatasetIndex, year: string, near: boolean, legend?: HTMLElement) {
@@ -79,7 +83,7 @@ function createGrid(index: DatasetIndex, year: string, near: boolean, legend?: H
   );
   const title = h('p', { class: 'grid-title' });
   // Invisible copy of the (longest) shortfall title, measured by layout() so the block's width stays
-  // put when the title switches to "surplus" or the subtitle changes length.
+  // put when the title switches to "past the target" or the subtitle changes length.
   const sizer = h('span', { class: 'title-sizer', 'aria-hidden': 'true' }, shortfallTitle(year, target));
   const sub = h('p', { class: 'grid-sub' });
   const figure = h('div', { class: 'grid-figure' }, svg, axis);
@@ -124,6 +128,12 @@ function splitRow(kind: Kind, label: string) {
   return { el, pct };
 }
 
+/** One year's status in the compact bar, short for a phone: "$460B left", "+$11B past target", "Closed". */
+export function compactStatus(t: YearTotals): string {
+  if (!t.closed) return `${formatBillionsShort(t.remaining)} left`;
+  return t.surplus > 0 ? `+${formatBillionsShort(t.surplus)} past target` : 'Closed';
+}
+
 /**
  * Compact bar for narrow or short screens (docs/03 #5), revealed once the full scoreboard has
  * scrolled away. It repeats the scoreboard, so it's hidden from screen readers.
@@ -152,10 +162,7 @@ function createCompactBar(index: DatasetIndex) {
         const counts = boxCounts(t, index.dataset.boxScale);
         row.tax.style.width = `${(counts.tax / counts.total) * 100}%`;
         row.spending.style.width = `${(counts.spending / counts.total) * 100}%`;
-        setText(
-          row.status,
-          !t.closed ? `${formatBillionsShort(t.remaining)} left` : t.surplus > 0 ? `+${formatBillionsShort(t.surplus)} surplus` : 'Closed',
-        );
+        setText(row.status, compactStatus(t));
         row.el.classList.toggle('is-closed', t.closed);
       });
       setText(taxPct, `${totals.split.taxPercent}%`);

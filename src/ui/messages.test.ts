@@ -53,7 +53,7 @@ describe('planSummary: the text "Copy summary" copies', () => {
 
   it('states what a finished plan saves, its split and its link, with no politics', () => {
     expect(planSummary({ title: 'Fix the Budget', totals: totals([['2030', 790, 820], ['2036', 1370, 1400]], [38, 62]), choices: 14, url })).toBe(
-      'My Fix the Budget plan closes the gap in 2030 and 2036 with 14 choices. It saves $820 billion in 2030 (a $30 billion surplus) and $1,400 billion in 2036 (a $30 billion surplus). 38% of the 2036 savings come from tax increases and 62% from spending cuts. https://example.test/#s=d1',
+      'My Fix the Budget plan closes the gap in 2030 and 2036 with 14 choices. It saves $820 billion in 2030 ($30 billion past the target) and $1,400 billion in 2036 ($30 billion past the target). 38% of the 2036 savings come from tax increases and 62% from spending cuts. https://example.test/#s=d1',
     );
     expect(planSummary({ title: 'Fix the Budget', totals: totals([['2030', 790, 790], ['2036', 1370, 1370]], [0, 100]), choices: 1, url })).toContain(
       'with 1 choice. It saves $790 billion in 2030 and $1,370 billion in 2036. 0% of the 2036 savings',
@@ -75,17 +75,18 @@ describe('sentence pieces', () => {
     expect(joinAnd(['A', 'B', 'C'])).toBe('A, B and C');
   });
 
-  it('says what a year saves, with its surplus', () => {
+  it('says what a year saves, and how far past the target (no "surplus", no "a $11 billion")', () => {
     const [near, long] = totals([['2030', 790, 820], ['2036', 1370, 1370]], [0, 100]).years;
-    expect(savedPhrase(near!)).toBe('$820 billion in 2030 (a $30 billion surplus)');
+    expect(savedPhrase(near!)).toBe('$820 billion in 2030 ($30 billion past the target)');
+    expect(savedPhrase(totals([['2030', 790, 801]], [0, 100]).years[0]!)).toBe('$801 billion in 2030 ($11 billion past the target)');
     expect(savedPhrase(long!)).toBe('$1,370 billion in 2036');
   });
 });
 
 describe('progressText: where the plan stands', () => {
-  it('says what is left, what is closed and any surplus, one sentence per year', () => {
+  it('says what is left, what is closed and how far past the target, one sentence per year', () => {
     expect(progressText(totals([['2030', 790, 100], ['2036', 1370, 0]], [0, 0]))).toBe('2030: $690 billion left. 2036: $1,370 billion left.');
-    expect(progressText(totals([['2030', 790, 820], ['2036', 1370, 1370]], [0, 100]))).toBe('2030 gap closed, $30 billion surplus. 2036 gap closed.');
+    expect(progressText(totals([['2030', 790, 820], ['2036', 1370, 1370]], [0, 100]))).toBe('2030 gap closed, $30 billion past the target. 2036 gap closed.');
   });
 });
 
@@ -109,7 +110,7 @@ describe('toggleAnnouncement: what a tick changed, in one message', () => {
   it('adds the overlap notices, the closing line and the verdict, in that order', () => {
     const closed = totals([['2030', 790, 820], ['2036', 1370, 1370]], [0, 100]);
     expect(toggleAnnouncement({ change: change([a], []), overlaps: ['Deselected “Cut B”: already included in “Cut A”.'], totals: closed, justClosed: true, verdict: 'Your plan: Long shot (a bipartisan bill)' })).toBe(
-      'Selected Cut A. Deselected “Cut B”: already included in “Cut A”. 2030 gap closed, $30 billion surplus. 2036 gap closed. You closed both gaps. Your plan summary is at the end of the page. Your plan: Long shot (a bipartisan bill)',
+      'Selected Cut A. Deselected “Cut B”: already included in “Cut A”. 2030 gap closed, $30 billion past the target. 2036 gap closed. You closed both gaps. Your plan summary is at the end of the page. Your plan: Long shot (a bipartisan bill)',
     );
   });
 });

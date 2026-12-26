@@ -1024,6 +1024,31 @@ async function uiRefactorFixes() {
   await up.close();
 }
 
+/** fix-budget (wave 4): fixes from the ux re-test in the budget view and the app shell. */
+async function fixBudget() {
+  console.log('fix-budget');
+  // P1-B: savings beyond a target read "past the target", never "surplus" (a plan past the target
+  // still runs a deficit): grid titles, the compact bar, the completion panel and the live region.
+  const past = 'o1.d2.h15.h7.h6.h9.s5.s3.r5.r7.r9.r10.r13.t1';
+  const fp = await newPage(PHONE);
+  await load(fp, `${base}#s=${past}`);
+  const words = await fp.evaluate(() => ({
+    titles: [...document.querySelectorAll('.grid-title')].map((e) => e.textContent),
+    compact: [...document.querySelectorAll('.compact-status')].map((e) => e.textContent),
+    summary: document.querySelector('.completion-summary').textContent,
+    surplus: /surplus/i.test(document.body.textContent),
+  }));
+  check(
+    words.titles.every((t) => /^\d{4}: \$[\d,]+ billion past the target$/.test(t)) &&
+      words.compact.every((t) => /^\+\$[\d,]+B past target$/.test(t)) &&
+      / \(\$[\d,]+ billion past the target\)/.test(words.summary) &&
+      !/ a \$/.test(words.summary) &&
+      !words.surplus,
+    `a plan past both targets says "past the target", never "surplus": ${JSON.stringify(words)}`,
+  );
+  await fp.close();
+}
+
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await newPage(DESKTOP, { consoleErrors: true });
@@ -1035,6 +1060,7 @@ try {
   await shell();
   await budgetList();
   await uiRefactorFixes();
+  await fixBudget();
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));

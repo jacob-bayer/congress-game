@@ -36,7 +36,7 @@
 }
 .compact-year {
   display: grid;
-  grid-template-columns: 2.6em minmax(0, 1fr) 8.5em;
+  grid-template-columns: 2.6em minmax(0, 1fr) 10em; /* room for "+$1,234B past target" */
   gap: 8px;
   align-items: center;
 }
