@@ -271,13 +271,14 @@ A new-player test led to these display decisions (the lead's calls while the use
 - **Debrief order**, as a non-specialist reads it:
   1. the verdict and its steps, plus the cap line when the bill alone sets the rating;
   2. the balance of asks and the seat charts;
-  3. what each side needs (the ledger), under one caption that says what an ask is;
+  3. what each side needs (the ledger);
   4. the most ambitious plan, its options as a bulleted list;
   5. what it would take: "Then the most ambitious plan with a path could save $X more in 2030 and $Y more in 2036.", with each ask marked "(in your plan)" or "(covered by your plan)";
   6. Why, one collapsed step each, with its sources inside;
   7. when the rest could pass.
 - **The "wanted by" filter** lists each side with its count ("House Republicans (0)") and hides the groups and sections it leaves empty. One empty state serves every side: "No option in this game is listed as wanted by [actor] yet.", with **Show all options**.
 - **"Trade in place"** is the offset standing's label. Its glyph is the opposed ring with a dot for the ask that offsets it, in the ledger, its key and the seat chart, so it never reads as Divided (◐).
+- **"Ask" explained once,** under the ledger's heading in the main view: "An ask is an option a side wants. Each ask in your plan can offset that side's opposition in one policy area."
 - **Budget-aware chips:** each chip shows its option's savings in both target years and what it would cost the other needed sides. Chips that would reopen a closed gap come last, under "Would reopen your gap:".
 - **The scope caption** sits above the ledger, the balance and the seat chart when the bill can't carry the whole plan: "These rate only the choices in your plan that the funding bill can carry: 2 of 4."
 - **Stance lines:**
