@@ -280,7 +280,7 @@ A new-player test led to these display decisions (the lead's calls while the use
 - **"Trade in place"** is the offset standing's label. Its glyph is the opposed ring with a dot for the ask that offsets it, in the ledger, its key and the seat chart, so it never reads as Divided (◐).
 - **"Ask" explained once,** under the ledger's heading in the main view: "An ask is an option a side wants. Each ask in your plan can offset that side's opposition in one policy area."
 - **Budget-aware chips:** each chip shows its option's savings in both target years and what it would cost the other needed sides. Chips that would reopen a closed gap come last, under "Would reopen your gap:".
-- **The scope caption** sits above the ledger, the balance and the seat chart when the bill can't carry the whole plan: "These rate only the choices in your plan that the funding bill can carry: 2 of 4."
+- **The scope caption** heads the ledger in the main view, and the balance and seat charts in the debrief, when the bill can't carry the whole plan: "These rate only the choices in your plan that the funding bill can carry: 2 of 4."
 - **Stance lines:**
   - the glyph key ends the bill box;
   - a row with no known position for any side shows one muted line, "No public position found for any side";
