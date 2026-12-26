@@ -1055,6 +1055,13 @@ async function fixPolitics() {
   await fp.waitForTimeout(150);
   const method = await fp.$$eval('#method .plan-table td .rating.is-trade', (rs) => rs.map((r) => r.closest('.rated')?.querySelector('.rating-basis')?.textContent ?? null));
   check(method.length > 0 && method.every(Boolean), `How we rate shows the state after each "Needs a trade": ${JSON.stringify(method)}`);
+  // Its text keeps a readable measure in the wide drawer (44em), while its tables use the full width.
+  const measure = await fp.evaluate(() => {
+    const p = document.querySelector('#method .sheet-body > p');
+    const table = document.querySelector('#method .plan-table');
+    return { ems: Math.round(p.getBoundingClientRect().width / parseFloat(getComputedStyle(p).fontSize)), tableWider: table.getBoundingClientRect().width > p.getBoundingClientRect().width };
+  });
+  same(measure, { ems: 44, tableWider: true }, 'How we rate keeps its lines to 44em in the wide drawer');
   await fp.keyboard.press('Escape');
   await fp.waitForTimeout(150);
 
