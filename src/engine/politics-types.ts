@@ -288,6 +288,10 @@ export interface PoliticsCopy {
   ledgerSettled: string;
   /** `{actor}` (in-sentence label), `{options}` */
   ledgerRulesOut: string;
+  /** `{rating}`: the settled line for a side whose opposition is offset by asks (its step still rates below Has a path). */
+  ledgerOffset: string;
+  /** `{count}`, `{rating}`: the settled line for a side that is divided or has no position on part of the plan, when that rates below Has a path. */
+  ledgerDivided: string;
   ledgerSuggest: string;
   /** Label before suggestions that would reopen a closed gap (listed after the safe ones). */
   ledgerReopens: string;
@@ -710,6 +714,12 @@ export interface LedgerRow {
   shortfall: number;
   /** Selected option ids whose fired rules-out cell decides this role's standing. */
   ruledOut: string[];
+  /** Selected option ids (riding the vehicle) the role is divided on or has no public position on. */
+  divided: string[];
+  /** The share of the role its step needs: `part` for a minority, `whole` for the President and the majorities. */
+  share: Share;
+  /** The role's own step rating on this vehicle (rules.gate[share][standing]), before any veto override. */
+  rating: Rating;
   /**
    * Up to 3 options that would cut the shortfall (empty when it's 0, something is ruled out, or the role isn't
    * needed): ones that reopen no closed gap first, then ones that leave every other needed role no worse off,

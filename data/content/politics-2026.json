@@ -131,7 +131,7 @@
   "standings": {
     "supports": "Supports",
     "divided": "Divided, or no position found",
-    "offset": "Opposed, offset by an ask",
+    "offset": "Trade in place",
     "opposed": "Opposed",
     "ruled-out": "Ruled out"
   },
@@ -330,6 +330,8 @@
     "ledgerShortfallOne": "1 more ask needed",
     "ledgerSettled": "No more asks needed",
     "ledgerRulesOut": "{actor} has ruled out {options}, which a trade can't offset",
+    "ledgerOffset": "No more asks needed. A trade in place counts as {rating}.",
+    "ledgerDivided": "No more asks needed. Divided or no position found on {count} of your choices counts as {rating}.",
     "ledgerSuggest": "Add:",
     "ledgerReopens": "Would reopen your gap:",
     "ledgerEffect": "Then {actor}: {what}",

@@ -17,6 +17,7 @@ import {
   type VehicleInfo,
   type Vehicle,
   RATINGS,
+  STANDINGS,
   chamberSeats,
   describeBalance,
   describeLedgerRow,
@@ -199,6 +200,7 @@ export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selec
     suggestLabel: copy.ledgerSuggest,
     reopensLabel: copy.ledgerReopens,
     rows,
+    key: STANDINGS.filter((st) => rows.some((r) => r.standing === st)).map((st) => ({ standing: st, label: p.content.standings[st] })),
     balance: {
       title: copy.balanceTitle,
       parties: partyBalance(p, ledger).map((b) => ({

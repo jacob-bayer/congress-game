@@ -275,6 +275,30 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     expect(row(tradeLedger(p, ix, pick(['p1'], ix), 'sixty-vote-bill'), 'house-majority').held).toBeNull();
     expect(row(tradeLedger(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill'), 'house-majority').held).toBeNull();
   });
+  it("each needed row carries its step's rating, the same one the gates use (ux P2-2)", () => {
+    const plans = [['p1'], ['p2'], ['p9'], ['p1', 'p16'], ['p3', 'p9', 'p14'], ['p7', 'p10', 'p15', 'p16'], ['p2', 'p4', 'p5', 'p8', 'p12']];
+    for (const ids of plans) {
+      for (const v of ['funding-bill', 'reconciliation', 'sixty-vote-bill'] as const) {
+        const a = assessPlan(p, ix, pick(ids, ix), v);
+        const rows = tradeLedger(p, ix, pick(ids, ix), v);
+        for (const st of a.gates.flatMap((g) => g.steps)) expect([ids, v, st.role, row(rows, st.role).rating, row(rows, st.role).share]).toEqual([ids, v, st.role, st.rating, st.share]);
+      }
+    }
+  });
+  it("the settled line agrees with a step that still rates below Has a path (ux P2-2)", () => {
+    // A trade in place: no more asks, and it says what that counts as.
+    const offset = row(tradeLedger(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill'), 'house-majority');
+    expect(offset).toMatchObject({ standing: 'offset', share: 'whole', rating: 'trade' });
+    expect(describeLedgerRow(p, ix, offset, 'sixty-vote-bill').shortfall).toBe('No more asks needed. A trade in place counts as Needs a trade.');
+    // No position on part of the plan, at a whole-share step.
+    const divided = row(tradeLedger(p, ix, pick(['p2'], ix), 'sixty-vote-bill'), 'house-majority');
+    expect(divided).toMatchObject({ standing: 'divided', divided: ['p2'], rating: 'trade' });
+    expect(describeLedgerRow(p, ix, divided, 'sixty-vote-bill').shortfall).toBe('No more asks needed. Divided or no position found on 1 of your choices counts as Needs a trade.');
+    // The same standing at a part-share step has a path, so the plain line stands.
+    const minority = row(tradeLedger(p, ix, pick(['p2'], ix), 'sixty-vote-bill'), 'senate-minority');
+    expect(minority).toMatchObject({ standing: 'divided', share: 'part', rating: 'path' });
+    expect(describeLedgerRow(p, ix, minority, 'sixty-vote-bill').shortfall).toBe('No more asks needed');
+  });
   it('a rules-out is not offsettable: no suggestions', () => {
     const pres = row(tradeLedger(p, ix, pick(['p9'], ix), 'sixty-vote-bill'), 'president');
     expect(pres).toMatchObject({ standing: 'ruled-out', ruledOut: ['p9'], suggestions: [] });

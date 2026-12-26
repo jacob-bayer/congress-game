@@ -721,6 +721,8 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
   return ledgerOrder(p).map((role) => {
     const s = before.get(role)!;
     const shortfall = shortfallOf(s);
+    // A minority's votes are needed only in part (§4.3); the President and the majorities whole.
+    const share: Share = role === 'house-minority' || role === 'senate-minority' ? 'part' : 'whole';
     let suggestions: LedgerSuggestion[] = [];
     let held: HeldAsks | null = null;
     if (needed.has(role) && shortfall > 0 && !s.ruledOut.length) {
@@ -780,6 +782,9 @@ export function tradeLedger(p: Politics, index: DatasetIndex, selection: Selecti
       wanted: [...s.wanted],
       shortfall,
       ruledOut: [...s.ruledOut],
+      divided: [...s.divided, ...s.unknown].sort((a, b) => index.order.get(a)! - index.order.get(b)!),
+      share,
+      rating: p.content.rules.gate[share][s.standing],
       suggestions,
       held,
     };
@@ -839,6 +844,21 @@ function shortfallText(p: Politics, n: number): string {
   return n === 0 ? copy.ledgerSettled : n === 1 ? copy.ledgerShortfallOne : countText(copy.ledgerShortfall, n);
 }
 
+/**
+ * The settled line when it must agree with a step that still rates below Has a path (ux P2-2): a trade in
+ * place, or a side divided (or with no position) on part of the plan. Null when "No more asks needed" says it all.
+ */
+function settledText(p: Politics, row: LedgerRow): string | null {
+  if (row.shortfall > 0 || row.ruledOut.length || row.rating === 'path') return null;
+  const { copy, ratings } = p.content;
+  const rating = ratings[row.rating].label;
+  if (row.standing === 'offset') return fill(copy.ledgerOffset, (n) => (n === 'rating' ? rating : undefined));
+  if (row.standing === 'divided' && row.divided.length) {
+    return fill(copy.ledgerDivided, (n) => (n === 'rating' ? rating : n === 'count' ? row.divided.length.toLocaleString('en-US') : undefined));
+  }
+  return null;
+}
+
 /** Why a row short of asks offers no suggestion, as sentences (ux P2-1). */
 function describeHeld(p: Politics, index: DatasetIndex, row: LedgerRow, vehicle: Vehicle): string | null {
   const held = row.held;
@@ -886,7 +906,7 @@ export function describeLedgerRow(
   return {
     opposed: row.opposedAreas.length ? fill(copy.ledgerOpposed, (n) => (n === 'areas' ? areaLabels(p, index, row.opposedAreas) : undefined)) : null,
     wanted: row.wanted.length ? fill(copy.ledgerWanted, (n) => (n === 'options' ? titles(index, row.wanted) : undefined)) : null,
-    shortfall: shortfallText(p, row.shortfall),
+    shortfall: settledText(p, row) ?? shortfallText(p, row.shortfall),
     rulesOut: row.ruledOut.length ? fill(copy.ledgerRulesOut, (n) => (n === 'actor' ? actor.inlineLabel : n === 'options' ? titles(index, row.ruledOut) : undefined)) : null,
     held: describeHeld(p, index, row, vehicle),
     suggestions: row.suggestions.map((sug) => ({ id: sug.id, effects: sug.effects.map(effect) })),

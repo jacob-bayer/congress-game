@@ -11,14 +11,30 @@ import type { ActorDisplay } from './display';
  * (adapter.ts), so these components compose no political copy.
  */
 
-/** The glyph for an actor's standing on the plan: the same shapes as the stance glyphs. */
-export const STANDING_SHAPES: Record<string, GlyphShape> = {
+/**
+ * The glyph for an actor's standing on the plan: the stance glyphs' shapes, plus one of its own for a
+ * trade in place (`offset`): the opposed ring with a dot for the ask that offsets it, so it never reads
+ * as "divided" (ux P2-2, P3 #10).
+ */
+export type StandingShape = GlyphShape | 'offset';
+export const STANDING_SHAPES: Record<string, StandingShape> = {
   supports: 'filled',
   divided: 'half',
-  offset: 'half',
+  offset: 'offset',
   opposed: 'empty',
   'ruled-out': 'ruled-out',
 };
+
+export function standingGlyph(standing: string): SVGSVGElement {
+  const shape = STANDING_SHAPES[standing] ?? 'unknown';
+  if (shape !== 'offset') return glyph(shape);
+  return s(
+    'svg',
+    { class: 'glyph glyph-offset', viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' },
+    s('circle', { class: 'glyph-ring', cx: 8, cy: 8, r: 6 }),
+    s('circle', { class: 'glyph-fill', cx: 8, cy: 8, r: 2.6 }),
+  );
+}
 
 export interface LedgerRowDisplay {
   actor: ActorDisplay;
@@ -64,6 +80,8 @@ export interface LedgerDisplay {
   /** "Would reopen your gap:" */
   reopensLabel: string;
   rows: LedgerRowDisplay[];
+  /** What each glyph in the rows means: the standings present, in a fixed order. */
+  key: { standing: string; label: string }[];
   balance: BalanceDisplay;
 }
 
@@ -73,7 +91,9 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
   const heading = h('h3', { class: 'ledger-title', id: headingId, tabindex: '-1' });
   const list = h('ul', { class: 'ledger-rows', 'aria-labelledby': headingId });
   const balance = createBalance(`${options.id}-balance`);
-  const el = h('section', { class: `ledger${options.compact ? ' is-compact' : ''}`, 'aria-labelledby': headingId }, heading, balance.el, list);
+  // The glyphs' key. Hidden from screen readers: every row already says its standing in words.
+  const key = h('p', { class: 'ledger-key', 'aria-hidden': 'true' });
+  const el = h('section', { class: `ledger${options.compact ? ' is-compact' : ''}`, 'aria-labelledby': headingId }, heading, balance.el, list, key);
   let lastKey = '';
 
   const chip = (sug: SuggestionDisplay) => {
@@ -108,9 +128,10 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
     update(d: LedgerDisplay) {
       setText(heading, d.title);
       balance.update(d.balance);
-      const key = JSON.stringify(d.rows);
-      if (key === lastKey) return;
-      lastKey = key;
+      const fingerprint = JSON.stringify([d.rows, d.key]);
+      if (fingerprint === lastKey) return;
+      lastKey = fingerprint;
+      key.replaceChildren(...d.key.map((k) => h('span', null, standingGlyph(k.standing), ` ${k.label}`)));
       list.replaceChildren(
         ...d.rows.map((row) =>
           h(
@@ -119,7 +140,7 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
             h(
               'p',
               { class: 'ledger-line' },
-              h('span', { class: 'ledger-actor' }, glyph(STANDING_SHAPES[row.standing] ?? 'unknown'), h('strong', null, row.actor.label)),
+              h('span', { class: 'ledger-actor' }, standingGlyph(row.standing), h('strong', null, row.actor.label)),
               h('span', { class: 'visually-hidden' }, `: ${row.standingLabel}.`),
               ' ',
               h('span', { class: 'ledger-parts' }, [...row.parts, row.rulesOut ? '' : row.shortfall].filter(Boolean).join(' · ')),
@@ -215,7 +236,7 @@ function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
   let x = 0;
   let seat = 0;
   let step: string | null = null;
-  const groups: { label: string; party?: string; seats: number; shape: GlyphShape | 'vacant'; x0: number }[] = [
+  const groups: { label: string; party?: string; seats: number; shape: StandingShape | 'vacant'; x0: number }[] = [
     ...d.groups.map((g) => ({ label: g.label, party: g.party, seats: g.seats, shape: STANDING_SHAPES[g.standing] ?? 'unknown', x0: 0 })),
     ...(d.vacancies ? [{ label: '', seats: d.vacancies, shape: 'vacant' as const, x0: 0 }] : []),
   ];
@@ -234,6 +255,7 @@ function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
         dots.push(s('path', { class: 'seat-fill', d: `M${cx} ${cy - r}A${r} ${r} 0 0 0 ${cx} ${cy + r}Z` }));
       }
       dots.push(s('circle', { class: cls, cx, cy, r }));
+      if (g.shape === 'offset') dots.push(s('circle', { class: 'seat-fill', cx, cy, r: 1.6 }));
       if (g.shape === 'ruled-out') dots.push(s('path', { class: 'seat-slash', d: `M${cx - 2.8} ${cy + 2.8}L${cx + 2.8} ${cy - 2.8}` }));
       seat++;
       if (seat === d.threshold) {
@@ -284,7 +306,7 @@ export function createSeatChart() {
             h(
               'ul',
               { class: 'seat-legend' },
-              c.groups.map((g) => h('li', { 'data-party': g.party }, glyph(STANDING_SHAPES[g.standing] ?? 'unknown'), `${g.label} ${g.seats}: ${g.standingLabel}`)),
+              c.groups.map((g) => h('li', { 'data-party': g.party }, standingGlyph(g.standing), `${g.label} ${g.seats}: ${g.standingLabel}`)),
               c.vacancies > 0 && h('li', null, h('span', { class: 'seat-vacant-key', 'aria-hidden': 'true' }), `Vacant ${c.vacancies}`),
             ),
           );

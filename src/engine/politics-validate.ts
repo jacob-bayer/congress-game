@@ -321,6 +321,8 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   ledgerShortfallOne: [],
   ledgerSettled: [],
   ledgerRulesOut: ['actor', 'options'],
+  ledgerOffset: ['rating'],
+  ledgerDivided: ['count', 'rating'],
   ledgerSuggest: [],
   ledgerReopens: [],
   ledgerEffect: ['actor', 'what'],
