@@ -368,6 +368,26 @@ try {
     same(await liveText(), 'Your budget', 'a hash change back to "Your budget" is announced');
   }
 
+  // ---- shell: scoreboard layout, history, toasts (package "shell") ----
+  console.log('shell');
+  {
+    const sp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    sp.on('pageerror', (e) => errors.push(e.message));
+    // ResizeObserver loop errors reach window.onerror but not Playwright's pageerror.
+    await sp.addInitScript(() => {
+      window.__errors = [];
+      window.addEventListener('error', (e) => window.__errors.push(e.message));
+    });
+    await sp.goto(`${base}#s=d1`);
+    await sp.waitForSelector('.option');
+    for (const width of [1100, 820, 721, 700, 390, 1280]) {
+      await sp.setViewportSize({ width, height: 900 });
+      await sp.waitForTimeout(80);
+    }
+    same(await sp.evaluate(() => window.__errors), [], 'resizing the window raises no errors (no ResizeObserver loop)');
+    await sp.close();
+  }
+
   same(errors, [], 'no page errors');
 } catch (e) {
   failures.push(String(e?.stack ?? e));

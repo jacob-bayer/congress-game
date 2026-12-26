@@ -240,7 +240,19 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
     }
   }
 
-  new ResizeObserver(layout).observe(grids);
+  // layout() depends only on the grids' width (the flex direction changes only at a width
+  // breakpoint), but it changes their height. Run it only when the width changed, and on the next
+  // frame: resizing the observed element's children inside the callback re-triggers the observer
+  // in the same frame ("ResizeObserver loop completed with undelivered notifications").
+  let observedWidth = -1;
+  let layoutFrame = 0;
+  new ResizeObserver((entries) => {
+    const width = entries[entries.length - 1]!.contentRect.width;
+    if (width === observedWidth) return;
+    observedWidth = width;
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(layout);
+  }).observe(grids);
 
   return {
     el,
