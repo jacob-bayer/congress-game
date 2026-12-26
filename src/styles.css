@@ -456,7 +456,9 @@ a {
 .tick:first-child::before {
   left: 0;
 }
-.axis-no-origin .tick:first-child,
+/* Tight axes keep the "Billions" unit at the origin and drop the first value label, which would
+   collide with it; sparse ones also drop every other value. */
+.axis-tight .tick:nth-child(2),
 .axis-sparse .tick:nth-child(even) {
   color: transparent;
 }
@@ -521,6 +523,20 @@ a {
 }
 .swatch-empty {
   background: var(--empty);
+}
+/* Tablet widths: a little more room for the grids, so their titles stay on one line at 810-834px
+   (iPad portrait) instead of shrinking the boxes below MIN_READABLE_SCALE (scoreboard.ts). The
+   split column still fits "100%" beside a two-line label. */
+@media (min-width: 720px) and (max-width: 999.98px) {
+  .sb-grids {
+    column-gap: 18px;
+  }
+  .split {
+    flex-basis: 160px;
+  }
+  .split-row {
+    grid-template-columns: auto 88px;
+  }
 }
 
 /* ---------- Compact bar (narrow or short screens) ---------- */

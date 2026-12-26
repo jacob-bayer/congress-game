@@ -230,13 +230,13 @@ export function createScoreboard(index: DatasetIndex, actions: ScoreboardActions
       scale = lo;
       blocks.forEach((b, i) => (b.grid.el.style.width = `${Math.floor(Math.max(titles[i]!, b.w * scale))}px`));
     }
-    // Tick labels sit every 10 columns; when that gets tight, drop the "Billions" origin label, then
-    // every other value.
+    // Tick labels sit every 10 columns; when that gets tight, drop the first value label (it would
+    // collide with the "Billions" unit at the origin, which stays), then every other value.
     const tickSpacing = columnX(BLOCK_COLUMNS) * scale;
     for (const { grid, w } of blocks) {
       grid.figure.style.width = `${w * scale}px`;
       grid.figure.style.setProperty('--grid-h', `${grid.geometry.height * scale}px`);
-      grid.figure.classList.toggle('axis-no-origin', tickSpacing < 48);
+      grid.figure.classList.toggle('axis-tight', tickSpacing < 48);
       grid.figure.classList.toggle('axis-sparse', tickSpacing < 30);
     }
   }
