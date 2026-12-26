@@ -328,6 +328,7 @@
     "debriefWhy": "Why",
     "debriefOverlap": "Most ambitious plan rated Needs a trade or better",
     "overlapCaption": "Each option in it rates Needs a trade or better on its own, under these rules. Not a recommendation.",
+    "overlapEmpty": "No option {vehicle.short} can carry qualifies on its own, so there is no plan to show.",
     "overlapLeftOut": "{count} options with no public positions on record are left out.",
     "overlapLeftOutOne": "1 option with no public positions on record is left out.",
     "emptyPlan": "Pick some options to see if your plan could pass",

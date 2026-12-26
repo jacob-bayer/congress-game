@@ -103,6 +103,12 @@ export function describeTradeBasis(p: Politics, bases: readonly TradeBasis[]): s
 
 // ---- Debrief copy ---------------------------------------------------------------------------------------
 
+/** The line in place of the overlap plan's savings when it has no options on its bill ("No option the funding bill can carry qualifies, …"). */
+export function describeOverlapEmpty(p: Politics, plan: OverlapPlan): string {
+  const v = p.vehiclesById.get(plan.vehicle)!;
+  return fillTemplate(p.content.copy.overlapEmpty, (n, form) => (n === 'vehicle' ? (form === 'short' ? v.short : v.name) : undefined));
+}
+
 /** The line under the overlap plan naming how many options were left out, or null when none were. */
 export function describeLeftOut(p: Politics, plan: OverlapPlan): string | null {
   const n = plan.leftOut.length;

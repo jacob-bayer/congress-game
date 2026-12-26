@@ -4,7 +4,7 @@
  * "What it would take" rows (what the figure is, which asks the plan already has).
  */
 import { describe, expect, it } from 'vitest';
-import { assessOption, assessPlan, decodeSelection, eligibilityFor, indexDataset, tradeBases, whatItWouldTake, type Vehicle } from '../engine';
+import { assessOption, assessPlan, decodeSelection, describeOverlapEmpty, eligibilityFor, indexDataset, overlapPlan, tradeBases, whatItWouldTake, type Vehicle } from '../engine';
 import { assessmentDisplay, concessionDisplay, ratingText, reasonDisplay } from '../ui/politics/adapter';
 import { shippedPolitics } from './politics';
 import { shippedDataset } from './shipped';
@@ -168,5 +168,15 @@ describe.skipIf(!p)('every "Needs a trade" says which state it is (ux P1-A)', ()
     const floor = ratings[rules.overlapFloor].label;
     for (const text of [copy.debriefOverlap, copy.overlapCaption, copy.concessionAdded]) expect(text).toContain(floor);
     expect(copy.debriefOverlap).not.toMatch(/with a path/);
+  });
+
+  it('says why a bill has no overlap plan instead of "Saves $0"', () => {
+    for (const v of politics.vehicles) {
+      const plan = overlapPlan(politics, index, v.id);
+      if (plan.ids.length) continue;
+      const text = describeOverlapEmpty(politics, plan);
+      expect(text).toContain(v.short);
+      expect(text).not.toMatch(/[{}$]/);
+    }
   });
 });

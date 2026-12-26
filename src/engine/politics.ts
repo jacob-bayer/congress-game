@@ -19,6 +19,7 @@ export {
   describeLedgerRow,
   describeLedgerScope,
   describeLeftOut,
+  describeOverlapEmpty,
   describeReason,
   describeSeatThreshold,
   describeTradeBasis,

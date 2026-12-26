@@ -1,5 +1,6 @@
 import {
   describeLeftOut,
+  describeOverlapEmpty,
   overlapPlan,
   whatItWouldTake,
   windowsFor,
@@ -79,7 +80,10 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
     // The buttons are rebuilt by the render a Load causes: put keyboard focus on the new one (B1).
     const refocus = (action: 'load' | 'restore') =>
       (el.querySelector<HTMLButtonElement>(`.pol-actions [data-action="${action}"]`) ?? el.querySelector<HTMLButtonElement>('.pol-actions button'))?.focus();
-    const load = !(restoreIds && sameAsPlan) && button('Load this plan', 'load', true);
+    // No option on this bill qualifies (the funding bill, today): say so instead of "Saves $0 billion …", and offer
+    // nothing to load or compare, since loading an empty plan would only clear the player's.
+    const none = overlap.ids.length === 0;
+    const load = !none && !(restoreIds && sameAsPlan) && button('Load this plan', 'load', true);
     if (load) {
       if (sameAsPlan) load.setAttribute('aria-disabled', 'true');
       load.addEventListener('click', () => {
@@ -117,13 +121,13 @@ export function createDebrief(index: DatasetIndex, p: Politics, actions: Debrief
         'p',
         { class: 'debrief-figure' },
         // Under "Best available" the overlap plan may ride a different bill than the player's plan: say which.
-        savesLine(index, overlap.near, overlap.long, overlap.vehicle !== a.vehicle ? p.vehiclesById.get(overlap.vehicle)?.short : undefined),
+        none ? describeOverlapEmpty(p, overlap) : savesLine(index, overlap.near, overlap.long, overlap.vehicle !== a.vehicle ? p.vehiclesById.get(overlap.vehicle)?.short : undefined),
       ),
       titles.length > 0 && planNames(titles, showAll, () => (showAll = true)),
-      h('p', { class: 'caption' }, copy.overlapCaption),
+      none ? '' : h('p', { class: 'caption' }, copy.overlapCaption),
       leftOut ? h('p', { class: 'caption' }, leftOut) : '',
-      h('div', { class: 'pol-actions' }, load || '', back || '', compare),
-      table,
+      (load || back || !none) && h('div', { class: 'pol-actions' }, load || '', back || '', none ? '' : compare),
+      none ? '' : table,
     );
 
     rest.replaceChildren(

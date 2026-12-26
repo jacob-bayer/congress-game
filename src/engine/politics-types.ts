@@ -289,6 +289,8 @@ export interface PoliticsCopy {
   /** The overlap plan's name; it names the rating its options are held to (rules.overlapFloor), so it matches the rating it gets (ux P1-A). */
   debriefOverlap: string;
   overlapCaption: string;
+  /** `{vehicle}`: in place of the overlap plan's savings when no option on that bill qualifies. */
+  overlapEmpty: string;
   /** `{count}`: under the overlap plan, the options left out because no role has a coded stance on them. */
   overlapLeftOut: string;
   /** The same line when exactly one option is left out. */

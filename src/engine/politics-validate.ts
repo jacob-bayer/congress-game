@@ -315,6 +315,7 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   debriefWhy: [],
   debriefOverlap: [],
   overlapCaption: [],
+  overlapEmpty: ['vehicle'],
   overlapLeftOut: ['count'],
   overlapLeftOutOne: [],
   emptyPlan: [],
