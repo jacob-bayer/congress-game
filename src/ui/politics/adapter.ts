@@ -3,7 +3,6 @@ import {
   cellsFor,
   describeConcession,
   describeReason,
-  formatBillions,
   eligibilityFor,
   optionNotes,
   type Actor,
@@ -20,15 +19,18 @@ import {
   type VehicleInfo,
   type Vehicle,
   RATINGS,
+  STANDINGS,
   chamberSeats,
   describeBalance,
   describeLedgerRow,
   describeSeatThreshold,
+  formatBillions,
+  formatBillionsShort,
   partyBalance,
   tradeLedger,
   wantedBy,
 } from '../../engine';
-import type { ChamberSeatsDisplay, LedgerDisplay, LedgerRowDisplay } from './trades';
+import type { ChamberSeatsDisplay, LedgerDisplay, LedgerRowDisplay, SuggestionDisplay } from './trades';
 import type { ActorDisplay, AssessmentDisplay, CellDisplay, ConcessionDisplay, LinkDisplay, ListDisplay, OptionDisplay, RatingDisplay, ReasonDisplay, StepDisplay } from './display';
 import { fill, formatDate } from './text';
 
@@ -109,7 +111,9 @@ export function reasonDisplay(p: Politics, index: DatasetIndex, gate: string, re
     const parts = splitAround(reasons[reason.template], name, (part) =>
       describeReason({ ...p, content: { ...p.content, reasons: { ...reasons, [reason.template]: part } } }, index, reason).text,
     );
-    if (parts) display.list = { ...parts, items: param.ids.map((id) => ({ text: optionTitle(index, id) })) };
+    // The engine marks asks a bigger option in the plan already includes (copy.askCovered): keep the mark.
+    const covered = new Set(param.covered ?? []);
+    if (parts) display.list = { ...parts, items: param.ids.map((id) => (covered.has(id) ? { text: optionTitle(index, id), mark: p.content.copy.askCovered } : { text: optionTitle(index, id) })) };
     break;
   }
   return display;
@@ -131,7 +135,7 @@ export function concessionDisplay(p: Politics, index: DatasetIndex, c: Concessio
   if (c.asks.length > 0) {
     const parts = splitAround(copy.concessionAsks, 'asks', (part) => describeConcession({ ...p, content: { ...p.content, copy: { ...copy, concessionAsks: part } } }, index, c).asks);
     const items = c.asks.map((id) => {
-      const mark = selection.has(id) ? copy.concessionInPlan : covered(id) ? copy.concessionCoveredByPlan : undefined;
+      const mark = selection.has(id) ? copy.askInPlan : covered(id) ? copy.askCovered : undefined;
       return mark ? { text: optionTitle(index, id), mark } : { text: optionTitle(index, id) };
     });
     asks = parts ? { ...parts, items } : { lead: d.asks, items: [], tail: '' };
@@ -244,25 +248,43 @@ const capitalize = (t: string) => (t ? t[0]!.toUpperCase() + t.slice(1) : t);
 export function ledgerDisplay(p: Politics, index: DatasetIndex, selection: Selection, vehicle: Vehicle): LedgerDisplay {
   const copy = p.content.copy;
   const ledger = tradeLedger(p, index, selection, vehicle);
+  const years = [index.nearYear, index.longYear];
   const rows: LedgerRowDisplay[] = ledger
     .filter((r) => r.needed)
     .map((r) => {
-      const d = describeLedgerRow(p, index, r);
+      const d = describeLedgerRow(p, index, r, vehicle);
+      // Each chip carries its budget effect (the option's own savings, as on its row) and what it would cost other needed sides.
+      const chips = r.suggestions.map((sug, i): { chip: SuggestionDisplay; reopens: boolean } => {
+        const option = index.optionsById.get(sug.id);
+        const amounts = years.map((year) => {
+          const v = option?.savings[year] ?? 0;
+          return { text: `${year}: ${formatBillionsShort(v)}`, long: `${year}: ${formatBillions(v)}`, cost: v < 0, reopens: sug.reopens.includes(year) };
+        });
+        return { chip: { id: sug.id, title: option?.title ?? sug.id, amounts, effects: d.suggestions[i]!.effects }, reopens: sug.reopens.length > 0 };
+      });
       return {
         actor: actorDisplay(p.actorsByRole.get(r.role)!),
         standing: r.standing,
         standingLabel: p.content.standings[r.standing],
+        // An opposed side always shows "Opposes: …", a ruled-out one its rules-out line, and a settled row whose
+        // step still rates below Has a path a line naming its standing ("A trade in place …", "Divided or …").
+        standingInText: r.standing === 'opposed' || r.standing === 'ruled-out' || (r.shortfall === 0 && d.shortfall !== copy.ledgerSettled),
         parts: [d.opposed, d.wanted].filter((x): x is string => !!x),
         shortfall: d.shortfall,
         settled: r.shortfall === 0 && r.ruledOut.length === 0,
         ...(d.rulesOut ? { rulesOut: capitalize(d.rulesOut) } : {}),
-        suggestions: r.suggestions.map((id) => ({ id, title: index.optionsById.get(id)?.title ?? id })),
+        ...(d.held ? { held: d.held } : {}),
+        suggestions: chips.filter((c) => !c.reopens).map((c) => c.chip),
+        reopening: chips.filter((c) => c.reopens).map((c) => c.chip),
       };
     });
   return {
     title: copy.ledgerTitle,
     suggestLabel: copy.ledgerSuggest,
+    reopensLabel: copy.ledgerReopens,
     rows,
+    key: STANDINGS.filter((st) => rows.some((r) => r.standing === st)).map((st) => ({ standing: st, label: p.content.standings[st] })),
+    notNeeded: ledger.filter((r) => !r.needed).map((r) => describeLedgerRow(p, index, r, vehicle).notNeeded!),
     balance: {
       title: copy.balanceTitle,
       parties: partyBalance(p, ledger).map((b) => ({

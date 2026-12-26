@@ -33,7 +33,7 @@ function listEl(list: ListDisplay): HTMLElement[] {
     h(
       'ul',
       { class: 'reason-items' },
-      list.items.map((item) => h('li', null, item.text, item.mark ? h('span', { class: 'item-mark' }, ` (${item.mark})`) : '')),
+      list.items.map((item) => h('li', null, item.text, item.mark ? h('span', { class: 'item-mark' }, ` ${item.mark}`) : '')),
     ),
   ];
   if (list.tail) out.push(h('p', { class: 'reason-tail' }, list.tail));

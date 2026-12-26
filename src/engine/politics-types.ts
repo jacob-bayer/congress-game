@@ -303,7 +303,31 @@ export interface PoliticsCopy {
   ledgerSettled: string;
   /** `{actor}` (in-sentence label), `{options}` */
   ledgerRulesOut: string;
+  /** `{rating}`: the settled line for a side whose opposition is offset by asks (its step still rates below Has a path). */
+  ledgerOffset: string;
+  /** `{count}`, `{rating}`: the settled line for a side that is divided or has no position on part of the plan, when that rates below Has a path. */
+  ledgerDivided: string;
   ledgerSuggest: string;
+  /** Label before suggestions that would reopen a closed gap (listed after the safe ones). */
+  ledgerReopens: string;
+  /** `{actor}` (in-sentence label), `{what}` (a shortfall line or a standing label): what a suggestion would cost another needed side. */
+  ledgerEffect: string;
+  /** Why a side short of asks gets no suggestion. `{options}`, `{vehicle}` (forms), `{carrier}` (another bill's short name). */
+  ledgerHeldVehicle: string;
+  /** `{options}`, `{replaced}` */
+  ledgerHeldReplace: string;
+  /** `{options}`: asks that would make something the side has ruled out apply. */
+  ledgerHeldUndercut: string;
+  /** `{actor}` (in-sentence label): the side wants no option in the game. */
+  ledgerHeldNone: string;
+  /** `{actor}` (in-sentence label): every option the side wants is already in the plan. */
+  ledgerHeldAllIn: string;
+  /** `{actor}`, `{chamber}`, `{vehicle}` (forms): a side whose votes the bill doesn't need, listed after the needed ones. */
+  ledgerNotNeeded: string;
+  /** After an ask in "Asks of … in this game" that a bigger option in the plan already includes. */
+  askCovered: string;
+  /** After an ask in "Asks of … in this game" (the debrief's "What it would take") that the plan already has. */
+  askInPlan: string;
   balanceTitle: string;
   /** `{party}`, `{count}` */
   balanceLabel: string;
@@ -330,10 +354,6 @@ export interface PoliticsCopy {
   concessionAsks: string;
   /** `{near}`, `{nearYear}`, `{long}`, `{longYear}`: what a concession adds over the most ambitious plan. */
   concessionAdded: string;
-  /** After an ask the player's plan already has. */
-  concessionInPlan: string;
-  /** After an ask that a bigger option in the plan already includes. */
-  concessionCoveredByPlan: string;
   debriefWhen: string;
   /** `{area}`: an area with no mapped window. */
   noWindow: string;
@@ -549,7 +569,12 @@ export interface Cell {
 
 export type ReasonParam =
   | { type: 'number'; value: number }
-  | { type: 'options'; ids: string[] }
+  | {
+      type: 'options';
+      ids: string[];
+      /** Ids in `ids` the plan already covers through a selected option that includes them (shown with `copy.askCovered`). */
+      covered?: string[];
+    }
   | { type: 'areas'; ids: string[] }
   | { type: 'actor'; role: Role }
   | { type: 'party'; party: string }
@@ -723,8 +748,57 @@ export interface LedgerRow {
   shortfall: number;
   /** Selected option ids whose fired rules-out cell decides this role's standing. */
   ruledOut: string[];
-  /** Up to 3 option ids that would cut the shortfall (empty when it's 0, something is ruled out, or the role isn't needed). */
-  suggestions: string[];
+  /** Selected option ids (riding the vehicle) the role is divided on or has no public position on. */
+  divided: string[];
+  /** The share of the role its step needs: `part` for a minority, `whole` for the President and the majorities. */
+  share: Share;
+  /** The role's own step rating on this vehicle (rules.gate[share][standing]), before any veto override. */
+  rating: Rating;
+  /**
+   * Up to 3 options that would cut the shortfall (empty when it's 0, something is ruled out, or the role isn't
+   * needed): ones that reopen no closed gap first, then ones that leave every other needed role no worse off,
+   * then larger long-year savings.
+   */
+  suggestions: LedgerSuggestion[];
+  /** Why no suggestion is offered for a shortfall; null when one is, or none is needed. */
+  held: HeldAsks | null;
+}
+
+/** A suggested ask and what adding it would do (ux P1-1). The budget effect is the option's own savings. */
+export interface LedgerSuggestion {
+  id: string;
+  /** Target years, near first, whose closed gap adding the option would reopen. */
+  reopens: string[];
+  /** Other needed roles it would leave worse off by gate rating, actor order. */
+  effects: LedgerEffect[];
+}
+
+/**
+ * Why a needed role short of asks gets no suggestion (ux P2-1): each option it wants that isn't counted yet,
+ * by what stops it. All lists empty: every option it wants is already in the plan (`anyWanted`), or it wants none.
+ */
+export interface HeldAsks {
+  /** Wanted options this vehicle can't carry (selected or not) that `carrier` can, page order. */
+  offVehicle: string[];
+  /** The other vehicle that can carry the most of the plan, then of these asks (table order breaks ties); null when none can. */
+  carrier: Vehicle | null;
+  /** Wanted options that can't be added without deselecting part of the plan, and the selected options they'd replace. */
+  replacing: string[];
+  replaced: string[];
+  /** Wanted options that would make one of the role's own rules-out cells fire. */
+  undercut: string[];
+  /** The role wants at least one option in the game. */
+  anyWanted: boolean;
+}
+
+/** One needed role made worse off by a suggestion, in terms of what it would then need. */
+export interface LedgerEffect {
+  role: Role;
+  /** `asks`: its shortfall rises; `ruled-out`: a rules-out fires; `standing`: its standing slips with no new need (e.g. supports → divided). */
+  kind: 'asks' | 'ruled-out' | 'standing';
+  /** Its standing and shortfall after the addition. */
+  standing: Standing;
+  shortfall: number;
 }
 
 export interface PartyBalance {

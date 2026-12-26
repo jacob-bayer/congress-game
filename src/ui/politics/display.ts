@@ -91,7 +91,7 @@ export interface ReasonDisplay {
 /** A sentence around a list: "House Democrats: opposed to" · [titles] · "" (the tail is empty when only a period followed). */
 export interface ListDisplay {
   lead: string;
-  items: { text: string; /** "in your plan", "covered by your plan" */ mark?: string }[];
+  items: { text: string; /** "(in your plan)", "(covered by your plan)" */ mark?: string }[];
   tail: string;
 }
 

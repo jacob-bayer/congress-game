@@ -19,6 +19,7 @@ import {
 import { createCompletion } from './completion';
 import { h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
+import { createMasthead } from './masthead';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
@@ -242,6 +243,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
 
   const optionsEl = h('div', { id: 'options', tabindex: '-1' }, sections.el);
 
+  scoreboard.compact.append(sections.jumpBar);
   if (layer) {
     scoreboard.el.append(layer.strip);
     scoreboard.el.querySelector('.split')?.append(layer.splitLink);
@@ -266,7 +268,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     h(
       'main',
       { class: 'page' },
-      h('header', { class: 'masthead' }, placeholderBanner, h('h1', null, dataset.title), h('p', { class: 'intro' }, dataset.intro)),
+      createMasthead(dataset, placeholderBanner),
       scoreboard.el,
       scoreboard.compact,
       layer?.trades,

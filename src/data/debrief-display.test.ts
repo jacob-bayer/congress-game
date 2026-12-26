@@ -116,9 +116,9 @@ describe.skipIf(!p)('"What it would take" (ux P2-5)', () => {
       c.asks.forEach((id, i) => {
         const item = d.asks!.items[i]!;
         const expected = selection.has(id)
-          ? politics.content.copy.concessionInPlan
+          ? politics.content.copy.askInPlan
           : [...selection].some((s) => lists(s, id) && !lists(id, s))
-            ? politics.content.copy.concessionCoveredByPlan
+            ? politics.content.copy.askCovered
             : undefined;
         expect(item.mark, item.text).toBe(expected);
         if (expected) marked++;

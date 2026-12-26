@@ -348,6 +348,53 @@ try {
     check(capState.capped === capState.shown, `the cap line shows exactly when the overall rating is below every step (capped: ${capState.capped}): "${capState.text}"`);
     await capPage.close();
 
+    // ---- trades (ux P1-1, P2-1, P2-2, P3 #7, #10, #11; shipped data) ----
+    // Chips carry their budget effect; ones that would reopen a closed gap come last, under their own label.
+    const tr = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    tr.on('pageerror', (e) => errors.push(e.message));
+    await tr.goto(`${base}#s=h11.r1.r16.r18&v=law`); // tax-only, closes both gaps
+    await tr.waitForSelector('.trades .ledger-row');
+    const chipRows = await tr.$$eval('.trades .ledger-row', (rs) =>
+      rs.map((r) => [...r.querySelectorAll('.chip')].map((c) => ({ id: c.dataset.option, amounts: c.querySelectorAll('.chip-amount').length, reopening: !!c.closest('.is-reopening') }))),
+    );
+    const allChips = chipRows.flat();
+    check(allChips.length > 0 && allChips.every((c) => c.amounts === 2), `every chip shows its budget effect in both years (${allChips.length} chips)`);
+    check(
+      chipRows.every((cs) => cs.every((c, i) => i === 0 || !cs[i - 1].reopening || c.reopening)),
+      `chips that would reopen a gap come after the others in each row: ${JSON.stringify(chipRows.map((cs) => cs.map((c) => (c.reopening ? `${c.id}*` : c.id))))}`,
+    );
+    const reopener = allChips.find((c) => c.reopening);
+    const openGaps = () => tr.$$eval('.grid-sub', (gs) => gs.filter((g) => /left to close/.test(g.textContent)).length);
+    if (reopener) {
+      const before = await openGaps();
+      await tr.click(`.trades .chip[data-option="${reopener.id}"]`);
+      await tr.waitForTimeout(120);
+      check(before === 0 && (await openGaps()) > 0, `a chip under "Would reopen your gap" does reopen it (${reopener.id})`);
+    } else check(false, 'this plan offers a chip that would reopen its gap');
+    // A side that still needs asks but gets no chip says why (best bill: the funding bill).
+    await tr.goto('about:blank');
+    await tr.goto(`${base}#s=o1.d1&v=law`);
+    await tr.waitForSelector('.trades .ledger-row');
+    const dead = await tr.$$eval('.trades .ledger-row', (rs) =>
+      rs.filter((r) => /\d+ more asks? needed/.test(r.querySelector('.ledger-parts')?.textContent ?? '') && !r.querySelector('.chip')).map((r) => !!r.querySelector('.ledger-held')),
+    );
+    check(dead.length > 0 && dead.every(Boolean), `every side short of asks with no chip says why (${dead.length} rows)`);
+    const spoken = await tr.$$eval('.trades .ledger-row.is-opposed', (rs) => rs.map((r) => r.textContent));
+    check(spoken.length > 0 && spoken.every((t) => !/Opposed\.\s*Opposes/.test(t)), 'an opposed row says its standing once to screen readers');
+    // A trade in place has its own glyph (not the "divided" half circle), in the rows and the key; unneeded sides are named.
+    await tr.goto('about:blank');
+    await tr.goto(`${base}#s=o1.x1&v=law&veh=sixty-vote-bill`);
+    await tr.waitForSelector('.trades .ledger-row');
+    const offsetGlyphs = await tr.evaluate(() => ({
+      rows: document.querySelectorAll('.trades .ledger-row.is-offset .glyph-offset').length,
+      half: document.querySelectorAll('.trades .ledger-row.is-offset .glyph-half').length,
+      key: document.querySelectorAll('.trades .ledger-key .glyph-offset').length,
+      notNeeded: [...document.querySelectorAll('.trades .ledger-row.is-not-needed')].map((r) => r.textContent),
+    }));
+    check(offsetGlyphs.rows > 0 && offsetGlyphs.half === 0 && offsetGlyphs.key === 1, `a trade in place has its own glyph: ${JSON.stringify(offsetGlyphs)}`);
+    check(offsetGlyphs.notNeeded.length > 0, `a side the bill doesn't need is named: ${JSON.stringify(offsetGlyphs.notNeeded)}`);
+    await tr.close();
+
     // Back to "Your budget": the hash drops the view, and an old-style link still opens the budget view.
     await page.click('.view-toggle-btn[data-view="budget"]');
     await page.waitForTimeout(80);
@@ -368,222 +415,224 @@ try {
     same(await liveText(), 'Your budget', 'a hash change back to "Your budget" is announced');
 
     // ---- debrief package: panels, the debrief, the gate strip, the vehicle line and the filter ----
-    console.log('panels and debrief');
-    const dp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    dp.on('pageerror', (e) => errors.push(e.message));
-    await dp.goto(`${base}${polQuery}#s=${polQuery ? 'p1' : 'd1'}&v=law`);
-    await dp.waitForSelector('.stance');
-    const panelState = () =>
-      dp.evaluate(() => ({
-        open: [...document.querySelectorAll('dialog.sheet[open]')].map((d) => d.id),
-        locked: document.documentElement.classList.contains('has-sheet'),
-        focus: document.activeElement?.textContent?.trim().slice(0, 20) ?? '',
-      }));
-    // B4: one panel replacing another keeps the page locked once the first one's close event lands.
-    await dp.locator('.vehicle-line button', { hasText: 'How we rate' }).first().click();
-    await dp.evaluate(() => [...document.querySelectorAll('.vehicle-line button')].find((b) => b.textContent.includes('Where they stand')).click());
-    await dp.waitForTimeout(80);
-    same(await panelState(), { open: ['stand-table'], locked: true, focus: 'Where they stand' }, 'opening one panel from another closes the first and keeps the page locked');
-    await dp.keyboard.press('Escape');
-    await dp.waitForTimeout(80);
-    same(await panelState(), { open: [], locked: false, focus: 'Where they stand ▸' }, 'closing it unlocks the page and returns focus to its opener');
-    // B2: with a panel open the page is inert, so "Load this plan" is announced from inside the panel.
-    await dp.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
-    await dp.waitForTimeout(100);
-    await dp.locator('#debrief .pol-actions .btn-primary').click();
-    await dp.waitForTimeout(150);
-    const spoken = await dp.evaluate(() => ({ panel: document.querySelector('#debrief .sheet-status')?.textContent ?? '', page: document.querySelector('[role="status"]:not(.sheet-status)')?.textContent ?? '' }));
-    check(spoken.panel.length > 0 && spoken.page === '', `loading a plan in the debrief is announced inside the panel: "${spoken.panel}"`);
-    await dp.keyboard.press('Escape');
-    await dp.waitForTimeout(200);
-    // B1 and B3: after Load, keyboard focus lands on "Back to my plan"; that button survives bill
-    // switches, and loading another bill's plan never replaces the saved one.
-    const own = polQuery ? 's=p1.p9' : 's=o1.d1';
-    await dp.goto('about:blank');
-    await dp.goto(`${base}${polQuery}#${own}&v=law`);
-    await dp.waitForSelector('.stance');
-    const planIds = () => dp.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id.replace('opt-', '')));
-    const ownIds = await planIds();
-    const openDebrief = async () => {
+    {
+      console.log('panels and debrief');
+      const dp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      dp.on('pageerror', (e) => errors.push(e.message));
+      await dp.goto(`${base}${polQuery}#s=${polQuery ? 'p1' : 'd1'}&v=law`);
+      await dp.waitForSelector('.stance');
+      const panelState = () =>
+        dp.evaluate(() => ({
+          open: [...document.querySelectorAll('dialog.sheet[open]')].map((d) => d.id),
+          locked: document.documentElement.classList.contains('has-sheet'),
+          focus: document.activeElement?.textContent?.trim().slice(0, 20) ?? '',
+        }));
+      // B4: one panel replacing another keeps the page locked once the first one's close event lands.
+      await dp.locator('.vehicle-line button', { hasText: 'How we rate' }).first().click();
+      await dp.evaluate(() => [...document.querySelectorAll('.vehicle-line button')].find((b) => b.textContent.includes('Where they stand')).click());
+      await dp.waitForTimeout(80);
+      same(await panelState(), { open: ['stand-table'], locked: true, focus: 'Where they stand' }, 'opening one panel from another closes the first and keeps the page locked');
+      await dp.keyboard.press('Escape');
+      await dp.waitForTimeout(80);
+      same(await panelState(), { open: [], locked: false, focus: 'Where they stand ▸' }, 'closing it unlocks the page and returns focus to its opener');
+      // B2: with a panel open the page is inert, so "Load this plan" is announced from inside the panel.
       await dp.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
       await dp.waitForTimeout(100);
-    };
-    const actionsShown = () => dp.$$eval('#debrief .pol-actions [data-action]', (bs) => bs.map((b) => `${b.dataset.action}${b.getAttribute('aria-disabled') === 'true' ? ' (disabled)' : ''}`));
-    await openDebrief();
-    await dp.focus('#debrief [data-action="load"]');
-    await dp.keyboard.press('Enter');
-    await dp.waitForTimeout(100);
-    same(await dp.evaluate(() => document.activeElement?.dataset.action ?? document.activeElement?.tagName), 'restore', 'after Load, keyboard focus is on "Back to my plan"');
-    await dp.keyboard.press('Escape');
-    const loadedOnBest = await planIds();
-    const perBill = {};
-    let other = null;
-    for (const v of (await dp.$$eval('#vehicle option', (os) => os.map((o) => o.value))).filter((x) => x !== 'best')) {
-      await dp.selectOption('#vehicle', v);
-      await dp.waitForTimeout(60);
-      await openDebrief();
-      perBill[v] = await actionsShown();
-      if (!other && perBill[v].includes('load')) other = v;
+      await dp.locator('#debrief .pol-actions .btn-primary').click();
+      await dp.waitForTimeout(150);
+      const spoken = await dp.evaluate(() => ({ panel: document.querySelector('#debrief .sheet-status')?.textContent ?? '', page: document.querySelector('[role="status"]:not(.sheet-status)')?.textContent ?? '' }));
+      check(spoken.panel.length > 0 && spoken.page === '', `loading a plan in the debrief is announced inside the panel: "${spoken.panel}"`);
       await dp.keyboard.press('Escape');
-      await dp.waitForTimeout(60);
-    }
-    check(Object.values(perBill).every((a) => a.includes('restore')), `"Back to my plan" stays on every bill after a Load: ${JSON.stringify(perBill)}`);
-    if (other) {
-      await dp.selectOption('#vehicle', other);
+      await dp.waitForTimeout(200);
+      // B1 and B3: after Load, keyboard focus lands on "Back to my plan"; that button survives bill
+      // switches, and loading another bill's plan never replaces the saved one.
+      const own = polQuery ? 's=p1.p9' : 's=o1.d1';
+      await dp.goto('about:blank');
+      await dp.goto(`${base}${polQuery}#${own}&v=law`);
+      await dp.waitForSelector('.stance');
+      const planIds = () => dp.evaluate(() => [...document.querySelectorAll('.check:checked')].map((c) => c.id.replace('opt-', '')));
+      const ownIds = await planIds();
+      const openDebrief = async () => {
+        await dp.locator('.vehicle-line button', { hasText: 'Check my plan' }).first().click();
+        await dp.waitForTimeout(100);
+      };
+      const actionsShown = () => dp.$$eval('#debrief .pol-actions [data-action]', (bs) => bs.map((b) => `${b.dataset.action}${b.getAttribute('aria-disabled') === 'true' ? ' (disabled)' : ''}`));
+      await openDebrief();
+      await dp.focus('#debrief [data-action="load"]');
+      await dp.keyboard.press('Enter');
+      await dp.waitForTimeout(100);
+      same(await dp.evaluate(() => document.activeElement?.dataset.action ?? document.activeElement?.tagName), 'restore', 'after Load, keyboard focus is on "Back to my plan"');
+      await dp.keyboard.press('Escape');
+      const loadedOnBest = await planIds();
+      const perBill = {};
+      let other = null;
+      for (const v of (await dp.$$eval('#vehicle option', (os) => os.map((o) => o.value))).filter((x) => x !== 'best')) {
+        await dp.selectOption('#vehicle', v);
+        await dp.waitForTimeout(60);
+        await openDebrief();
+        perBill[v] = await actionsShown();
+        if (!other && perBill[v].includes('load')) other = v;
+        await dp.keyboard.press('Escape');
+        await dp.waitForTimeout(60);
+      }
+      check(Object.values(perBill).every((a) => a.includes('restore')), `"Back to my plan" stays on every bill after a Load: ${JSON.stringify(perBill)}`);
+      if (other) {
+        await dp.selectOption('#vehicle', other);
+        await openDebrief();
+        await dp.click('#debrief [data-action="load"]');
+        await dp.waitForTimeout(100);
+        const second = await planIds();
+        await dp.click('#debrief [data-action="restore"]');
+        await dp.waitForTimeout(100);
+        same(await planIds(), ownIds, `after loading on ${other} too (${loadedOnBest.join('.')} → ${second.join('.')}), "Back to my plan" restores the original plan`);
+        same(await dp.evaluate(() => document.activeElement?.dataset.action ?? ''), 'load', 'and focus moves to "Load this plan"');
+        await dp.keyboard.press('Escape');
+        await dp.waitForTimeout(200); // closing goes back over the panel's history entry: let that land
+      }
+      // P2-10: Back closes an open panel instead of leaving the page, and keeps a plan loaded inside it.
+      await dp.goto('about:blank');
+      await dp.goto(`${base}${polQuery}#${own}&v=law`);
+      await dp.waitForSelector('.stance');
+      const back = async () => {
+        await dp.evaluate(() => history.back());
+        await dp.waitForTimeout(200);
+      };
+      const where = () => dp.evaluate(() => ({ url: location.href.replace(location.origin, ''), open: [...document.querySelectorAll('dialog.sheet[open]')].map((d) => d.id) }));
+      const start = await where();
+      await openDebrief();
+      await back();
+      same(await where(), start, 'Back with the debrief open closes it and stays on the page');
       await openDebrief();
       await dp.click('#debrief [data-action="load"]');
       await dp.waitForTimeout(100);
-      const second = await planIds();
-      await dp.click('#debrief [data-action="restore"]');
+      const loaded = await where();
+      await back();
+      same([await where(), (await planIds()).length > 0], [{ ...loaded, open: [] }, true], 'Back after loading a plan in the debrief closes it and keeps the loaded plan');
+      await dp.locator('.vehicle-line button', { hasText: 'How we rate' }).first().click();
       await dp.waitForTimeout(100);
-      same(await planIds(), ownIds, `after loading on ${other} too (${loadedOnBest.join('.')} → ${second.join('.')}), "Back to my plan" restores the original plan`);
-      same(await dp.evaluate(() => document.activeElement?.dataset.action ?? ''), 'load', 'and focus moves to "Load this plan"');
       await dp.keyboard.press('Escape');
-      await dp.waitForTimeout(200); // closing goes back over the panel's history entry: let that land
-    }
-    // P2-10: Back closes an open panel instead of leaving the page, and keeps a plan loaded inside it.
-    await dp.goto('about:blank');
-    await dp.goto(`${base}${polQuery}#${own}&v=law`);
-    await dp.waitForSelector('.stance');
-    const back = async () => {
-      await dp.evaluate(() => history.back());
       await dp.waitForTimeout(200);
-    };
-    const where = () => dp.evaluate(() => ({ url: location.href.replace(location.origin, ''), open: [...document.querySelectorAll('dialog.sheet[open]')].map((d) => d.id) }));
-    const start = await where();
-    await openDebrief();
-    await back();
-    same(await where(), start, 'Back with the debrief open closes it and stays on the page');
-    await openDebrief();
-    await dp.click('#debrief [data-action="load"]');
-    await dp.waitForTimeout(100);
-    const loaded = await where();
-    await back();
-    same([await where(), (await planIds()).length > 0], [{ ...loaded, open: [] }, true], 'Back after loading a plan in the debrief closes it and keeps the loaded plan');
-    await dp.locator('.vehicle-line button', { hasText: 'How we rate' }).first().click();
-    await dp.waitForTimeout(100);
-    await dp.keyboard.press('Escape');
-    await dp.waitForTimeout(200);
-    await back();
-    same(await dp.evaluate(() => location.href), 'about:blank', 'closing a panel with Escape leaves no extra history entry (the next Back leaves the page)');
-    // P3 #13: on a phone, dragging the sheet's handle row down closes it; a short drag springs back.
-    await dp.setViewportSize({ width: 390, height: 844 });
-    await dp.goto(`${base}${polQuery}#${own}&v=law`);
-    await dp.waitForSelector('.stance');
-    const drag = async (dy) => {
-      const box = await dp.locator('#debrief .sheet-head').boundingBox();
-      const x = box.x + 40;
-      const y = box.y + box.height / 2;
-      await dp.mouse.move(x, y);
-      await dp.mouse.down();
-      for (let i = 1; i <= 6; i++) await dp.mouse.move(x, y + (dy * i) / 6), await dp.waitForTimeout(30);
-      await dp.mouse.up();
-      await dp.waitForTimeout(250);
-      return dp.evaluate(() => ({ open: document.getElementById('debrief').open, transform: document.getElementById('debrief').style.transform }));
-    };
-    await openDebrief();
-    same(await drag(30), { open: true, transform: '' }, 'a short drag on the phone sheet springs back');
-    same(await drag(260), { open: false, transform: '' }, 'dragging the phone sheet down closes it');
-    await dp.setViewportSize({ width: 1280, height: 900 });
-
-    // P1-4: what the bill can carry is its own labelled line, not glued to the description.
-    const carry = [];
-    for (const v of (await dp.$$eval('#vehicle option', (os) => os.map((o) => o.value))).filter((x) => x !== 'best')) {
-      await dp.selectOption('#vehicle', v);
-      await dp.waitForTimeout(60);
-      carry.push(await dp.evaluate(() => ({ carry: document.querySelector('.vehicle-carry:not([hidden])')?.textContent ?? '', desc: document.querySelector('.vehicle-desc')?.textContent ?? '' })));
-    }
-    check(carry.every((c) => /^\S.*: \S/.test(c.carry) && !c.desc.endsWith(c.carry.split(': ')[1])), `each bill says what it can carry on its own line: ${JSON.stringify(carry.map((c) => c.carry))}`);
-    await dp.selectOption('#vehicle', 'best');
-
-    // P1-2: when the bill can't carry the plan, the bill is the first step and the later ones read "not reached".
-    await dp.goto(`${base}#s=o2&v=law&veh=reconciliation`);
-    await dp.waitForSelector('.gate-strip .gate');
-    const strip = await dp.evaluate(() => ({
-      steps: [...document.querySelectorAll('.gate-strip .gate')].map((g) => ({ bill: g.classList.contains('is-bill'), rated: !!g.querySelector('.rating'), skip: !!g.querySelector('.gate-skip') })),
-      overall: document.querySelector('.gate-strip .gate-overall .rating')?.className ?? '',
-    }));
-    same(
-      [strip.steps.map((s) => (s.bill ? 'bill' : s.rated ? 'rated' : s.skip ? 'not reached' : '?')), strip.overall.includes('is-no-path')],
-      [['bill', 'not reached', 'not reached', 'not reached'], true],
-      'a bill that can\'t carry the plan is the first step; the later steps read "not reached"',
-    );
-    await dp.goto(`${base}#s=o2&v=law`);
-    await dp.waitForSelector('.gate-strip .gate');
-    same(await dp.$$eval('.gate-strip .gate.is-bill', (b) => b.length), 0, 'a bill that carries the whole plan is not a step');
-    // P2-6: plain words. The picker says "Bill", the Senate step names its votes, and "ask" is explained once.
-    const words = await dp.evaluate(() => ({
-      picker: document.querySelector('label[for="vehicle"]')?.textContent ?? '',
-      senate: [...document.querySelectorAll('.gate-strip .gate-name')].map((g) => g.textContent).find((t) => t.startsWith('Senate')) ?? '',
-      asks: [...document.querySelectorAll('.asks-note')].filter((n) => n.offsetParent !== null).length,
-    }));
-    check(words.picker === 'Bill' && /^Senate \(\d+ votes\): $/.test(words.senate) && words.asks === 1, `the view uses plain words: ${JSON.stringify(words)}`);
-    // P3 #4: the phone bar's third row reads "Label: rating" and says "Needs trade", not "Trade".
-    const compactText = await dp.evaluate(() => document.querySelector('.compact-gates')?.textContent ?? '');
-    check(/^House: .+ · Senate: .+ · President: .+$/.test(compactText) && !/(^|: )Trade\b/.test(compactText), `the phone bar names each step with its rating: "${compactText}"`);
-
-    // P1-3: the "wanted by" filter counts each side in the menu, hides groups and sections it leaves
-    // empty, and shows one empty state (with "Show all options") for any side with nothing listed.
-    await dp.goto(`${base}#s=o1&v=law`);
-    await dp.waitForSelector('.stance');
-    const filterRun = [];
-    let emptyRole = null;
-    for (const { value, label } of await dp.$$eval('#wanted-filter option', (os) => os.filter((o) => o.value).map((o) => ({ value: o.value, label: o.textContent })))) {
-      await dp.selectOption('#wanted-filter', value);
-      const r = await dp.evaluate(() => {
-        const shown = (el) => el.offsetParent !== null;
-        const options = [...document.querySelectorAll('.option')].filter(shown).length;
-        const bare = [...document.querySelectorAll('.category, .group')].filter((c) => shown(c) && ![...c.querySelectorAll('.option')].some(shown)).length;
-        const empty = document.querySelector('.filter-empty');
-        return { options, bare, empty: empty && shown(empty) ? empty.querySelector('p').textContent : null };
-      });
-      filterRun.push({ label, ...r });
-      if (r.options === 0) emptyRole ??= value;
-    }
-    check(
-      filterRun.every((r) => r.label.endsWith(`(${r.options})`) && r.bare === 0 && (r.options === 0) === (r.empty !== null) && (r.empty === null || r.empty.includes(r.label.replace(/ \(\d+\)$/, '')))),
-      `each side's count matches its rows, no empty group or section shows, and only a side with none gets the empty state: ${JSON.stringify(filterRun)}`,
-    );
-    if (emptyRole) {
-      await dp.selectOption('#wanted-filter', emptyRole);
-      await dp.click('.filter-empty button');
-      const reset = await dp.evaluate(() => ({ value: document.getElementById('wanted-filter').value, hidden: [...document.querySelectorAll('.option')].filter((o) => o.offsetParent === null).length, focus: document.activeElement?.id }));
-      same(reset, { value: '', hidden: 0, focus: 'wanted-filter' }, '"Show all options" clears the filter');
-    }
-
-    // P2-4 and P2-5: the debrief reads verdict → pictures → what each side needs → most ambitious plan →
-    // what it would take → why (collapsed per step, options as bullets); the "+$" figure says what it is.
-    await dp.goto(`${base}#s=o1.o4.o5.d1.h4.h5.h6.h7.h15.h9.h17.h14.s5.s10&v=law`);
-    await dp.waitForSelector('.stance');
-    await openDebrief();
-    const debrief = await dp.evaluate(() => {
-      const d = document.getElementById('debrief');
-      const heads = [...d.querySelectorAll('.pol-section > h3')];
-      const parts = [
-        ['verdict', d.querySelector('.debrief-verdict')],
-        ['balance', d.querySelector('.debrief-visuals .balance')],
-        ['seats', d.querySelector('.debrief-visuals .seat-chart')],
-        ['needs', d.querySelector('.debrief-needs .ledger-rows')],
-        ...heads.map((h) => [h.textContent, h]),
-      ].filter(([, el]) => el);
-      const ordered = parts.every(([, el], i) => i === 0 || parts[i - 1][1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
-      const steps = [...d.querySelectorAll('.debrief-why details.why-step')];
-      return {
-        order: parts.map(([name]) => name),
-        ordered,
-        steps: steps.map((s) => ({ open: s.open, rated: !!s.querySelector('summary .rating') })),
-        bullets: d.querySelectorAll('.debrief-why .reason-items li').length,
-        added: [...d.querySelectorAll('.concession-added')].map((p) => p.textContent),
-        marks: [...d.querySelectorAll('.concession-asks .item-mark')].map((m) => m.textContent.trim()),
+      await back();
+      same(await dp.evaluate(() => location.href), 'about:blank', 'closing a panel with Escape leaves no extra history entry (the next Back leaves the page)');
+      // P3 #13: on a phone, dragging the sheet's handle row down closes it; a short drag springs back.
+      await dp.setViewportSize({ width: 390, height: 844 });
+      await dp.goto(`${base}${polQuery}#${own}&v=law`);
+      await dp.waitForSelector('.stance');
+      const drag = async (dy) => {
+        const box = await dp.locator('#debrief .sheet-head').boundingBox();
+        const x = box.x + 40;
+        const y = box.y + box.height / 2;
+        await dp.mouse.move(x, y);
+        await dp.mouse.down();
+        for (let i = 1; i <= 6; i++) await dp.mouse.move(x, y + (dy * i) / 6), await dp.waitForTimeout(30);
+        await dp.mouse.up();
+        await dp.waitForTimeout(250);
+        return dp.evaluate(() => ({ open: document.getElementById('debrief').open, transform: document.getElementById('debrief').style.transform }));
       };
-    });
-    check(debrief.ordered && debrief.order.slice(0, 4).join() === 'verdict,balance,seats,needs', `the debrief puts the pictures and what each side needs first: ${JSON.stringify(debrief.order)}`);
-    check(debrief.steps.length > 0 && debrief.steps.every((s) => !s.open && s.rated) && debrief.bullets > 0, `"Why" has one collapsed, rated block per failing step, with options as bullets (${debrief.steps.length} steps, ${debrief.bullets} bullets)`);
-    check(debrief.added.length > 0 && debrief.added.every((t) => !t.startsWith('+') && / more in /.test(t)), `"What it would take" says what its figures are: "${debrief.added[0]}"`);
-    check(debrief.marks.some((m) => /your plan/.test(m)), `asks already in the plan are marked: ${JSON.stringify([...new Set(debrief.marks)])}`);
-    await dp.keyboard.press('Escape');
-    await dp.waitForTimeout(200);
-    await dp.close();
+      await openDebrief();
+      same(await drag(30), { open: true, transform: '' }, 'a short drag on the phone sheet springs back');
+      same(await drag(260), { open: false, transform: '' }, 'dragging the phone sheet down closes it');
+      await dp.setViewportSize({ width: 1280, height: 900 });
+
+      // P1-4: what the bill can carry is its own labelled line, not glued to the description.
+      const carry = [];
+      for (const v of (await dp.$$eval('#vehicle option', (os) => os.map((o) => o.value))).filter((x) => x !== 'best')) {
+        await dp.selectOption('#vehicle', v);
+        await dp.waitForTimeout(60);
+        carry.push(await dp.evaluate(() => ({ carry: document.querySelector('.vehicle-carry:not([hidden])')?.textContent ?? '', desc: document.querySelector('.vehicle-desc')?.textContent ?? '' })));
+      }
+      check(carry.every((c) => /^\S.*: \S/.test(c.carry) && !c.desc.endsWith(c.carry.split(': ')[1])), `each bill says what it can carry on its own line: ${JSON.stringify(carry.map((c) => c.carry))}`);
+      await dp.selectOption('#vehicle', 'best');
+
+      // P1-2: when the bill can't carry the plan, the bill is the first step and the later ones read "not reached".
+      await dp.goto(`${base}#s=o2&v=law&veh=reconciliation`);
+      await dp.waitForSelector('.gate-strip .gate');
+      const strip = await dp.evaluate(() => ({
+        steps: [...document.querySelectorAll('.gate-strip .gate')].map((g) => ({ bill: g.classList.contains('is-bill'), rated: !!g.querySelector('.rating'), skip: !!g.querySelector('.gate-skip') })),
+        overall: document.querySelector('.gate-strip .gate-overall .rating')?.className ?? '',
+      }));
+      same(
+        [strip.steps.map((s) => (s.bill ? 'bill' : s.rated ? 'rated' : s.skip ? 'not reached' : '?')), strip.overall.includes('is-no-path')],
+        [['bill', 'not reached', 'not reached', 'not reached'], true],
+        'a bill that can\'t carry the plan is the first step; the later steps read "not reached"',
+      );
+      await dp.goto(`${base}#s=o2&v=law`);
+      await dp.waitForSelector('.gate-strip .gate');
+      same(await dp.$$eval('.gate-strip .gate.is-bill', (b) => b.length), 0, 'a bill that carries the whole plan is not a step');
+      // P2-6: plain words. The picker says "Bill", the Senate step names its votes, and "ask" is explained once.
+      const words = await dp.evaluate(() => ({
+        picker: document.querySelector('label[for="vehicle"]')?.textContent ?? '',
+        senate: [...document.querySelectorAll('.gate-strip .gate-name')].map((g) => g.textContent).find((t) => t.startsWith('Senate')) ?? '',
+        asks: [...document.querySelectorAll('.asks-note')].filter((n) => n.offsetParent !== null).length,
+      }));
+      check(words.picker === 'Bill' && /^Senate \(\d+ votes\): $/.test(words.senate) && words.asks === 1, `the view uses plain words: ${JSON.stringify(words)}`);
+      // P3 #4: the phone bar's third row reads "Label: rating" and says "Needs trade", not "Trade".
+      const compactText = await dp.evaluate(() => document.querySelector('.compact-gates')?.textContent ?? '');
+      check(/^House: .+ · Senate: .+ · President: .+$/.test(compactText) && !/(^|: )Trade\b/.test(compactText), `the phone bar names each step with its rating: "${compactText}"`);
+
+      // P1-3: the "wanted by" filter counts each side in the menu, hides groups and sections it leaves
+      // empty, and shows one empty state (with "Show all options") for any side with nothing listed.
+      await dp.goto(`${base}#s=o1&v=law`);
+      await dp.waitForSelector('.stance');
+      const filterRun = [];
+      let emptyRole = null;
+      for (const { value, label } of await dp.$$eval('#wanted-filter option', (os) => os.filter((o) => o.value).map((o) => ({ value: o.value, label: o.textContent })))) {
+        await dp.selectOption('#wanted-filter', value);
+        const r = await dp.evaluate(() => {
+          const shown = (el) => el.offsetParent !== null;
+          const options = [...document.querySelectorAll('.option')].filter(shown).length;
+          const bare = [...document.querySelectorAll('.category, .group')].filter((c) => shown(c) && ![...c.querySelectorAll('.option')].some(shown)).length;
+          const empty = document.querySelector('.filter-empty');
+          return { options, bare, empty: empty && shown(empty) ? empty.querySelector('p').textContent : null };
+        });
+        filterRun.push({ label, ...r });
+        if (r.options === 0) emptyRole ??= value;
+      }
+      check(
+        filterRun.every((r) => r.label.endsWith(`(${r.options})`) && r.bare === 0 && (r.options === 0) === (r.empty !== null) && (r.empty === null || r.empty.includes(r.label.replace(/ \(\d+\)$/, '')))),
+        `each side's count matches its rows, no empty group or section shows, and only a side with none gets the empty state: ${JSON.stringify(filterRun)}`,
+      );
+      if (emptyRole) {
+        await dp.selectOption('#wanted-filter', emptyRole);
+        await dp.click('.filter-empty button');
+        const reset = await dp.evaluate(() => ({ value: document.getElementById('wanted-filter').value, hidden: [...document.querySelectorAll('.option')].filter((o) => o.offsetParent === null).length, focus: document.activeElement?.id }));
+        same(reset, { value: '', hidden: 0, focus: 'wanted-filter' }, '"Show all options" clears the filter');
+      }
+
+      // P2-4 and P2-5: the debrief reads verdict → pictures → what each side needs → most ambitious plan →
+      // what it would take → why (collapsed per step, options as bullets); the "+$" figure says what it is.
+      await dp.goto(`${base}#s=o1.o4.o5.d1.h4.h5.h6.h7.h15.h9.h17.h14.s5.s10&v=law`);
+      await dp.waitForSelector('.stance');
+      await openDebrief();
+      const debrief = await dp.evaluate(() => {
+        const d = document.getElementById('debrief');
+        const heads = [...d.querySelectorAll('.pol-section > h3')];
+        const parts = [
+          ['verdict', d.querySelector('.debrief-verdict')],
+          ['balance', d.querySelector('.debrief-visuals .balance')],
+          ['seats', d.querySelector('.debrief-visuals .seat-chart')],
+          ['needs', d.querySelector('.debrief-needs .ledger-rows')],
+          ...heads.map((h) => [h.textContent, h]),
+        ].filter(([, el]) => el);
+        const ordered = parts.every(([, el], i) => i === 0 || parts[i - 1][1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const steps = [...d.querySelectorAll('.debrief-why details.why-step')];
+        return {
+          order: parts.map(([name]) => name),
+          ordered,
+          steps: steps.map((s) => ({ open: s.open, rated: !!s.querySelector('summary .rating') })),
+          bullets: d.querySelectorAll('.debrief-why .reason-items li').length,
+          added: [...d.querySelectorAll('.concession-added')].map((p) => p.textContent),
+          marks: [...d.querySelectorAll('.concession-asks .item-mark')].map((m) => m.textContent.trim()),
+        };
+      });
+      check(debrief.ordered && debrief.order.slice(0, 4).join() === 'verdict,balance,seats,needs', `the debrief puts the pictures and what each side needs first: ${JSON.stringify(debrief.order)}`);
+      check(debrief.steps.length > 0 && debrief.steps.every((s) => !s.open && s.rated) && debrief.bullets > 0, `"Why" has one collapsed, rated block per failing step, with options as bullets (${debrief.steps.length} steps, ${debrief.bullets} bullets)`);
+      check(debrief.added.length > 0 && debrief.added.every((t) => !t.startsWith('+') && / more in /.test(t)), `"What it would take" says what its figures are: "${debrief.added[0]}"`);
+      check(debrief.marks.some((m) => /your plan/.test(m)), `asks already in the plan are marked: ${JSON.stringify([...new Set(debrief.marks)])}`);
+      await dp.keyboard.press('Escape');
+      await dp.waitForTimeout(200);
+      await dp.close();
+    }
 
     // ---- stance: the glyph key, glyph tooltips, the all-unknown line and the "Where they stand" table (shipped data)
     {
@@ -631,6 +680,139 @@ try {
       }
       await sp.close();
     }
+  }
+
+  // ---- budget-list: the options list and the completion panel ----
+  console.log('budget list');
+  {
+    const bl = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    bl.on('pageerror', (e) => errors.push(e.message));
+    bl.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await bl.goto(base);
+    await bl.waitForSelector('.option');
+    // An option that contains another, from the engine, so content edits don't break this.
+    const pair = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      for (const o of index.options) {
+        const inner = [...(index.includes.get(o.id) ?? [])].find((id) => !index.includes.get(id)?.has(o.id));
+        if (inner) return { big: o.id, small: inner };
+      }
+      return null;
+    });
+    check(!!pair, `the shipped data has an option that contains another: ${JSON.stringify(pair)}`);
+    if (pair) {
+      const { big, small } = pair;
+      await bl.goto(`${base}#s=${big}`);
+      await bl.waitForSelector('.option');
+      const covered = () =>
+        bl.evaluate((id) => ({
+          hash: location.hash,
+          covered: document.querySelector(`.option[data-id="${id}"]`).classList.contains('is-covered'),
+          disabled: document.getElementById(`opt-${id}`).getAttribute('aria-disabled'),
+          note: document.querySelector(`.cover-line[data-id="${id}"] .cover-note`)?.textContent ?? '',
+          focus: document.activeElement?.id ?? '',
+        }), small);
+      let c = await covered();
+      check(c.covered && c.disabled === 'true' && c.note.startsWith('Included in your plan via'), `with ${big} picked, ${small} reads as included: "${c.note}"`);
+      await bl.click(`label[for="opt-${small}"] .title`, { force: true });
+      await bl.waitForTimeout(60);
+      same((await covered()).hash, `#s=${big}`, 'clicking the included row changes nothing');
+      await bl.click(`.cover-line[data-id="${small}"] .cover-btn`);
+      await bl.waitForTimeout(60);
+      c = await covered();
+      same([c.hash, c.covered, c.focus], [`#s=${small}`, false, `opt-${small}`], '"Use this instead" swaps it in and keeps focus on its row');
+    }
+    // The intro leads with the task (desktop shows the context too); the 2010 fixture has no task line.
+    const masthead = () =>
+      bl.evaluate(() => ({
+        first: document.querySelector('.masthead h1')?.nextElementSibling?.className ?? '',
+        intro: !!document.querySelector('.masthead .intro')?.offsetParent,
+        toggle: !!document.querySelector('.intro-toggle')?.offsetParent,
+      }));
+    same(await masthead(), { first: 'task', intro: true, toggle: false }, 'desktop: the task line comes first, then the context');
+    check((await bl.$$eval('.jump-bar', (b) => b[0]?.getClientRects().length)) === 0, 'the section jump bar is hidden on desktop');
+    await bl.goto(`${base}?data=2010`);
+    await bl.waitForSelector('.option');
+    same(await masthead(), { first: 'intro', intro: true, toggle: false }, 'the 2010 fixture keeps its plain intro');
+
+    // Per-option sources: a link on every option that has one, an "Estimate" tag exactly where the
+    // figures aren't CBO's own year values; following the link doesn't tick the box.
+    await bl.goto(base);
+    await bl.waitForSelector('.option');
+    const cites = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      const shown = (sel) => [...document.querySelectorAll(sel)].map((e) => e.closest('.option').dataset.id);
+      return {
+        links: shown('.opt-source-link'),
+        withUrl: index.options.filter((o) => o.source?.url).map((o) => o.id),
+        tags: shown('.estimate-tag'),
+        estimates: index.options.filter((o) => o.confidence && o.confidence !== 'cbo-year').map((o) => o.id),
+      };
+    });
+    same(cites.links, cites.withUrl, `every option with a source links to it (${cites.links.length})`);
+    same(cites.tags, cites.estimates, `"Estimate" tags the options whose figures aren't CBO year values (${cites.tags.length})`);
+    const first = await bl.$eval('.opt-source-link', (a) => a.closest('.option').dataset.id);
+    await bl.context().route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+    const tab = bl.context().waitForEvent('page', { timeout: 3000 }).catch(() => null);
+    await bl.click(`.option[data-id="${first}"] .opt-source-link`);
+    const opened = await tab;
+    await opened?.close();
+    check(!!opened && !(await bl.isChecked(`#opt-${first}`)), `a source link opens a new tab and doesn't tick ${first}`);
+    const zeroBillions = await bl.$$eval('.option .num, .plan-table td', (cells) => cells.filter((c) => c.textContent.includes('$0 billion')).length);
+    same(zeroBillions, 0, 'no option amount reads "$0 billion"');
+
+    // The completion table on a phone: each choice's name gets the full width, its amounts go under it.
+    const closing = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      const plan = engine.closingPlan(index, (o) => o.kind === 'spending');
+      return engine.encodeSelection(index, plan.reduce((sel, id) => engine.select(index, sel, id), engine.emptySelection));
+    });
+    await bl.close();
+    const blPhone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    blPhone.on('pageerror', (e) => errors.push(e.message));
+    await blPhone.goto(`${base}#${closing}`);
+    await blPhone.waitForSelector('.completion:not([hidden])');
+    const stacked = await blPhone.evaluate(() => {
+      const row = document.querySelector('.completion .plan-table tbody tr:not(.cat-row)');
+      const [name, ...cells] = row.children;
+      return {
+        nameShare: Math.round((name.getBoundingClientRect().width / row.getBoundingClientRect().width) * 100),
+        amountsBelow: cells.every((c) => c.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1),
+        prefix: cells.map((c) => c.querySelector('.plan-year')?.textContent ?? ''),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    check(stacked.nameShare >= 95 && stacked.amountsBelow && stacked.overflow === 0, `the phone completion table stacks each choice: ${JSON.stringify(stacked)}`);
+
+    // On a phone the context folds behind "More context".
+    const fold = () => blPhone.evaluate(() => [!!document.querySelector('.masthead .intro').offsetParent, document.querySelector('.intro-toggle').getAttribute('aria-expanded')]);
+    same(await fold(), [false, 'false'], 'phone: the context starts folded under the task');
+    await blPhone.click('.intro-toggle');
+    same(await fold(), [true, 'true'], '"More context" shows it');
+
+    // Phone section jump bar (in the compact bar): a chip per section; a tap lands the section just
+    // under the bar and marks its chip. Hidden on wider screens.
+    await blPhone.evaluate(() => scrollTo(0, 1500));
+    await blPhone.waitForTimeout(300);
+    const chips = await blPhone.$$eval('.jump-chip', (cs) => cs.map((c) => c.textContent));
+    const sectionCount = await blPhone.$$eval('.category', (s) => s.length);
+    check(chips.length === sectionCount && chips.length > 1, `the phone jump bar has a chip per section: ${JSON.stringify(chips)}`);
+    const target = chips.at(-1);
+    await blPhone.locator('.jump-chip', { hasText: target }).click();
+    await blPhone.waitForTimeout(250);
+    const landed = await blPhone.evaluate(() => {
+      const barBottom = document.querySelector('.compact').getBoundingClientRect().bottom;
+      const last = [...document.querySelectorAll('.category')].at(-1).getBoundingClientRect().top;
+      return { gap: Math.round(last - barBottom), current: document.querySelector('.jump-chip.is-current')?.textContent ?? '', hash: location.hash };
+    });
+    check(landed.gap >= 0 && landed.gap <= 24 && landed.current === target && landed.hash === `#${closing}`, `tapping "${target}" lands its section under the bar and marks it, plan untouched: ${JSON.stringify(landed)}`);
+    await blPhone.close();
   }
 
   same(errors, [], 'no page errors');
