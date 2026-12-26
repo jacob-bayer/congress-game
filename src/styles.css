@@ -1018,6 +1018,17 @@ a {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+/* Desktop and iPad: bottom left, over the option text and clear of the number columns. */
+@media (min-width: 720px) {
+  .notice {
+    left: max(12px, calc((100vw - var(--page)) / 2 + var(--pad)));
+    max-width: min(480px, calc(100vw - 24px));
+    transform: translateY(8px);
+  }
+  .notice.is-visible {
+    transform: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .notice,
   .compact,
