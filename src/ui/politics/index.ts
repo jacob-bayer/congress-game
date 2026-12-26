@@ -23,8 +23,8 @@ import { createSeatChart } from './seat-chart';
 import { createSheetGroup } from './sheet';
 import { createStanceBlock } from './stance-line';
 import { renderStanceKey, renderStandTable } from './stand-table';
-import { fill } from './text';
 import { createVehicleLine } from './vehicle-line';
+import { createWantedFilter } from './wanted-filter';
 
 export interface PoliticsLayerActions {
   /** Switch views. `then` runs after the switch (e.g. open the debrief). */
@@ -158,49 +158,9 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
     return block.el;
   };
 
-  // "Show options wanted by: [actor]": hides the other rows in this view only (the plan never changes).
-  // Every side is listed with its count, and one empty-state template serves every side (ux P1-3).
-  const wantedCount = (role: string) => [...tagsById.values()].filter((tags) => tags.some((t) => t.role === role)).length;
-  const filter = h(
-    'select',
-    { id: 'wanted-filter', class: 'select' },
-    h('option', { value: '' }, copy.filterAll),
-    p.actors.map((a) => h('option', { value: a.role }, `${a.label} (${wantedCount(a.role)})`)),
-  );
-  const filterEmptyText = h('p', null);
-  const showAll = h('button', { type: 'button', class: 'btn' }, copy.filterShowAll);
-  const filterEmpty = h('div', { class: 'filter-empty', hidden: true }, filterEmptyText, showAll);
-  /** Groups and sections, with their rows: hidden too once the filter leaves them empty. */
-  let containers: Map<HTMLElement, HTMLElement[]> | null = null;
-  const applyFilter = () => {
-    const role = filter.value;
-    let shown = 0;
-    for (const [id, entry] of blocks) {
-      const hidden = !!role && !(tagsById.get(id) ?? []).some((t) => t.role === role);
-      entry.row.classList.toggle('is-filtered', hidden);
-      entry.block.el.classList.toggle('is-filtered', hidden);
-      if (!hidden) shown++;
-    }
-    if (!containers) {
-      containers = new Map();
-      for (const { row } of blocks.values()) {
-        for (const box of [row.closest<HTMLElement>('.group'), row.closest<HTMLElement>('.category')]) {
-          if (box) containers.set(box, [...(containers.get(box) ?? []), row]);
-        }
-      }
-    }
-    for (const [box, rows] of containers) box.classList.toggle('is-filtered', rows.every((r) => r.classList.contains('is-filtered')));
-    const actor = p.actors.find((a) => a.role === role);
-    filterEmpty.hidden = !role || shown > 0;
-    filterEmptyText.textContent = actor && shown === 0 ? fill(copy.filterEmpty, { actor: actor.label }) : '';
-  };
-  filter.addEventListener('change', applyFilter);
-  showAll.addEventListener('click', () => {
-    filter.value = '';
-    applyFilter();
-    filter.focus();
-  });
-  vehicleLine.el.append(h('div', { class: 'vehicle-field wanted-field' }, h('label', { for: 'wanted-filter' }, copy.wantedFilter), filter), filterEmpty);
+  // "Show options wanted by: [actor]", in the vehicle box.
+  const filter = createWantedFilter(p, tagsById, blocks);
+  vehicleLine.el.append(filter.field, filter.empty);
 
   // Own ratings depend only on the vehicle choice.
   const ownCache = new Map<VehicleChoice, Map<string, Assessment>>();
