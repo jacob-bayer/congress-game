@@ -50,6 +50,7 @@
   --shadow: rgba(0, 0, 0, 0.2);
   --shadow-soft: rgba(0, 0, 0, 0.06);
   --backdrop: rgba(0, 0, 0, 0.4); /* behind the drawer / bottom sheet */
+  --dialog-backdrop: rgba(0, 0, 0, 0.4); /* behind the Feedback dialog */
   --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --serif: Georgia, 'Times New Roman', Times, serif;
   --sans: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
@@ -112,6 +113,7 @@
     --shadow: rgba(0, 0, 0, 0.5);
     --shadow-soft: rgba(0, 0, 0, 0.3);
     --backdrop: rgba(0, 0, 0, 0.6);
+    --dialog-backdrop: rgba(0, 0, 0, 0.78); /* a dark page barely dims at 0.6 */
     --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%231b1a18' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
@@ -157,6 +159,7 @@
   --shadow: rgba(0, 0, 0, 0.5);
   --shadow-soft: rgba(0, 0, 0, 0.3);
   --backdrop: rgba(0, 0, 0, 0.6);
+  --dialog-backdrop: rgba(0, 0, 0, 0.78); /* a dark page barely dims at 0.6 */
   --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%231b1a18' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
@@ -500,7 +503,9 @@ a {
 .tick:first-child::before {
   left: 0;
 }
-.axis-no-origin .tick:first-child,
+/* Tight axes keep the "Billions" unit at the origin and drop the first value label, which would
+   collide with it; sparse ones also drop every other value. */
+.axis-tight .tick:nth-child(2),
 .axis-sparse .tick:nth-child(even) {
   color: transparent;
 }
@@ -565,6 +570,30 @@ a {
 }
 .swatch-empty {
   background: var(--empty);
+}
+/* Touch screens: room above "Could this pass?" for its 44px hit area (see .link-btn), so it never
+   covers the bottom of Reset and Copy link; below, the hit area stops inside the scoreboard. */
+@media (pointer: coarse) {
+  .scoreboard .split .split-link {
+    margin-top: 12px;
+  }
+  .scoreboard .split-link::after {
+    bottom: -8px;
+  }
+}
+/* Tablet widths: a little more room for the grids, so their titles stay on one line at 810-834px
+   (iPad portrait) instead of shrinking the boxes below MIN_READABLE_SCALE (scoreboard.ts). The
+   split column still fits "100%" beside a two-line label. */
+@media (min-width: 720px) and (max-width: 999.98px) {
+  .sb-grids {
+    column-gap: 18px;
+  }
+  .split {
+    flex-basis: 160px;
+  }
+  .split-row {
+    grid-template-columns: auto 88px;
+  }
 }
 
 /* ---------- Compact bar (narrow or short screens) ---------- */
@@ -1261,12 +1290,52 @@ a {
   transition: opacity 0.4s ease, transform 0.4s ease;
   pointer-events: none;
 }
-.notice:empty {
-  padding: 0;
-}
 .notice.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+/* With an action (Reset's Undo): the text and the button on one line, and the toast takes clicks. */
+.notice.has-action {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.notice.has-action.is-visible {
+  pointer-events: auto;
+}
+.notice-action {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 12px;
+  font: 700 14px var(--sans);
+  color: var(--notice-text);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.notice-action:hover {
+  text-decoration: underline;
+}
+.notice-action:focus-visible {
+  outline-color: var(--notice-text);
+}
+@media (pointer: coarse) {
+  .notice-action {
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+}
+/* Desktop and iPad: bottom left, over the option text and clear of the number columns. */
+@media (min-width: 720px) {
+  .notice {
+    left: max(12px, calc((100vw - var(--page)) / 2 + var(--pad)));
+    max-width: min(480px, calc(100vw - 24px));
+    transform: translateY(8px);
+  }
+  .notice.is-visible {
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .notice,
@@ -1286,6 +1355,20 @@ a {
     display: block;
   }
   .bottom-actions {
+    display: flex;
+  }
+}
+/* "Could it pass?" adds the gate strip to the sticky scoreboard: about 210px, plus a section header,
+   close to a third of a laptop screen. Below 1000px tall, the full scoreboard scrolls away there
+   too, and the compact bar, with its "Could it pass?" row, takes over (P2-11). */
+@media (max-height: 999.98px) {
+  .view-law .scoreboard {
+    position: static;
+  }
+  .view-law .compact {
+    display: block;
+  }
+  .view-law .bottom-actions {
     display: flex;
   }
 }
@@ -1423,6 +1506,29 @@ a {
 }
 .link-btn[aria-expanded='true'] .caret {
   transform: rotate(90deg);
+}
+/* Touch screens: the stand-alone link buttons get an invisible hit area about 44px tall (P2-13),
+   drawn by a pseudo-element so nothing moves. It reaches 5px sideways, less than half the " · "
+   between two of them. Links inside sentences keep their size (the per-option "Why" pads itself). */
+@media (pointer: coarse) {
+  .view-link,
+  .gate-why,
+  .vehicle-meta .link-btn {
+    position: relative;
+  }
+  .view-link::after,
+  .gate-why::after,
+  .vehicle-meta .link-btn::after {
+    content: '';
+    position: absolute;
+    inset: -13px -5px;
+  }
+  /* The view toggle can wrap right under "Why", and "Check my plan" sits under the vehicle box's
+     links: stop 4px below them, within the gap. */
+  .gate-why::after,
+  .vehicle-meta .link-btn::after {
+    bottom: -4px;
+  }
 }
 
 /* The entry point in "Your budget": one quiet line under the split, and the same in the completion panel. */
@@ -1847,7 +1953,7 @@ html.has-sheet {
   font: 400 14px/1.5 var(--sans);
 }
 .feedback-dialog::backdrop {
-  background: var(--backdrop, rgba(0, 0, 0, 0.45));
+  background: var(--dialog-backdrop, rgba(0, 0, 0, 0.45));
 }
 .feedback-title {
   margin: 0 0 12px;

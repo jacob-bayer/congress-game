@@ -150,6 +150,7 @@ describe('excludes (overlapping options)', () => {
   it('links resolve overlaps like clicks: the later option wins', () => {
     expect(ids(decodeSelection(ix, '#s=top.f22').selection)).toEqual(['f22']);
     expect(ids(decodeSelection(ix, '#s=f22.top').selection)).toEqual(['top']);
+    expect(decodeSelection(ix, '#s=f22.dome.pay.top').dropped).toEqual(['f22', 'dome']);
   });
 
   it('never leaves two overlapping options selected under random clicking', () => {

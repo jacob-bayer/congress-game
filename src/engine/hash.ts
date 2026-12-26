@@ -35,28 +35,37 @@ export interface DecodedSelection {
   selection: Selection;
   /** Ids in the link that this dataset doesn't have (e.g. a link made with other data). */
   unknown: string[];
+  /**
+   * Known ids in the link that the plan doesn't keep, because a later id in the same link replaced
+   * them: another alternative of their exclusive group, or an option they overlap with. In link order.
+   */
+  dropped: string[];
 }
 
 /**
  * Reads a selection from a URL hash (with or without the leading `#`). Forgiving by design: unknown
  * ids are skipped and reported, duplicates are ignored, case and stray whitespace don't matter, and
- * `,` works as a separator too. If a link names two alternatives from one exclusive group, the later
- * one wins, as if they had been clicked in that order.
+ * `,` works as a separator too. If a link names two alternatives from one exclusive group, or two
+ * overlapping options, the later one wins, as if they had been clicked in that order; the earlier
+ * one is reported as dropped.
  */
 export function decodeSelection(index: DatasetIndex, hash: string): DecodedSelection {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
   const raw = params.get(PARAM);
-  if (!raw) return { selection: emptySelection, unknown: [] };
+  if (!raw) return { selection: emptySelection, unknown: [], dropped: [] };
 
   let selection: Selection = emptySelection;
   const unknown: string[] = [];
+  const known: string[] = [];
   for (const part of raw.split(/[.,]/)) {
     const id = part.trim().toLowerCase();
     if (!id) continue;
-    if (index.optionsById.has(id)) selection = select(index, selection, id);
-    else if (!unknown.includes(id)) unknown.push(id);
+    if (index.optionsById.has(id)) {
+      selection = select(index, selection, id);
+      if (!known.includes(id)) known.push(id);
+    } else if (!unknown.includes(id)) unknown.push(id);
   }
-  return { selection, unknown };
+  return { selection, unknown, dropped: known.filter((id) => !selection.has(id)) };
 }
 
 /** Which view the page shows: the budget sandbox (default) or "Could it pass?". */

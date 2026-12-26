@@ -20,10 +20,12 @@ import { createCompletion } from './completion';
 import { h } from './dom';
 import { createFeedback, type SendFeedback } from './feedback';
 import { createMasthead } from './masthead';
+import { linkNotices as noticesFor, planSummary } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createScoreboard } from './scoreboard';
 import { createSections } from './sections';
 import { createThemeToggle } from './theme-toggle';
+import { createToast } from './toast';
 
 export interface AppOptions {
   /** Shown as a small badge, e.g. when a dev-only dataset is loaded. */
@@ -38,6 +40,22 @@ function shareUrl(hash: string): string {
   const { origin, pathname, search } = window.location;
   return `${origin}${pathname}${search}${hash ? `#${hash}` : ''}`;
 }
+
+/**
+ * History entries this page writes carry its session id under this key in `history.state` (other
+ * keys there are kept). Stepping Back or Forward onto an entry of the current session is a step
+ * between views; an entry without it is a link someone pasted or edited.
+ */
+const HISTORY_KEY = 'fixTheBudget';
+const historyState = (): Record<string, unknown> => {
+  const state: unknown = window.history.state;
+  return state && typeof state === 'object' ? (state as Record<string, unknown>) : {};
+};
+const entrySession = (): string | undefined => {
+  const id = historyState()[HISTORY_KEY];
+  return typeof id === 'string' ? id : undefined;
+};
+const newSession = () => Math.random().toString(36).slice(2, 10);
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -63,18 +81,6 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** "This link included 2 options that no longer exist; they were skipped." */
-function unknownIdsMessage(count: number): string {
-  return count === 1
-    ? 'This link included 1 option that no longer exists; it was skipped.'
-    : `This link included ${count} options that no longer exist; they were skipped.`;
-}
-
-/** A `veh=` value the game doesn't know: the page falls back to "Best available". */
-function unknownVehicleMessage(fallback: string): string {
-  return `This link named a bill that isn't in the game; showing "${fallback}" instead.`;
-}
-
 export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOptions = {}) {
   const index = indexDataset(dataset);
   document.title = dataset.title;
@@ -86,7 +92,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   const initialHash = window.location.hash;
   const initial = isPlanHash(initialHash)
     ? decodeShare(index, initialHash)
-    : { selection: emptySelection, unknown: [] as string[], view: 'budget' as View, vehicle: 'best' as VehicleChoice };
+    : { selection: emptySelection, unknown: [] as string[], dropped: [] as string[], view: 'budget' as View, vehicle: 'best' as VehicleChoice };
   let selection: Selection = initial.selection;
   let totals: Totals = computeTotals(index, selection);
   let hintDismissed = selection.size > 0;
@@ -94,11 +100,12 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   let view: View = politics ? initial.view : 'budget';
   let vehicle: VehicleChoice = politics ? initial.vehicle : 'best';
 
-  /** What a link got wrong: options that no longer exist, and (with the political layer) an unknown bill. */
-  const linkNotices = (decoded: { unknown: readonly string[]; unknownVehicle?: string }): string[] => [
-    ...(decoded.unknown.length ? [unknownIdsMessage(decoded.unknown.length)] : []),
-    ...(politics && decoded.unknownVehicle ? [unknownVehicleMessage(politics.content.bestAvailable)] : []),
-  ];
+  /**
+   * What a link got wrong: options that no longer exist, options a later choice in the link
+   * replaced, and (with the political layer) an unknown bill.
+   */
+  const linkNotices = (decoded: { unknown: readonly string[]; dropped: readonly string[]; unknownVehicle?: string }): string[] =>
+    noticesFor(decoded, politics?.content.bestAvailable);
 
   /** The share link's hash: the plan, plus the view and vehicle when the political layer is on. */
   const currentHash = () => encodeShare(index, selection, politics ? { view, vehicle } : {});
@@ -115,33 +122,64 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
 
   // A visible notice that fades, for changes the player might not see: overlapping options
   // deselected elsewhere on the page, or stale ids in a link. Screen readers get the same text
-  // through `status`, so this one stays out of the accessibility tree.
-  const notice = h('div', { class: 'notice', 'aria-hidden': 'true' });
-  let noticeTimer = 0;
-  const showNotice = (message: string) => {
-    window.clearTimeout(noticeTimer);
-    notice.textContent = message;
-    notice.classList.add('is-visible');
-    noticeTimer = window.setTimeout(() => {
-      notice.classList.remove('is-visible');
-      noticeTimer = window.setTimeout(() => (notice.textContent = ''), 600);
-    }, 6000);
-  };
+  // through `status`. Reset's notice also offers Undo.
+  const toast = createToast();
+  const showNotice = (message: string) => toast.show(message);
 
   const copyTimers = new WeakMap<HTMLButtonElement, number>();
-  async function copyLink(button: HTMLButtonElement) {
-    if (selection.size === 0) return;
-    const ok = await copyText(shareUrl(currentHash()));
+  /** Copies text, then shows the result on the button for 2 seconds and announces it. */
+  async function copyFrom(button: HTMLButtonElement, text: string, labels: { idle: string; done: string; announced: string; failed: string }) {
+    const ok = await copyText(text);
     window.clearTimeout(copyTimers.get(button));
-    button.textContent = ok ? 'Link copied' : 'Copy failed';
-    announce(ok ? 'Link to your plan copied to the clipboard.' : 'Could not copy the link. Copy it from the address bar instead.');
-    copyTimers.set(button, window.setTimeout(() => (button.textContent = 'Copy link'), 2000));
+    button.textContent = ok ? labels.done : 'Copy failed';
+    announce(ok ? labels.announced : labels.failed);
+    copyTimers.set(button, window.setTimeout(() => (button.textContent = labels.idle), 2000));
   }
 
-  function resetPlan() {
+  async function copyLink(button: HTMLButtonElement) {
     if (selection.size === 0) return;
+    await copyFrom(button, shareUrl(currentHash()), {
+      idle: 'Copy link',
+      done: 'Link copied',
+      announced: 'Link to your plan copied to the clipboard.',
+      failed: 'Could not copy the link. Copy it from the address bar instead.',
+    });
+  }
+
+  /** "Copy summary" (O-7): a factual paragraph about the plan, then its link. */
+  async function copySummary(button: HTMLButtonElement) {
+    if (selection.size === 0) return;
+    const text = planSummary({ title: dataset.title, totals, choices: selection.size, url: shareUrl(currentHash()) });
+    await copyFrom(button, text, {
+      idle: 'Copy summary',
+      done: 'Summary copied',
+      announced: 'A summary of your plan, with its link, copied to the clipboard.',
+      failed: 'Could not copy the summary.',
+    });
+  }
+
+  /**
+   * Clears the plan and offers Undo for a few seconds, which restores exactly the plan that was
+   * there. From the keyboard, focus moves to Undo (Escape or Tab moves on); a mouse or touch reset
+   * leaves focus alone, so a later Space can't undo by accident.
+   */
+  function resetPlan(button: HTMLButtonElement, viaKeyboard: boolean) {
+    if (selection.size === 0) return;
+    const previous = selection;
     setSelection(emptySelection);
     announce('Plan reset. Nothing selected.');
+    toast.show('Plan reset.', {
+      action: { label: 'Undo', name: 'Undo reset', onAction: () => undoReset(previous) },
+      duration: 8000,
+      focusAction: viaKeyboard,
+      returnFocus: button,
+    });
+  }
+
+  function undoReset(previous: Selection) {
+    // Any change to the plan after the reset hides Undo, so the plan here is still empty.
+    setSelection(previous);
+    announce(`Plan restored. ${progress()}${layer && view === 'law' ? ` ${layer.verdict}` : ''}`);
   }
 
   const scoreboard = createScoreboard(index, {
@@ -168,6 +206,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
         onLoad(ids, kind) {
           let next: Selection = emptySelection;
           for (const id of ids) next = select(index, next, id);
+          toast.dismissAction();
           setSelection(next);
           const copy = politics.content.copy;
           announce(`${kind === 'overlap' ? `Loaded: ${copy.debriefOverlap}.` : 'Your plan is back.'} ${progress()} ${layer?.verdict ?? ''}`.trim());
@@ -182,6 +221,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   function handleToggle(id: string) {
     const wasDone = totals.done;
     const change = toggleWithChanges(index, selection, id);
+    toast.dismissAction(); // a pending Undo would now throw this change away
     setSelection(change.selection);
 
     const parts: string[] = [];
@@ -208,7 +248,8 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   });
   const completion = createCompletion(index, { onCopyLink: copyLink });
 
-  const bottomReset = h('button', { type: 'button', class: 'btn', onclick: resetPlan }, 'Reset');
+  const bottomReset = h('button', { type: 'button', class: 'btn' }, 'Reset');
+  bottomReset.addEventListener('click', (event) => resetPlan(bottomReset, event.detail === 0));
   const bottomCopy = h('button', { type: 'button', class: 'btn' }, 'Copy link');
   bottomCopy.addEventListener('click', () => copyLink(bottomCopy));
 
@@ -239,6 +280,11 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   );
 
   const optionsEl = h('div', { id: 'options', tabindex: '-1' }, sections.el);
+
+  // Beside the completion panel's Copy link.
+  const summaryButton = h('button', { type: 'button', class: 'btn copy-summary' }, 'Copy summary');
+  summaryButton.addEventListener('click', () => copySummary(summaryButton));
+  (completion.el.querySelector('.share-row') ?? completion.el).append(summaryButton);
 
   scoreboard.compact.append(sections.jumpBar);
   if (layer) {
@@ -275,7 +321,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
       completion.el,
       notes,
     ),
-    notice,
+    toast.el,
     status,
     ...(layer?.sheets ?? []),
     ...(feedback ? [feedback.dialog] : []),
@@ -296,26 +342,50 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     for (const button of [bottomReset, bottomCopy]) button.setAttribute('aria-disabled', String(selection.size === 0));
   }
 
+  // ---- History ---------------------------------------------------------------------------------
+  // Ticks and bill changes replace the current entry: Back never steps through clicks, and
+  // replaceState fires no hashchange. A view switch adds an entry, so Back returns to the other
+  // view (P2-10). That entry's link may predate later ticks, so stepping onto an entry of this
+  // session changes only the view; the plan and bill stay as they are.
+  let session = entrySession() ?? newSession();
+  const writeHistory = (mode: 'push' | 'replace') => {
+    const url = shareUrl(currentHash());
+    if (mode === 'push') {
+      // Back and Forward between views then keep the scroll position, as the toggle does (scroll
+      // anchoring keeps the same rows in view); the browser's own restore would land elsewhere,
+      // since the other view's extra blocks change the page's height. Set on both entries.
+      window.history.scrollRestoration = 'manual';
+      window.history.pushState({ [HISTORY_KEY]: session }, '', url);
+    } else window.history.replaceState({ ...historyState(), [HISTORY_KEY]: session }, '', url);
+  };
+  // Mark the entry the page opened on, without touching its link.
+  window.history.replaceState({ ...historyState(), [HISTORY_KEY]: session }, '', window.location.href);
+
   function setSelection(next: Selection) {
     selection = next;
-    // replaceState: every click shouldn't add a history entry, and it doesn't fire hashchange.
-    window.history.replaceState(null, '', shareUrl(currentHash()));
+    writeHistory('replace');
     render();
   }
 
-  /** Switches views. The plan stays exactly as it is. */
+  /** Shows a view, from a click or a step through history. The plan stays exactly as it is. */
+  function showView(next: View) {
+    view = next;
+    if (view === 'budget') layer!.closeAll();
+    render();
+    syncStickyOffset();
+    const copy = politics!.content.copy;
+    announce(view === 'law' ? `${copy.viewLaw} ${layer!.verdict}` : copy.viewBudget);
+  }
+
+  /** Switches views from a control on the page, adding a history entry. */
   function setView(next: View, then?: () => void) {
     if (!layer || next === view) {
       then?.();
       return;
     }
     view = next;
-    if (view === 'budget') layer.closeAll();
-    window.history.replaceState(null, '', shareUrl(currentHash()));
-    render();
-    syncStickyOffset();
-    const copy = politics!.content.copy;
-    announce(view === 'law' ? `${copy.viewLaw} ${layer.verdict}` : copy.viewBudget);
+    writeHistory('push');
+    showView(next);
     // The control that was clicked may have just been hidden; keep focus on its counterpart.
     if (!then) (view === 'law' ? layer.focusLaw() : layer.focusBudget())?.focus({ preventScroll: true });
     then?.();
@@ -325,16 +395,31 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   function setVehicle(next: VehicleChoice) {
     if (!layer || next === vehicle) return;
     vehicle = next;
-    window.history.replaceState(null, '', shareUrl(currentHash()));
+    writeHistory('replace');
     render();
     announce(layer.verdict);
   }
 
-  // A pasted link, an edited hash, or Back/Forward between plan links. In-page anchors are ignored.
+  // A pasted link, an edited hash, or Back/Forward. In-page anchors are ignored.
   window.addEventListener('hashchange', () => {
     const hash = window.location.hash;
     if (!isPlanHash(hash)) return;
     const decoded = decodeShare(index, hash);
+    const onEntry = entrySession();
+    if (layer && onEntry === session) {
+      // Back or Forward across a view switch made here: only the view changes, and the entry's
+      // link catches up with the plan.
+      const focused = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+      if (decoded.view !== view) showView(decoded.view);
+      writeHistory('replace');
+      // Focus on a control the switch just hid (e.g. the view toggle) moves to its counterpart.
+      if (focused && !focused.getClientRects().length) {
+        (view === 'law' ? layer.focusLaw() : layer.focusBudget())?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    // Someone else's link, or an entry from before one: it says what to show.
+    session = onEntry ?? newSession();
     const notices = linkNotices(decoded);
     if (notices.length) showNotice(notices.join(' '));
     const parts = [...notices];
@@ -348,6 +433,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     }
     if (planChanged) {
       layer?.planEdited();
+      toast.dismissAction();
       setSelection(decoded.selection);
       parts.push(decoded.selection.size ? `Loaded the plan from the link. ${progress()}` : 'Plan cleared. Nothing selected.');
     } else {
