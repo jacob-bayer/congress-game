@@ -8,9 +8,10 @@ database.
 - **Request:** `POST` JSON `{ "message": "...", "page": "#s=..." }`. `page` (the plan link's hash) is optional.
 - **Stored:** `id`, `created_at` (UTC ISO timestamp), `message`, `page`. Nothing else: no IP address,
   user agent, cookies or headers. Workers Logs, traces and Logpush are off in `cloudflare.config.ts`.
-- **Limits** (`src/validate.ts`, tested by `src/validate.test.ts` in the game's `pnpm test`): the message
-  is trimmed, must not be empty and is at most 2000 characters; `page` is cut to 500; bodies over 16 kB
-  are refused; other fields are ignored. A filled-in `website` field (a hidden honeypot) gets a normal
+- **Limits** (`src/validate.ts`, tested by `src/validate.test.ts` and `src/index.test.ts` in the game's
+  `pnpm test`): the message is trimmed, must not be empty and is at most 2000 characters; `page` is cut
+  to 500; bodies over 16 kB are refused, and one sent without a Content-Length is read only up to that
+  cap; other fields are ignored. A filled-in `website` field (a hidden honeypot) gets a normal
   `200` and is not stored. Requests are accepted only from `https://jacobbayer.dev` (the live site), `https://jacob-bayer.github.io` and dev
   servers on `localhost`, `127.0.0.1` and `100.89.234.33` (any port); anything else gets `403`.
 
