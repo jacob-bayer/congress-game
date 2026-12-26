@@ -3,11 +3,10 @@
  * them from the engine's structured output and the content wording, so these components never
  * compose political copy themselves (synthesis §3 "UI", §4.6 copy rules).
  */
-
-export type RatingKey = 'path' | 'trade' | 'long-shot' | 'no-path';
+import type { Rating } from '../../engine';
 
 export interface RatingDisplay {
-  key: RatingKey;
+  key: Rating;
   label: string;
   /** Shorter form for the phone bar, if content has one. */
   short?: string;

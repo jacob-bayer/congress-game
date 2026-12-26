@@ -21,9 +21,12 @@ import { stepItems } from './gate-strip';
 import { ratingEl, sourceList } from './stance-line';
 import { formatDate } from './text';
 
+/** What a Load in the debrief puts in place: the overlap plan, or the player's own plan put back. */
+export type LoadKind = 'overlap' | 'restore';
+
 export interface DebriefActions {
-  /** Replace the plan with these option ids: the overlap plan, or the player's own plan put back. */
-  onLoad(ids: string[], kind: 'overlap' | 'restore'): void;
+  /** Replace the plan with these option ids. */
+  onLoad(ids: string[], kind: LoadKind): void;
 }
 
 /** A sentence around a list of options: the lead, the options as bullets, then any tail. */

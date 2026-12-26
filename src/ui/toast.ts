@@ -122,5 +122,3 @@ export function createToast() {
     },
   };
 }
-
-export type Toast = ReturnType<typeof createToast>;

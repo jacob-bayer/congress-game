@@ -15,7 +15,7 @@ import {
 import { h } from '../dom';
 import { assessmentDisplay, cellDisplay, ledgerDisplay, optionDisplay, optionKey, ownAssessment, seatsDisplay, vehicleInfo, wantedTags } from './adapter';
 import { createViewToggle, linkButton } from './controls';
-import { createDebrief } from './debrief';
+import { createDebrief, type LoadKind } from './debrief';
 import type { AssessmentDisplay } from './display';
 import { createCompactGates, createGateStrip } from './gate-strip';
 import { renderMethod } from './method';
@@ -31,7 +31,7 @@ export interface PoliticsLayerActions {
   onView(view: View, then?: () => void): void;
   onVehicle(choice: VehicleChoice): void;
   /** Replace the plan (Load in the debrief). */
-  onLoad(ids: string[], kind: 'overlap' | 'restore'): void;
+  onLoad(ids: string[], kind: LoadKind): void;
   /** Add one option to the plan (a suggestion chip in "What each side needs"). */
   onAdd(id: string): void;
 }

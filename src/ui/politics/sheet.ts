@@ -222,5 +222,3 @@ export function createSheetGroup() {
     },
   };
 }
-
-export type SheetGroup = ReturnType<typeof createSheetGroup>;
