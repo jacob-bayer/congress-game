@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HONEYPOT, MAX_BODY, MAX_MESSAGE, MAX_PAGE, isAllowedOrigin, parseSubmission } from './validate';
+import { HONEYPOT, MAX_BODY, MAX_MESSAGE, MAX_PAGE, isAllowedOrigin, parseSubmission, readBody } from './validate';
 
 const body = (fields: object) => JSON.stringify(fields);
 
@@ -78,5 +78,54 @@ describe('isAllowedOrigin', () => {
     'http://100.89.234.34:5173',
   ])('refuses %s', (origin) => {
     expect(isAllowedOrigin(origin)).toBe(false);
+  });
+});
+
+/** A body stream that yields `chunks`, one per read, then ends. Counts reads. */
+function stream(chunks: Uint8Array[]) {
+  const state = { pulls: 0, cancelled: false };
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const next = chunks[state.pulls];
+      state.pulls++;
+      if (next) controller.enqueue(next);
+      else controller.close();
+    },
+    cancel() {
+      state.cancelled = true;
+    },
+  });
+  return { body, state };
+}
+
+describe('readBody', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text);
+
+  it('reads a body as text, joining characters split across chunks', async () => {
+    const euro = bytes('€'); // 3 bytes
+    const { body } = stream([bytes('{"message":"5 '), euro.slice(0, 1), euro.slice(1), bytes('"}')]);
+    expect(await readBody(body)).toBe('{"message":"5 €"}');
+  });
+
+  it('reads no body as an empty string', async () => {
+    expect(await readBody(null)).toBe('');
+  });
+
+  it('accepts a body of exactly the cap and refuses one byte more', async () => {
+    expect(await readBody(stream([new Uint8Array(MAX_BODY).fill(32)]).body)).toHaveLength(MAX_BODY);
+    expect(await readBody(stream([new Uint8Array(MAX_BODY + 1).fill(32)]).body)).toBeNull();
+  });
+
+  it('counts bytes, not characters', async () => {
+    expect(await readBody(stream([bytes('€'.repeat(4))]).body, 11)).toBeNull();
+    expect(await readBody(stream([bytes('€'.repeat(4))]).body, 12)).toBe('€€€€');
+  });
+
+  it('stops reading a long body at the cap and cancels it', async () => {
+    // 100 kB in 1 kB chunks: reading stops after the 17th.
+    const { body, state } = stream(Array.from({ length: 100 }, () => new Uint8Array(1000).fill(32)));
+    expect(await readBody(body)).toBeNull();
+    expect(state.pulls).toBeLessThanOrEqual(MAX_BODY / 1000 + 2);
+    expect(state.cancelled).toBe(true);
   });
 });
