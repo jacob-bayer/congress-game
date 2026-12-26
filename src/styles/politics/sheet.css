@@ -86,7 +86,11 @@ html.has-sheet {
   background: var(--row-hover);
   border-color: var(--rule);
 }
+/* position: relative keeps the body's visually hidden text (absolutely positioned) inside its own scroll area.
+   Without it those spans overflowed the dialog, which then scrolled too: a second scroll area that a
+   programmatic scroll could move, hiding the sheet's head (ux-retest P3 #13). */
 .sheet-body {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
