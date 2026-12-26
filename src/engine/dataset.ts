@@ -202,6 +202,7 @@ export function parseDataset(raw: unknown): Dataset {
       if (!isObject(category)) return fail(`${where} must be an object`);
       claimId(category.id, where);
       if (!isNonEmptyString(category.title)) fail(`${where}: "title" must be a non-empty string`);
+      if (category.shortTitle !== undefined && !isNonEmptyString(category.shortTitle)) fail(`${where}: "shortTitle" must be a non-empty string`);
       if (category.intro !== undefined && typeof category.intro !== 'string') fail(`${where}: "intro" must be a string`);
       if (!Array.isArray(category.items) || category.items.length === 0) {
         return fail(`${where}: "items" must be a non-empty array`);

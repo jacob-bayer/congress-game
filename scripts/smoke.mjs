@@ -465,6 +465,7 @@ try {
         toggle: !!document.querySelector('.intro-toggle')?.offsetParent,
       }));
     same(await masthead(), { first: 'task', intro: true, toggle: false }, 'desktop: the task line comes first, then the context');
+    check((await bl.$$eval('.jump-bar', (b) => b[0]?.getClientRects().length)) === 0, 'the section jump bar is hidden on desktop');
     await bl.goto(`${base}?data=2010`);
     await bl.waitForSelector('.option');
     same(await masthead(), { first: 'intro', intro: true, toggle: false }, 'the 2010 fixture keeps its plain intro');
@@ -527,6 +528,23 @@ try {
     same(await fold(), [false, 'false'], 'phone: the context starts folded under the task');
     await blPhone.click('.intro-toggle');
     same(await fold(), [true, 'true'], '"More context" shows it');
+
+    // Phone section jump bar (in the compact bar): a chip per section; a tap lands the section just
+    // under the bar and marks its chip. Hidden on wider screens.
+    await blPhone.evaluate(() => scrollTo(0, 1500));
+    await blPhone.waitForTimeout(300);
+    const chips = await blPhone.$$eval('.jump-chip', (cs) => cs.map((c) => c.textContent));
+    const sectionCount = await blPhone.$$eval('.category', (s) => s.length);
+    check(chips.length === sectionCount && chips.length > 1, `the phone jump bar has a chip per section: ${JSON.stringify(chips)}`);
+    const target = chips.at(-1);
+    await blPhone.locator('.jump-chip', { hasText: target }).click();
+    await blPhone.waitForTimeout(250);
+    const landed = await blPhone.evaluate(() => {
+      const barBottom = document.querySelector('.compact').getBoundingClientRect().bottom;
+      const last = [...document.querySelectorAll('.category')].at(-1).getBoundingClientRect().top;
+      return { gap: Math.round(last - barBottom), current: document.querySelector('.jump-chip.is-current')?.textContent ?? '', hash: location.hash };
+    });
+    check(landed.gap >= 0 && landed.gap <= 24 && landed.current === target && landed.hash === `#${closing}`, `tapping "${target}" lands its section under the bar and marks it, plan untouched: ${JSON.stringify(landed)}`);
     await blPhone.close();
   }
 

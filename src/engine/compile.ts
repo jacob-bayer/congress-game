@@ -125,6 +125,7 @@ export function compileDataset(facts: Facts, content: Content): Dataset {
       items.push(group);
     }
     const category: Category = { id: section.id, title: section.title, items };
+    if (section.shortTitle !== undefined) category.shortTitle = section.shortTitle;
     if (section.intro !== undefined) category.intro = section.intro;
     return category;
   });

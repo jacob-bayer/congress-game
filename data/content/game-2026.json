@@ -118,34 +118,41 @@
     {
       "id": "domestic",
       "title": "Domestic Programs and Foreign Aid",
+      "shortTitle": "Domestic",
       "intro": "Most of these programs are funded through the annual appropriations bills, which are running on a stopgap until March 19."
     },
     {
       "id": "defense",
-      "title": "Defense"
+      "title": "Defense",
+      "shortTitle": "Defense"
     },
     {
       "id": "health",
       "title": "Health Care",
+      "shortTitle": "Health",
       "intro": "The 2025 tax-and-spending law already cut federal Medicaid spending by nearly $1 trillion over 10 years. The Medicaid options below would come on top of that."
     },
     {
       "id": "social-security",
       "title": "Social Security",
+      "shortTitle": "Social Security",
       "intro": "Social Security’s retirement trust fund is projected to run out in late 2032, according to the program’s trustees (fiscal 2032, according to CBO). Current law would then cut benefits automatically, by about 22 percent in the trustees’ estimate or 26 percent in CBO’s, to match incoming taxes. The projections here, like CBO’s, assume full benefits keep being paid. Benefit changes save little before then because they mostly affect new retirees."
     },
     {
       "id": "existing-taxes",
       "title": "Existing Taxes",
+      "shortTitle": "Taxes",
       "intro": "Each estimate assumes it is the only change. Combining several increases on the same income would raise somewhat less than the sum."
     },
     {
       "id": "new-taxes",
-      "title": "New Taxes and Tariffs"
+      "title": "New Taxes and Tariffs",
+      "shortTitle": "New taxes"
     },
     {
       "id": "costs",
       "title": "Choices That Add to the Deficit",
+      "shortTitle": "Costs",
       "intro": "These choices would widen the gaps, so you would have to find more savings to pay for them. (President Trump’s proposed $2,000 “tariff dividend” checks aren’t listed: as a one-time payment in 2027, they would add nothing to the deficit in 2030 or 2036 apart from interest.)"
     }
   ],

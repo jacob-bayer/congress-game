@@ -121,6 +121,14 @@ describe('parseDataset rejects bad data with useful messages', () => {
     expect(problemsOf({ ...clone(raw2010), task: 'Close both gaps.' })).toEqual([]);
   });
 
+  it('an empty short section title (optional)', () => {
+    const raw = clone(raw2010) as typeof raw2010 & { categories: Array<Record<string, unknown>> };
+    raw.categories[0]!.shortTitle = '';
+    expect(problemsOf(raw).join()).toMatch(/categories\[0\]: "shortTitle" must be a non-empty string/);
+    raw.categories[0]!.shortTitle = 'Domestic';
+    expect(problemsOf(raw)).toEqual([]);
+  });
+
   it('duplicate option ids', () => {
     const raw = clone(raw2010);
     firstOption(raw).id = 'd2';

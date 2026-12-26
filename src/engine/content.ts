@@ -23,6 +23,8 @@ export interface BoxScaleRule {
 export interface ContentSection {
   id: string;
   title: string;
+  /** A one- or two-word label for the phone section jump bar, e.g. "Health". Defaults to `title`. */
+  shortTitle?: string;
   intro?: string;
 }
 
@@ -163,6 +165,7 @@ export function validateContent(raw: unknown): string[] {
       if (!isObject(s)) return problems.add(`${where}: must be an object`);
       if (claim(ids, s.id, where, 'section', problems)) sectionIds.add(s.id as string);
       if (!isNonEmptyString(s.title)) problems.add(`${where}: "title" must be a non-empty string`);
+      if (s.shortTitle !== undefined && !isNonEmptyString(s.shortTitle)) problems.add(`${where}: "shortTitle" must be a non-empty string`);
       if (s.intro !== undefined && typeof s.intro !== 'string') problems.add(`${where}: "intro" must be a string`);
     });
   }

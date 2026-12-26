@@ -97,6 +97,15 @@ describe('compileDataset', () => {
     expect(validateContent(content)).toContain('content: "task" must be a non-empty string');
   });
 
+  it('passes the optional short section title through, and rejects an empty one', () => {
+    const { facts, content } = parts();
+    expect(compileDataset(facts, content).categories[0]!.shortTitle).toBeUndefined();
+    content.sections[0]!.shortTitle = 'Short';
+    expect(compileDataset(facts, content).categories[0]!.shortTitle).toBe('Short');
+    content.sections[0]!.shortTitle = '';
+    expect(validateContent(content)).toContain('content.sections[0]: "shortTitle" must be a non-empty string');
+  });
+
   it('shows a citation only when the content gives the option a source label', () => {
     const { facts, content } = parts();
     const ds = compileDataset(facts, content);

@@ -997,6 +997,43 @@ a {
   }
 }
 
+/* Section jump bar: a row of chips in the compact bar, phones only (src/ui/sections.ts). */
+.jump-bar {
+  display: none;
+}
+@media (max-width: 719.98px) {
+  .jump-bar {
+    position: relative; /* the chips' offsetLeft is measured from here */
+    display: flex;
+    gap: 6px;
+    max-width: var(--page);
+    margin: 0 auto;
+    padding: 0 var(--pad) 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .jump-bar::-webkit-scrollbar {
+    display: none;
+  }
+}
+.jump-chip {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 12px;
+  font: 600 12.5px var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.jump-chip.is-current {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 /* Per-option citation: "Estimate" where the figures aren't CBO's own year values, then the source. */
 .opt-source {
   display: block;

@@ -61,6 +61,8 @@ export type Item = Option | Group;
 export interface Category {
   id: string;
   title: string;
+  /** A one- or two-word label for the phone section jump bar ("Health"). The UI falls back to `title`. */
+  shortTitle?: string;
   /** Optional short note under the section header (e.g. the Social Security trust fund date). */
   intro?: string;
   /** Rendered in order; groups appear inline among standalone options. */

@@ -240,6 +240,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
 
   const optionsEl = h('div', { id: 'options', tabindex: '-1' }, sections.el);
 
+  scoreboard.compact.append(sections.jumpBar);
   if (layer) {
     scoreboard.el.append(layer.strip);
     scoreboard.el.querySelector('.split')?.append(layer.splitLink);
