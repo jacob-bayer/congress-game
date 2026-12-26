@@ -3,6 +3,7 @@
  * the plan summary. Pure, so they can be unit tested.
  */
 import { formatBillions, type SelectionChange, type Totals, type YearTotals } from '../engine';
+import type { CopyLabels } from './clipboard';
 
 /** "This link included 2 options that no longer exist; they were skipped." */
 export function unknownIdsMessage(count: number): string {
@@ -23,8 +24,15 @@ export function unknownVehicleMessage(fallback: string): string {
   return `This link named a bill that isn't in the game; showing "${fallback}" instead.`;
 }
 
+/** What a decoded link got wrong: ids that no longer exist, ids a later one replaced, an unknown bill. */
+export interface LinkProblems {
+  unknown: readonly string[];
+  dropped: readonly string[];
+  unknownVehicle?: string;
+}
+
 /** Everything a link got wrong, in one list: unknown ids, dropped ids, then an unknown bill. */
-export function linkNotices(decoded: { unknown: readonly string[]; dropped: readonly string[]; unknownVehicle?: string }, bestAvailable?: string): string[] {
+export function linkNotices(decoded: LinkProblems, bestAvailable?: string): string[] {
   return [
     ...(decoded.unknown.length ? [unknownIdsMessage(decoded.unknown.length)] : []),
     ...(decoded.dropped.length ? [droppedIdsMessage(decoded.dropped.length)] : []),
@@ -91,3 +99,19 @@ export function planSummary(input: { title: string; totals: Totals; choices: num
     url,
   ].join(' ');
 }
+
+/** Copy link (the scoreboard, the foot of the list, the completion panel). */
+export const COPY_LINK: CopyLabels = {
+  idle: 'Copy link',
+  done: 'Link copied',
+  announced: 'Link to your plan copied to the clipboard.',
+  failed: 'Could not copy the link. Copy it from the address bar instead.',
+};
+
+/** Copy summary (the completion panel). */
+export const COPY_SUMMARY: CopyLabels = {
+  idle: 'Copy summary',
+  done: 'Summary copied',
+  announced: 'A summary of your plan, with its link, copied to the clipboard.',
+  failed: 'Could not copy the summary.',
+};

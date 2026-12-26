@@ -23,7 +23,7 @@ import { createFeedback, type SendFeedback } from './feedback';
 import { createPageNotes } from './footer';
 import { createPageHistory } from './history';
 import { createMasthead } from './masthead';
-import { linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement } from './messages';
+import { COPY_LINK, COPY_SUMMARY, linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement, type LinkProblems } from './messages';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createPlanButtons, createScoreboard } from './scoreboard';
 import { createSections } from './sections';
@@ -40,6 +40,7 @@ export interface AppOptions {
   sendFeedback?: SendFeedback;
 }
 
+/** This page's URL with `hash` as its hash. */
 function shareUrl(hash: string): string {
   const { origin, pathname, search } = window.location;
   return `${origin}${pathname}${search}${hash ? `#${hash}` : ''}`;
@@ -64,15 +65,11 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   let view: View = politics ? initial.view : 'budget';
   let vehicle: VehicleChoice = politics ? initial.vehicle : 'best';
 
-  /**
-   * What a link got wrong: options that no longer exist, options a later choice in the link
-   * replaced, and (with the political layer) an unknown bill.
-   */
-  const linkNotices = (decoded: { unknown: readonly string[]; dropped: readonly string[]; unknownVehicle?: string }): string[] =>
-    noticesFor(decoded, politics?.content.bestAvailable);
+  /** What a link got wrong (an unknown bill only counts with the political layer). */
+  const linkNotices = (decoded: LinkProblems) => noticesFor(decoded, politics?.content.bestAvailable);
 
-  /** The share link's hash: the plan, plus the view and vehicle when the political layer is on. */
-  const currentHash = () => encodeShare(index, selection, politics ? { view, vehicle } : {});
+  /** The share link: the plan, plus the view and vehicle when the political layer is on. */
+  const shareLink = () => shareUrl(encodeShare(index, selection, politics ? { view, vehicle } : {}));
 
   // Every change is announced in one message (announcer.ts), from the open panel if there is one.
   const announcer = createAnnouncer(() => layer?.liveRegion() ?? null);
@@ -85,24 +82,14 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
 
   async function copyLink(button: HTMLButtonElement) {
     if (selection.size === 0) return;
-    await copyFromButton(button, shareUrl(currentHash()), {
-      idle: 'Copy link',
-      done: 'Link copied',
-      announced: 'Link to your plan copied to the clipboard.',
-      failed: 'Could not copy the link. Copy it from the address bar instead.',
-    }, announce);
+    await copyFromButton(button, shareLink(), COPY_LINK, announce);
   }
 
   /** "Copy summary" (O-7): a factual paragraph about the plan, then its link. */
   async function copySummary(button: HTMLButtonElement) {
     if (selection.size === 0) return;
-    const text = planSummary({ title: dataset.title, totals, choices: selection.size, url: shareUrl(currentHash()) });
-    await copyFromButton(button, text, {
-      idle: 'Copy summary',
-      done: 'Summary copied',
-      announced: 'A summary of your plan, with its link, copied to the clipboard.',
-      failed: 'Could not copy the summary.',
-    }, announce);
+    const text = planSummary({ title: dataset.title, totals, choices: selection.size, url: shareLink() });
+    await copyFromButton(button, text, COPY_SUMMARY, announce);
   }
 
   /**
@@ -238,7 +225,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
     root.classList.toggle('hint-dismissed', hintDismissed);
     scoreboard.update(totals, selection.size);
     sections.update(selection);
-    completion.update(totals, selection, shareUrl(currentHash()));
+    completion.update(totals, selection, shareLink());
     if (layer) {
       root.classList.toggle('view-law', view === 'law');
       root.classList.toggle('view-budget', view !== 'law');
@@ -249,7 +236,7 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
 
   // ---- History (history.ts). A view switch's entry may predate later ticks, so stepping onto an
   // entry of this session changes only the view; the plan and bill stay as they are.
-  const pageHistory = createPageHistory(() => shareUrl(currentHash()));
+  const pageHistory = createPageHistory(shareLink);
   const writeHistory = pageHistory.write;
 
   function setSelection(next: Selection) {
