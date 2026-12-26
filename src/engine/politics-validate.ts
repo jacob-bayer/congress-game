@@ -376,6 +376,7 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   tableArea: [],
   tableOverride: ['option'],
   tableIntro: [],
+  tableStale: ['days', 'near'],
   methodTitle: [],
   methodNote: [],
   methodVehicles: [],

@@ -82,6 +82,8 @@ export interface StandTableDisplay {
   /** "Positions as of …", the method summary, etc. */
   intro: string[];
   legend: LegendItem[];
+  /** What an italic (stale) date means, when the table has one. */
+  staleNote?: string;
   /** Column header for the area column, e.g. "Policy area". */
   areaHeading: string;
   actors: ActorDisplay[];

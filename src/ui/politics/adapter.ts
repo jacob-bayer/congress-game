@@ -324,9 +324,12 @@ export function standTableDisplay(p: Politics, index: DatasetIndex, legend: Lege
       rows.push({ area: fill(copy.tableOverride, { option: optionTitle(index, o.optionId) }), cells: o.cells.map((c) => cellDisplay(p, c)), sub: true });
     }
   }
+  const { days, nearDeadlineDays } = p.content.staleness;
+  const anyStale = rows.some((r) => r.cells.some((c) => c.stale));
   return {
     intro: [p.checkedOn ? fill(copy.positionsAsOf, { date: formatDate(p.checkedOn) }) : '', copy.tableIntro].filter(Boolean),
     legend,
+    ...(anyStale ? { staleNote: fill(copy.tableStale, { days: String(days), near: String(nearDeadlineDays) }) } : {}),
     areaHeading: copy.tableArea,
     actors: p.actors.map(actorDisplay),
     rows,

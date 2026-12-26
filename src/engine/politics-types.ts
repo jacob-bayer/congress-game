@@ -401,6 +401,8 @@ export interface PoliticsCopy {
   tableOverride: string;
   /** Above the table: what its rows cover (areas, and option overrides), and that a plan is rated as a whole. */
   tableIntro: string;
+  /** `{days}`, `{near}` (content.staleness): what an italic date in the table means, shown when one is there (ux-retest P3 #6). */
+  tableStale: string;
   methodTitle: string;
   methodNote: string;
   /** Heading for the vehicles × steps table, and its "can carry" column header. */

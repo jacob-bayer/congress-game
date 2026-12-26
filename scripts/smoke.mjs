@@ -1048,6 +1048,13 @@ async function fixPolitics() {
   await fp.locator('.stance[data-id="o1"] .stance-why').click();
   const metas = await fp.$$eval('.stance[data-id="o1"] .why-meta', (ms) => ms.map((m) => m.textContent));
   check(metas.length > 0 && metas.every((m) => (m.match(/\b[A-Z][a-z]{2} \d{1,2}, \d{4}/g) ?? []).length <= 1 && !/\(a budget/.test(m)), `each Why row says its date once, with a short evidence label: ${JSON.stringify(metas)}`);
+  // P3 #6: italic (stale) dates in "Where they stand" are explained under the key.
+  await vehicleButton(fp, 'Where they stand').click();
+  await fp.waitForTimeout(150);
+  const staleNote = await fp.evaluate(() => ({ italic: document.querySelectorAll('#stand-table .stand-date.is-stale-text').length, note: document.querySelector('#stand-table .stand-stale')?.textContent ?? '' }));
+  check(staleNote.italic === 0 || /^Dates in italics /.test(staleNote.note), `italic dates in the table are explained: ${JSON.stringify(staleNote)}`);
+  await fp.keyboard.press('Escape');
+  await fp.waitForTimeout(150);
   await vehicleButton(fp, 'Check my plan').click();
   await fp.waitForTimeout(150);
   const debrief = await fp.evaluate(() => ({
