@@ -437,7 +437,32 @@ try {
     check(!!opened && !(await bl.isChecked(`#opt-${first}`)), `a source link opens a new tab and doesn't tick ${first}`);
     const zeroBillions = await bl.$$eval('.option .num, .plan-table td', (cells) => cells.filter((c) => c.textContent.includes('$0 billion')).length);
     same(zeroBillions, 0, 'no option amount reads "$0 billion"');
+
+    // The completion table on a phone: each choice's name gets the full width, its amounts go under it.
+    const closing = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      const plan = engine.closingPlan(index, (o) => o.kind === 'spending');
+      return engine.encodeSelection(index, plan.reduce((sel, id) => engine.select(index, sel, id), engine.emptySelection));
+    });
     await bl.close();
+    const blPhone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    blPhone.on('pageerror', (e) => errors.push(e.message));
+    await blPhone.goto(`${base}#${closing}`);
+    await blPhone.waitForSelector('.completion:not([hidden])');
+    const stacked = await blPhone.evaluate(() => {
+      const row = document.querySelector('.completion .plan-table tbody tr:not(.cat-row)');
+      const [name, ...cells] = row.children;
+      return {
+        nameShare: Math.round((name.getBoundingClientRect().width / row.getBoundingClientRect().width) * 100),
+        amountsBelow: cells.every((c) => c.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1),
+        prefix: cells.map((c) => c.querySelector('.plan-year')?.textContent ?? ''),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    check(stacked.nameShare >= 95 && stacked.amountsBelow && stacked.overflow === 0, `the phone completion table stacks each choice: ${JSON.stringify(stacked)}`);
+    await blPhone.close();
   }
 
   same(errors, [], 'no page errors');

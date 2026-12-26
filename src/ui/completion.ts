@@ -12,13 +12,21 @@ function yearPhrase(t: Totals['years'][number]) {
   return `${formatBillions(t.saved)} in ${t.year}${surplus}`;
 }
 
+/**
+ * A number cell. The year prefix ("2030: ") shows only on phones, where the table stacks each row
+ * (name above, amounts below, like the option rows); screen readers get the column header instead.
+ */
+function amountCell(year: string, text: string, cls: string) {
+  return h('td', { class: cls, role: 'cell' }, h('span', { class: 'plan-year', 'aria-hidden': 'true' }, `${year}: `), text);
+}
+
 /** Shown once both gaps are closed (docs/03 #8): the chosen options, the split and the share link. */
 export function createCompletion(index: DatasetIndex, actions: CompletionActions) {
   const { years } = index.dataset;
   const summary = h('p', { class: 'completion-summary' });
   const split = h('p', { class: 'completion-split' });
-  const tbody = h('tbody');
-  const tfoot = h('tfoot');
+  const tbody = h('tbody', { role: 'rowgroup' });
+  const tfoot = h('tfoot', { role: 'rowgroup' });
   const link = h('input', { type: 'text', readonly: true, class: 'share-url', id: 'share-url', 'aria-label': 'Link to your plan' });
   link.addEventListener('focus', () => link.select());
   const copy = h('button', { type: 'button', class: 'btn btn-primary' }, 'Copy link');
@@ -31,14 +39,21 @@ export function createCompletion(index: DatasetIndex, actions: CompletionActions
     heading,
     summary,
     split,
+    // Explicit roles: the phone layout restyles the rows as blocks, which drops table semantics in
+    // some browsers (Safari).
     h(
       'table',
-      { class: 'plan-table' },
+      { class: 'plan-table', role: 'table' },
       h('caption', { class: 'visually-hidden' }, 'Your choices and their savings'),
       h(
         'thead',
-        null,
-        h('tr', null, h('th', { scope: 'col' }, 'Your choices'), years.map((y) => h('th', { scope: 'col', class: 'n' }, y))),
+        { role: 'rowgroup' },
+        h(
+          'tr',
+          { role: 'row' },
+          h('th', { scope: 'col', role: 'columnheader' }, 'Your choices'),
+          years.map((y) => h('th', { scope: 'col', class: 'n', role: 'columnheader' }, y)),
+        ),
       ),
       tbody,
       tfoot,
@@ -69,16 +84,20 @@ export function createCompletion(index: DatasetIndex, actions: CompletionActions
           const inCategory = chosen.filter((o) => index.categoryOf.get(o.id) === category);
           if (!inCategory.length) return [];
           return [
-            h('tr', { class: 'cat-row' }, h('th', { scope: 'rowgroup', colspan: String(years.length + 1) }, category.title)),
+            h(
+              'tr',
+              { class: 'cat-row', role: 'row' },
+              h('th', { scope: 'rowgroup', role: 'rowheader', colspan: String(years.length + 1) }, category.title),
+            ),
             ...inCategory.map((o) => {
               const group = index.groupOf.get(o.id);
               return h(
                 'tr',
-                null,
-                h('th', { scope: 'row' }, o.title, group && h('span', { class: 'plan-group' }, ` (${group.label})`)),
+                { role: 'row' },
+                h('th', { scope: 'row', role: 'rowheader' }, o.title, group && h('span', { class: 'plan-group' }, ` (${group.label})`)),
                 years.map((y) => {
                   const value = o.savings[y] ?? 0;
-                  return h('td', { class: value < 0 ? 'n is-cost-cell' : 'n' }, optionAmount(value));
+                  return amountCell(y, optionAmount(value), value < 0 ? 'n is-cost-cell' : 'n');
                 }),
               );
             }),
@@ -86,8 +105,18 @@ export function createCompletion(index: DatasetIndex, actions: CompletionActions
         }),
       );
       tfoot.replaceChildren(
-        h('tr', null, h('th', { scope: 'row' }, 'Total'), totals.years.map((t) => h('td', { class: 'n' }, formatBillions(t.saved)))),
-        h('tr', { class: 'gap-row' }, h('th', { scope: 'row' }, 'Gap'), totals.years.map((t) => h('td', { class: 'n' }, formatBillions(t.target)))),
+        h(
+          'tr',
+          { role: 'row' },
+          h('th', { scope: 'row', role: 'rowheader' }, 'Total'),
+          totals.years.map((t) => amountCell(t.year, formatBillions(t.saved), 'n')),
+        ),
+        h(
+          'tr',
+          { class: 'gap-row', role: 'row' },
+          h('th', { scope: 'row', role: 'rowheader' }, 'Gap'),
+          totals.years.map((t) => amountCell(t.year, formatBillions(t.target), 'n')),
+        ),
       );
       link.value = url;
     },
