@@ -1345,10 +1345,15 @@ a {
   color: var(--text);
 }
 .vehicle-desc,
+.vehicle-carry,
 .vehicle-note {
   margin: 6px 0 0;
   max-width: 46em;
   color: var(--muted);
+}
+.vehicle-carry strong {
+  font-weight: 600;
+  color: var(--text);
 }
 .vehicle-note {
   font-style: italic;

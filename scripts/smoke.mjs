@@ -482,6 +482,17 @@ try {
     await openDebrief();
     same(await drag(30), { open: true, transform: '' }, 'a short drag on the phone sheet springs back');
     same(await drag(260), { open: false, transform: '' }, 'dragging the phone sheet down closes it');
+    await dp.setViewportSize({ width: 1280, height: 900 });
+
+    // P1-4: what the bill can carry is its own labelled line, not glued to the description.
+    const carry = [];
+    for (const v of (await dp.$$eval('#vehicle option', (os) => os.map((o) => o.value))).filter((x) => x !== 'best')) {
+      await dp.selectOption('#vehicle', v);
+      await dp.waitForTimeout(60);
+      carry.push(await dp.evaluate(() => ({ carry: document.querySelector('.vehicle-carry:not([hidden])')?.textContent ?? '', desc: document.querySelector('.vehicle-desc')?.textContent ?? '' })));
+    }
+    check(carry.every((c) => /^\S.*: \S/.test(c.carry) && !c.desc.endsWith(c.carry.split(': ')[1])), `each bill says what it can carry on its own line: ${JSON.stringify(carry.map((c) => c.carry))}`);
+    await dp.selectOption('#vehicle', 'best');
     await dp.close();
   }
 

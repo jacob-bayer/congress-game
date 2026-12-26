@@ -124,7 +124,7 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
   // ---- Vehicle line, above the first section
   const vehicleLine = createVehicleLine(
     [{ key: 'best', label: p.content.bestAvailable }, ...p.vehicles.map((v) => ({ key: v.id, label: v.name }))],
-    { vehicle: 'Vehicle', table: copy.tableTitle, method: copy.methodTitle, check: 'Check my plan' },
+    { vehicle: 'Vehicle', table: copy.tableTitle, method: copy.methodTitle, check: 'Check my plan', canCarry: copy.methodCanCarry },
     {
       onVehicle: (key) => actions.onVehicle(key as VehicleChoice),
       onTable: (b) => openTable(b),
@@ -244,7 +244,8 @@ export function createPoliticsLayer(index: DatasetIndex, p: Politics, actions: P
       vehicleLine.update({
         chosen: choice,
         picked: choice === 'best' && selection.size > 0 ? `(${vehicle.short})` : undefined,
-        description: [vehicle.description, vehicle.canCarry].filter(Boolean).join(' '),
+        description: vehicle.description,
+        canCarry: vehicle.canCarry,
         note: vehicle.note,
         ratings: Object.fromEntries(assessment.byVehicle.map((b) => [b.vehicle, p.content.ratings[b.overall].label])),
       });
