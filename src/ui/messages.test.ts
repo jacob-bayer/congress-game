@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Option, SelectionChange, Totals, YearTotals } from '../engine';
-import { droppedIdsMessage, joinAnd, linkNotices, planSummary, progressText, removedMessage, savedPhrase, toggleAnnouncement, unknownIdsMessage, unknownVehicleMessage } from './messages';
+import { droppedIdsMessage, joinAnd, linkNotices, planSummary, progressText, savedPhrase, toggleAnnouncement, unknownIdsMessage, unknownVehicleMessage } from './messages';
 
 describe('link notices', () => {
   it('count options that no longer exist, and options a later choice replaced', () => {
@@ -112,16 +112,5 @@ describe('toggleAnnouncement: what a tick changed, in one message', () => {
     expect(toggleAnnouncement({ change: change([a], []), overlaps: ['Deselected “Cut B”: already included in “Cut A”.'], totals: closed, justClosed: true, verdict: 'Your plan: Long shot (a bipartisan bill)' })).toBe(
       'Selected Cut A. Deselected “Cut B”: already included in “Cut A”. 2030 gap closed, $30 billion past the target. 2036 gap closed. You closed both gaps. Your plan summary is at the end of the page. Your plan: Long shot (a bipartisan bill)',
     );
-  });
-});
-
-describe('removedMessage: what taking options out of the plan says', () => {
-  const opt = (id: string, title: string): Option => ({ type: 'option', id, title, savings: { '2030': 1, '2036': 2 }, kind: 'spending' });
-  it('names one option, counts several in the toast and lists them for screen readers', () => {
-    expect(removedMessage([opt('a', 'Cut A')])).toEqual({ toast: 'Removed “Cut A” from your plan.', announcement: 'Removed “Cut A” from your plan.' });
-    expect(removedMessage([opt('a', 'Cut A'), opt('b', 'Cut B'), opt('c', 'Cut C')])).toEqual({
-      toast: 'Removed 3 options from your plan.',
-      announcement: 'Removed “Cut A”, “Cut B” and “Cut C” from your plan.',
-    });
   });
 });

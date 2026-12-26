@@ -23,7 +23,7 @@ import { createFeedback, type SendFeedback } from './feedback';
 import { createPageNotes } from './footer';
 import { createPageHistory } from './history';
 import { createMasthead } from './masthead';
-import { BOTH_CLOSED, COPY_LINK, COPY_SUMMARY, linkNotices as noticesFor, planSummary, progressText, removedMessage, toggleAnnouncement, type LinkProblems } from './messages';
+import { BOTH_CLOSED, COPY_LINK, COPY_SUMMARY, linkNotices as noticesFor, planSummary, progressText, toggleAnnouncement, type LinkProblems } from './messages';
 import { removeFromPlan } from './plan-edits';
 import { createPoliticsLayer, type PoliticsLayer } from './politics';
 import { createPlanButtons, createScoreboard } from './scoreboard';
@@ -122,24 +122,25 @@ export function mountApp(root: HTMLElement, dataset: Dataset, options: AppOption
   const undoReset = (previous: Selection) => restorePlan(previous, 'Plan restored.');
 
   /**
-   * Takes options out of the plan (the political layer's onRemove: the bill gate's "Remove these
-   * N") and offers Undo the way Reset does. Ids not in the plan are ignored.
+   * The political layer's onRemove (the bill gate's "Remove these N"): takes those options out of the
+   * plan, says `notice` (the layer's words) in the live region and in a toast with Undo, the way Reset
+   * does. From the keyboard, focus moves to Undo; it goes to `returnFocus` when the toast goes. Ids
+   * not in the plan are ignored.
    */
-  function removeOptions(ids: readonly string[], button?: HTMLButtonElement, viaKeyboard = false) {
+  function removeOptions(ids: readonly string[], notice: string, returnFocus: HTMLElement, viaKeyboard: boolean) {
     const { selection: next, removed } = removeFromPlan(index, selection, ids);
     if (!removed.length) return;
     const previous = selection;
     toast.dismissAction();
     setSelection(next);
     layer?.planEdited();
-    const message = removedMessage(removed);
     const verdict = lawVerdict();
-    announce(`${message.announcement} ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
-    toast.show(message.toast, {
-      action: { label: 'Undo', name: 'Undo remove', onAction: () => restorePlan(previous, removed.length === 1 ? 'Option restored.' : 'Options restored.') },
+    announce(`${notice} ${progress()}${verdict !== undefined ? ` ${verdict}` : ''}`);
+    toast.show(notice, {
+      action: { label: 'Undo', name: 'Undo remove', onAction: () => restorePlan(previous, removed.length === 1 ? 'Choice restored.' : 'Choices restored.') },
       duration: 8000,
       focusAction: viaKeyboard,
-      returnFocus: button ?? null,
+      returnFocus,
     });
   }
 
