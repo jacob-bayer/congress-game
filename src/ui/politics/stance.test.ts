@@ -1,8 +1,10 @@
 /**
  * The words behind the stance glyphs (stance-line.ts): what screen readers hear and what a hover
- * shows. Pure helpers, tested on hand-made display values (no DOM needed).
+ * shows, and how source links are worded. Pure helpers, tested on hand-made values (no DOM needed).
  */
 import { describe, expect, it } from 'vitest';
+import type { ResolvedSource } from '../../engine';
+import { linkDisplay } from './adapter';
 import type { CellDisplay } from './display';
 import { cellText, noKnownPositions } from './stance-line';
 
@@ -48,5 +50,36 @@ describe('noKnownPositions: when one line replaces five "?" glyphs', () => {
 
   it('is false for an empty list, so a row never claims a search it has no cells for', () => {
     expect(noKnownPositions([])).toBe(false);
+  });
+});
+
+describe('linkDisplay: source link text', () => {
+  const source = (over: Partial<ResolvedSource> = {}): ResolvedSource => ({
+    sourceId: 'x',
+    url: 'https://example.org/a',
+    archiveUrl: null,
+    title: 'A Headline in the Publisher’s Own Words',
+    publisher: 'Example Committee Democrats',
+    date: '2026-04-03',
+    ...over,
+  });
+
+  it('reads "Publisher, date", never the headline', () => {
+    expect(linkDisplay(source())).toEqual({ text: 'Example Committee Democrats, Apr 3, 2026', url: 'https://example.org/a' });
+  });
+
+  it('is built the same way for every source, whatever its title', () => {
+    const short = linkDisplay(source({ title: 'Short' }));
+    const long = linkDisplay(source({ title: 'x'.repeat(120) }));
+    expect(short.text).toBe(long.text);
+  });
+
+  it('keeps partial dates as given in the manifest', () => {
+    expect(linkDisplay(source({ date: '2026-12' })).text).toBe('Example Committee Democrats, Dec 2026');
+    expect(linkDisplay(source({ date: '2025' })).text).toBe('Example Committee Democrats, 2025');
+  });
+
+  it('falls back to the title only when there is no publisher, and to the archive when there is no URL', () => {
+    expect(linkDisplay(source({ publisher: '', url: null, archiveUrl: 'https://web.archive.org/x' }))).toEqual({ text: 'A Headline in the Publisher’s Own Words', url: 'https://web.archive.org/x' });
   });
 });

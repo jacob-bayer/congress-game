@@ -1,10 +1,10 @@
 /**
  * What the "Where they stand" surfaces show from the shipped positions (stance package): research
- * notes stay out of the UI, and player-facing notes still reach it.
+ * notes stay out of the UI, player-facing notes still reach it, and source links never use headlines.
  */
 import { describe, expect, it } from 'vitest';
 import { areaCell, areaOverrides, indexDataset, validatePositions, type PositionsFile } from '../engine';
-import { cellDisplay } from '../ui/politics/adapter';
+import { cellDisplay, linkDisplay } from '../ui/politics/adapter';
 import { positionsRaw, shippedPolitics } from './politics';
 import { shippedDataset } from './shipped';
 
@@ -44,5 +44,19 @@ describe.skipIf(!p)('research notes', () => {
     const raw = structuredClone(positionsRaw) as PositionsFile;
     (raw.positions[0] as unknown as Record<string, unknown>).researchNotes = '';
     expect(validatePositions(raw).some((m) => m.includes('"researchNotes" must be a non-empty string'))).toBe(true);
+  });
+});
+
+describe.skipIf(!p)('source link text on shipped data', () => {
+  it('is "Publisher, date" for every source a position cites, never a headline', () => {
+    const politics = p!;
+    const cited = politics.areas.flatMap((area) => [
+      ...politics.actors.map((a) => areaCell(politics, area.id, a.role)),
+      ...areaOverrides(politics, area.id).flatMap((o) => o.cells),
+    ]).flatMap((c) => c.sources);
+    expect(cited.length).toBeGreaterThan(0);
+    const headlines = cited.filter((s) => s.title !== s.publisher).map((s) => linkDisplay(s).text).filter((t) => cited.some((s) => s.title === t));
+    expect(headlines).toEqual([]);
+    expect(cited.filter((s) => !linkDisplay(s).text.startsWith(`${s.publisher}, `)).map((s) => s.sourceId)).toEqual([]);
   });
 });
