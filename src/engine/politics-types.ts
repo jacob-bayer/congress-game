@@ -83,8 +83,13 @@ export interface PositionRecord {
   /** Two distinct reviewers accept a record before it ships; records with fewer are drafts. */
   reviewers: string[];
   scope?: Scope;
-  /** Bloc notes and other context (our words, linted). */
+  /** Bloc notes and other context (our words, linted). Shown to players in the "Why" panel. */
   notes?: string;
+  /**
+   * For maintainers, never rendered: how the record was coded, internal references, and what new
+   * evidence would change it ("once a source confirms the signing, the evidence becomes formal").
+   */
+  researchNotes?: string;
 }
 
 export interface PositionsFile {
@@ -256,6 +261,8 @@ export interface PoliticsCopy {
   onItsOwn: string;
   /** Footer under the per-option Why rows. */
   optionAloneFooter: string;
+  /** Replaces an option's glyph line when no actor has a known position (five "?" would say nothing). */
+  stanceNoneFound: string;
   /** `{vehicle}`: the dimmed-option line. */
   notOnVehicle: string;
   debriefTitle: string;
@@ -339,6 +346,8 @@ export interface PoliticsCopy {
   tableArea: string;
   /** `{option}`: the sub-row prefix for an option override. */
   tableOverride: string;
+  /** Above the table: what its rows cover (areas, and option overrides), and that a plan is rated as a whole. */
+  tableIntro: string;
   methodTitle: string;
   methodNote: string;
   /** Heading for the vehicles × steps table, and its "can carry" column header. */

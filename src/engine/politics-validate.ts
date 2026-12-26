@@ -135,6 +135,7 @@ export function validatePositions(raw: unknown): string[] {
     if (!Array.isArray(rec.reviewers) || !rec.reviewers.every(isNonEmptyString)) problems.add(`${label}: "reviewers" must be an array of names (two to ship)`);
     else if (new Set(rec.reviewers).size !== rec.reviewers.length) problems.add(`${label}: "reviewers" names someone twice`);
     if (rec.notes !== undefined && typeof rec.notes !== 'string') problems.add(`${label}: "notes" must be a string`);
+    if (rec.researchNotes !== undefined && !isNonEmptyString(rec.researchNotes)) problems.add(`${label}: "researchNotes" must be a non-empty string`);
   });
   return problems.list;
 }
@@ -302,6 +303,7 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   lastConfirmed: ['date'],
   onItsOwn: ['rating'],
   optionAloneFooter: [],
+  stanceNoneFound: [],
   notOnVehicle: ['vehicle'],
   debriefTitle: [],
   debriefVerdict: ['rating', 'vehicle'],
@@ -351,6 +353,7 @@ export const COPY_PARAMS: Record<keyof PoliticsCopy, readonly string[]> = {
   tableTitle: [],
   tableArea: [],
   tableOverride: ['option'],
+  tableIntro: [],
   methodTitle: [],
   methodNote: [],
   methodVehicles: [],

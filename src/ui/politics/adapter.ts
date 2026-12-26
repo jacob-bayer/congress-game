@@ -42,8 +42,15 @@ export function ratingDisplay(p: Politics, rating: Rating): RatingDisplay {
   return { key: rating, label: r.label, short: r.short };
 }
 
+/**
+ * A source link reads "Publisher, date" ("House Budget Committee Democrats, Apr 3, 2026"), the same
+ * way for every source: headlines are the publisher's voice, and some are partisan, so the game
+ * never shows them as its own link text (neutrality, synthesis §4.6). The title is the fallback
+ * only for a source with no publisher.
+ */
 export function linkDisplay(s: ResolvedSource): LinkDisplay {
-  const text = s.title && s.title.length <= 70 ? s.title : s.publisher || s.title;
+  const who = s.publisher || s.title;
+  const text = s.publisher && s.date ? `${who}, ${formatDate(s.date)}` : who;
   return { text, url: s.url ?? s.archiveUrl ?? undefined };
 }
 

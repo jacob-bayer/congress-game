@@ -72,7 +72,7 @@ Layer rules are as in `docs/05`. Politics keys on **fact ids**, so rewording an 
     - `stance`, `evidence`, `fit` (exact / similar / directional)
     - `quote` (verbatim, short) or, if inferred, `rationale`
     - `source: { sourceId, locator }`, `asOf` (the statement's date), `verifiedOn`, `reviewers` (2)
-    - optional `scope` and `notes` (bloc notes)
+    - optional `scope` and `notes` (bloc notes and other context, shown in the Why panel), and `researchNotes` (for maintainers: how a record was coded and what would change it; never shown)
 - **`procedure.json`**
   - seats by party per chamber; which party holds the presidency, each majority and the VP
   - filibuster and budget-resolution status (dated)

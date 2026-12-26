@@ -413,6 +413,186 @@ try {
     await page.evaluate((h) => (location.hash = h), planPart);
     await page.waitForTimeout(150);
     same(await liveText(), 'Your budget', 'a hash change back to "Your budget" is announced');
+
+    // ---- stance: the glyph key, glyph tooltips, the all-unknown line and the "Where they stand" table (shipped data)
+    {
+      const sp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      sp.on('pageerror', (e) => errors.push(e.message));
+      await sp.goto(`${base}#s=o1&v=law`);
+      await sp.waitForSelector('.stance');
+      const key = await sp.$$eval('.vehicle-line .stance-key li', (ls) => ls.map((l) => l.textContent.trim()));
+      check(key.length >= 5 && (await sp.isVisible('.vehicle-line .stance-key')), `the vehicle box shows the glyph key: ${JSON.stringify(key)}`);
+      const titles = await sp.$$eval('.stance .stance-actor', (as) => as.map((a) => a.title));
+      check(titles.length > 0 && titles.every((t) => /^[^:]+: \S/.test(t)), `every glyph has a tooltip in words (${titles.length}, e.g. "${titles[0]}")`);
+      // Screen readers hear "House Democrats: Opposes.", not the drawn "·" separator, and "Why: <option>" without a stray space.
+      const aria = await sp.locator('.stance[data-id="o1"]').ariaSnapshot();
+      check(!/listitem: "?·/.test(aria) && /button "Why: [^"]+"/.test(aria), `the stance line reads cleanly: ${JSON.stringify(aria.split('\n').filter((l) => /listitem|button/.test(l)).map((l) => l.trim()))}`);
+      // A row where no side has a known position says so in one line instead of five "?" glyphs; Why still lists all five.
+      const none = await sp.$$eval('.stance', (ss) => ss.map((s) => ({ id: s.dataset.id, line: !!s.querySelector('.stance-none'), glyphs: s.querySelectorAll('.stance-actors .glyph').length, unknown: s.querySelectorAll('.stance-actors .glyph-unknown').length })));
+      const lines = none.filter((r) => r.line);
+      check(lines.length > 0 && lines.every((r) => r.glyphs === 0), `${lines.length} rows with no known position show one line, not glyphs`);
+      same(none.filter((r) => !r.line && r.glyphs > 0 && r.unknown === r.glyphs).map((r) => r.id), [], 'no row shows only "?" glyphs');
+      const noneWhy = sp.locator(`.stance[data-id="${lines[0]?.id}"] .stance-why`);
+      await noneWhy.click();
+      same(await sp.locator(`.stance[data-id="${lines[0]?.id}"] .why-item`).count(), 5, 'its "Why" still lists the five actors');
+      // "Where they stand" fits its drawer on desktop and iPad: all five actor columns, no sideways scroll.
+      for (const width of [1280, 820]) {
+        await sp.setViewportSize({ width, height: 900 });
+        await sp.locator('.vehicle-line button', { hasText: 'Where they stand' }).first().click();
+        await sp.waitForTimeout(150);
+        const fit = await sp.evaluate(() => {
+          const wrap = document.querySelector('#stand-table .stand-wrap');
+          const last = document.querySelector('#stand-table thead th:last-child').getBoundingClientRect();
+          return { overflow: wrap.scrollWidth - wrap.clientWidth, lastInside: last.right <= wrap.getBoundingClientRect().right + 1 };
+        });
+        same(fit, { overflow: 0, lastInside: true }, `"Where they stand" fits the drawer at ${width}px`);
+        if (width === 1280) {
+          // Its intro speaks of rows (areas and option overrides), not of "this option".
+          const intro = await sp.evaluate(async () => {
+            const copy = (await import('/data/content/politics-2026.json')).default.copy;
+            const ps = [...document.querySelectorAll('#stand-table .sheet-body > p')].map((p) => p.textContent);
+            return { table: ps.includes(copy.tableIntro), option: ps.includes(copy.optionAloneFooter) };
+          });
+          same(intro, { table: true, option: false }, 'the table intro describes the table, not one option');
+        }
+        await sp.keyboard.press('Escape');
+        await sp.waitForTimeout(80);
+      }
+      await sp.close();
+    }
+  }
+
+  // ---- budget-list: the options list and the completion panel ----
+  console.log('budget list');
+  {
+    const bl = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    bl.on('pageerror', (e) => errors.push(e.message));
+    bl.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await bl.goto(base);
+    await bl.waitForSelector('.option');
+    // An option that contains another, from the engine, so content edits don't break this.
+    const pair = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      for (const o of index.options) {
+        const inner = [...(index.includes.get(o.id) ?? [])].find((id) => !index.includes.get(id)?.has(o.id));
+        if (inner) return { big: o.id, small: inner };
+      }
+      return null;
+    });
+    check(!!pair, `the shipped data has an option that contains another: ${JSON.stringify(pair)}`);
+    if (pair) {
+      const { big, small } = pair;
+      await bl.goto(`${base}#s=${big}`);
+      await bl.waitForSelector('.option');
+      const covered = () =>
+        bl.evaluate((id) => ({
+          hash: location.hash,
+          covered: document.querySelector(`.option[data-id="${id}"]`).classList.contains('is-covered'),
+          disabled: document.getElementById(`opt-${id}`).getAttribute('aria-disabled'),
+          note: document.querySelector(`.cover-line[data-id="${id}"] .cover-note`)?.textContent ?? '',
+          focus: document.activeElement?.id ?? '',
+        }), small);
+      let c = await covered();
+      check(c.covered && c.disabled === 'true' && c.note.startsWith('Included in your plan via'), `with ${big} picked, ${small} reads as included: "${c.note}"`);
+      await bl.click(`label[for="opt-${small}"] .title`, { force: true });
+      await bl.waitForTimeout(60);
+      same((await covered()).hash, `#s=${big}`, 'clicking the included row changes nothing');
+      await bl.click(`.cover-line[data-id="${small}"] .cover-btn`);
+      await bl.waitForTimeout(60);
+      c = await covered();
+      same([c.hash, c.covered, c.focus], [`#s=${small}`, false, `opt-${small}`], '"Use this instead" swaps it in and keeps focus on its row');
+    }
+    // The intro leads with the task (desktop shows the context too); the 2010 fixture has no task line.
+    const masthead = () =>
+      bl.evaluate(() => ({
+        first: document.querySelector('.masthead h1')?.nextElementSibling?.className ?? '',
+        intro: !!document.querySelector('.masthead .intro')?.offsetParent,
+        toggle: !!document.querySelector('.intro-toggle')?.offsetParent,
+      }));
+    same(await masthead(), { first: 'task', intro: true, toggle: false }, 'desktop: the task line comes first, then the context');
+    check((await bl.$$eval('.jump-bar', (b) => b[0]?.getClientRects().length)) === 0, 'the section jump bar is hidden on desktop');
+    await bl.goto(`${base}?data=2010`);
+    await bl.waitForSelector('.option');
+    same(await masthead(), { first: 'intro', intro: true, toggle: false }, 'the 2010 fixture keeps its plain intro');
+
+    // Per-option sources: a link on every option that has one, an "Estimate" tag exactly where the
+    // figures aren't CBO's own year values; following the link doesn't tick the box.
+    await bl.goto(base);
+    await bl.waitForSelector('.option');
+    const cites = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      const shown = (sel) => [...document.querySelectorAll(sel)].map((e) => e.closest('.option').dataset.id);
+      return {
+        links: shown('.opt-source-link'),
+        withUrl: index.options.filter((o) => o.source?.url).map((o) => o.id),
+        tags: shown('.estimate-tag'),
+        estimates: index.options.filter((o) => o.confidence && o.confidence !== 'cbo-year').map((o) => o.id),
+      };
+    });
+    same(cites.links, cites.withUrl, `every option with a source links to it (${cites.links.length})`);
+    same(cites.tags, cites.estimates, `"Estimate" tags the options whose figures aren't CBO year values (${cites.tags.length})`);
+    const first = await bl.$eval('.opt-source-link', (a) => a.closest('.option').dataset.id);
+    await bl.context().route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+    const tab = bl.context().waitForEvent('page', { timeout: 3000 }).catch(() => null);
+    await bl.click(`.option[data-id="${first}"] .opt-source-link`);
+    const opened = await tab;
+    await opened?.close();
+    check(!!opened && !(await bl.isChecked(`#opt-${first}`)), `a source link opens a new tab and doesn't tick ${first}`);
+    const zeroBillions = await bl.$$eval('.option .num, .plan-table td', (cells) => cells.filter((c) => c.textContent.includes('$0 billion')).length);
+    same(zeroBillions, 0, 'no option amount reads "$0 billion"');
+
+    // The completion table on a phone: each choice's name gets the full width, its amounts go under it.
+    const closing = await bl.evaluate(async () => {
+      const engine = await import('/src/engine/index.ts');
+      const { shippedDataset } = await import('/src/data/shipped.ts');
+      const index = engine.indexDataset(shippedDataset());
+      const plan = engine.closingPlan(index, (o) => o.kind === 'spending');
+      return engine.encodeSelection(index, plan.reduce((sel, id) => engine.select(index, sel, id), engine.emptySelection));
+    });
+    await bl.close();
+    const blPhone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    blPhone.on('pageerror', (e) => errors.push(e.message));
+    await blPhone.goto(`${base}#${closing}`);
+    await blPhone.waitForSelector('.completion:not([hidden])');
+    const stacked = await blPhone.evaluate(() => {
+      const row = document.querySelector('.completion .plan-table tbody tr:not(.cat-row)');
+      const [name, ...cells] = row.children;
+      return {
+        nameShare: Math.round((name.getBoundingClientRect().width / row.getBoundingClientRect().width) * 100),
+        amountsBelow: cells.every((c) => c.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1),
+        prefix: cells.map((c) => c.querySelector('.plan-year')?.textContent ?? ''),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    check(stacked.nameShare >= 95 && stacked.amountsBelow && stacked.overflow === 0, `the phone completion table stacks each choice: ${JSON.stringify(stacked)}`);
+
+    // On a phone the context folds behind "More context".
+    const fold = () => blPhone.evaluate(() => [!!document.querySelector('.masthead .intro').offsetParent, document.querySelector('.intro-toggle').getAttribute('aria-expanded')]);
+    same(await fold(), [false, 'false'], 'phone: the context starts folded under the task');
+    await blPhone.click('.intro-toggle');
+    same(await fold(), [true, 'true'], '"More context" shows it');
+
+    // Phone section jump bar (in the compact bar): a chip per section; a tap lands the section just
+    // under the bar and marks its chip. Hidden on wider screens.
+    await blPhone.evaluate(() => scrollTo(0, 1500));
+    await blPhone.waitForTimeout(300);
+    const chips = await blPhone.$$eval('.jump-chip', (cs) => cs.map((c) => c.textContent));
+    const sectionCount = await blPhone.$$eval('.category', (s) => s.length);
+    check(chips.length === sectionCount && chips.length > 1, `the phone jump bar has a chip per section: ${JSON.stringify(chips)}`);
+    const target = chips.at(-1);
+    await blPhone.locator('.jump-chip', { hasText: target }).click();
+    await blPhone.waitForTimeout(250);
+    const landed = await blPhone.evaluate(() => {
+      const barBottom = document.querySelector('.compact').getBoundingClientRect().bottom;
+      const last = [...document.querySelectorAll('.category')].at(-1).getBoundingClientRect().top;
+      return { gap: Math.round(last - barBottom), current: document.querySelector('.jump-chip.is-current')?.textContent ?? '', hash: location.hash };
+    });
+    check(landed.gap >= 0 && landed.gap <= 24 && landed.current === target && landed.hash === `#${closing}`, `tapping "${target}" lands its section under the bar and marks it, plan untouched: ${JSON.stringify(landed)}`);
+    await blPhone.close();
   }
 
   same(errors, [], 'no page errors');

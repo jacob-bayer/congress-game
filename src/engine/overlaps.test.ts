@@ -6,6 +6,7 @@ import {
   describeDeselections,
   emptySelection,
   select,
+  selectedOverlaps,
   selectWithChanges,
   toggle,
   toggleWithChanges,
@@ -158,6 +159,50 @@ describe('excludes (overlapping options)', () => {
       sel = toggle(ix, sel, ix.options[Math.floor(rand() * ix.options.length)]!.id);
       for (const id of sel) for (const other of ix.conflicts.get(id) ?? []) expect(sel.has(other)).toBe(false);
     }
+  });
+
+  describe('selectedOverlaps (the plan already covers an option)', () => {
+    const rel = (sel: Selection, id: string) => {
+      const o = selectedOverlaps(ix, sel, id);
+      return { includedIn: o.includedIn.map((x) => x.id), overlaps: o.overlaps.map((x) => x.id), includes: o.includes.map((x) => x.id) };
+    };
+    const none = { includedIn: [], overlaps: [], includes: [] };
+
+    it('names the selected option that already contains this one', () => {
+      expect(rel(pickAll(['top']), 'f22')).toEqual({ ...none, includedIn: ['top'] });
+    });
+    it('names a selected option that overlaps both ways', () => {
+      expect(rel(pickAll(['top']), 'dome')).toEqual({ ...none, overlaps: ['top'] });
+      expect(rel(pickAll(['dome']), 'top')).toEqual({ ...none, overlaps: ['dome'] });
+    });
+    it('names the selected options this one contains, which it would replace', () => {
+      expect(rel(pickAll(['f22', 'pay']), 'top')).toEqual({ ...none, includes: ['f22'] });
+    });
+    it('works across an exclusive group', () => {
+      expect(rel(pickAll(['cap']), 'match')).toEqual({ ...none, includedIn: ['cap'] });
+      expect(rel(pickAll(['block']), 'match')).toEqual(none);
+    });
+    it('is empty for a selected option and for one nothing in the plan touches', () => {
+      expect(rel(pickAll(['top']), 'top')).toEqual(none);
+      expect(rel(pickAll(['top']), 'pay')).toEqual(none);
+      expect(rel(emptySelection, 'f22')).toEqual(none);
+    });
+    it('agrees with what a click would deselect', () => {
+      const rand = seededRandom(7);
+      let sel: Selection = emptySelection;
+      for (let i = 0; i < 300; i++) {
+        const id = ix.options[Math.floor(rand() * ix.options.length)]!.id;
+        const o = selectedOverlaps(ix, sel, id);
+        const expected = [...o.includedIn, ...o.overlaps, ...o.includes].map((x) => x.id).sort();
+        const change = selectWithChanges(ix, sel, id);
+        const actual = change.deselected.filter((d) => d.reason.type === 'overlap').map((d) => d.option.id).sort();
+        expect(actual).toEqual(expected);
+        sel = toggle(ix, sel, id);
+      }
+    });
+    it('rejects an unknown id', () => {
+      expect(() => selectedOverlaps(ix, emptySelection, 'nope')).toThrow(/Unknown option id/);
+    });
   });
 
   it('totals count only what is selected after exclusions', () => {
