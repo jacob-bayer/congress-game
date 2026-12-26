@@ -29,9 +29,6 @@ export interface VehicleLineDisplay {
   canCarry?: string;
   /** e.g. the funding-bill note: "sets fiscal 2027 only; counts in 2030/2036 only with caps". */
   note?: string;
-  /** Positions date, if shown here. */
-  asOf?: string;
-  stale?: boolean;
   /** Each vehicle's overall rating for the current plan, appended to its name in the picker. */
   ratings?: Record<string, string>;
 }
@@ -45,7 +42,8 @@ export interface VehicleLineActions {
 
 /**
  * Above the first section (synthesis §1 step 2): the vehicle picker, defaulting to "Best available",
- * what that vehicle can carry, the positions date, and links to the table, the rules and the debrief.
+ * what that vehicle can carry, and links to the table, the rules and the debrief (the positions date
+ * is in the gate strip).
  * Changing the vehicle never changes the plan.
  */
 export function createVehicleLine(choices: VehicleOption[], labels: VehicleLineLabels, actions: VehicleLineActions) {
@@ -61,7 +59,6 @@ export function createVehicleLine(choices: VehicleOption[], labels: VehicleLineL
   const carryText = h('span');
   const carry = h('p', { class: 'vehicle-carry' }, h('strong', null, `${labels.canCarry}: `), carryText);
   const note = h('p', { class: 'vehicle-note' });
-  const asOf = h('span', { class: 'asof' });
   const check = h('button', { type: 'button', class: 'btn btn-primary' }, labels.check);
   check.addEventListener('click', () => actions.onCheck(check));
 
@@ -79,7 +76,6 @@ export function createVehicleLine(choices: VehicleOption[], labels: VehicleLineL
     h(
       'div',
       { class: 'vehicle-meta' },
-      asOf,
       h('span', null, linkButton(labels.table, actions.onTable), ' · ', linkButton(labels.method, actions.onMethod)),
       check,
     ),
@@ -96,9 +92,6 @@ export function createVehicleLine(choices: VehicleOption[], labels: VehicleLineL
       carry.hidden = !d.canCarry;
       setText(note, d.note ?? '');
       note.hidden = !d.note;
-      setText(asOf, d.asOf ?? '');
-      asOf.hidden = !d.asOf;
-      asOf.classList.toggle('is-stale', !!d.stale);
       choices.forEach((c, i) => {
         const rating = d.ratings?.[c.key];
         setText(optionEls[i]!, rating ? `${c.label}: ${rating}` : c.label);
