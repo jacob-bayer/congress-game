@@ -10,11 +10,6 @@
   padding-left: 1.4em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet[open] {
-    animation: none;
-  }
-}
 @media (forced-colors: active) {
   .view-toggle-btn[aria-pressed='true'] {
     border: 2px solid Highlight;

@@ -47,47 +47,6 @@
     grid-column: 1;
   }
 
-  /* Bottom sheet */
-  .sheet,
-  .sheet.is-wide {
-    inset: auto 0 0 0;
-    width: 100%;
-    height: auto;
-    max-height: 90vh;
-    max-height: 90dvh;
-    border-left: 0;
-    border-top: 1px solid var(--rule);
-    border-radius: 12px 12px 0 0;
-    box-shadow: 0 -6px 24px var(--shadow);
-  }
-  .sheet[open] {
-    animation-name: sheet-in-up;
-  }
-  .sheet-panel {
-    height: auto;
-    max-height: 90vh;
-    max-height: 90dvh;
-  }
-  .sheet-head {
-    padding: 16px 8px 8px 16px;
-  }
-  .sheet-grip {
-    display: block;
-    position: absolute;
-    top: 6px;
-    left: 50%;
-    width: 36px;
-    height: 4px;
-    margin-left: -18px;
-    border-radius: 2px;
-    background: var(--rule);
-  }
-  .sheet-title {
-    font-size: 20px;
-  }
-  .sheet-body {
-    padding: 12px 16px 28px;
-  }
   .stand-wrap {
     margin: 0 -16px;
     padding: 0 16px;
