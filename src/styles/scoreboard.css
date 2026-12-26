@@ -177,9 +177,6 @@
 .swatch-spending {
   background: var(--spending);
 }
-.swatch-empty {
-  background: var(--empty);
-}
 /* Touch screens: room above "Could this pass?" for its 44px hit area (see .link-btn), so it never
    covers the bottom of Reset and Copy link; below, the hit area stops inside the scoreboard. */
 @media (pointer: coarse) {

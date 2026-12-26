@@ -99,16 +99,3 @@
 .debrief-figure {
   font-size: 15px;
 }
-.windows {
-  display: grid;
-  grid-template-columns: minmax(8em, max-content) minmax(0, 1fr);
-  gap: 8px 16px;
-  margin: 0;
-}
-.windows dt {
-  font-weight: 700;
-  color: var(--ink);
-}
-.windows dd {
-  margin: 0;
-}
