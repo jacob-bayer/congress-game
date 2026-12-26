@@ -242,9 +242,13 @@ export function optionDisplay(
   return display;
 }
 
-/** A cheap fingerprint, so a row's DOM is rebuilt only when what it shows changed. */
+/**
+ * A fingerprint, so a row's DOM is rebuilt only when what it shows changed. All of it: a cell can
+ * switch records (scoped ↔ unscoped) with the same stance, quote and date but other sources (code
+ * review B7), and an open "Why" panel would keep the old ones.
+ */
 export function optionKey(d: OptionDisplay): string {
-  return JSON.stringify([d.cells.map((c) => [c.stance, c.inferred, c.quote ?? c.reason, c.date, c.stale]), d.own.key, d.ineligible, d.notes.map((n) => n.text), d.optionNotes.map((n) => [n.text, n.sources.map((s) => s.url)])]);
+  return JSON.stringify(d);
 }
 
 /** Short tags for the roles that want an option: "House D", "President". */
