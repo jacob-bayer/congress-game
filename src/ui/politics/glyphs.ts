@@ -14,7 +14,7 @@ import { s } from '../dom';
 export type GlyphShape = 'filled' | 'half' | 'empty' | 'ruled-out' | 'unknown';
 
 /** The shape for each engine stance value. `wants` and `open` share one shape; the label tells them apart. */
-export const STANCE_SHAPES: Record<string, GlyphShape> = {
+const STANCE_SHAPES: Record<string, GlyphShape> = {
   wants: 'filled',
   open: 'filled',
   divided: 'half',
