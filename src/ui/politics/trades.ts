@@ -11,19 +11,37 @@ import type { ActorDisplay } from './display';
  * (adapter.ts), so these components compose no political copy.
  */
 
-/** The glyph for an actor's standing on the plan: the same shapes as the stance glyphs. */
-export const STANDING_SHAPES: Record<string, GlyphShape> = {
+/**
+ * The glyph for an actor's standing on the plan: the stance glyphs' shapes, plus one of its own for a
+ * trade in place (`offset`): the opposed ring with a dot for the ask that offsets it, so it never reads
+ * as "divided" (ux P2-2, P3 #10).
+ */
+export type StandingShape = GlyphShape | 'offset';
+export const STANDING_SHAPES: Record<string, StandingShape> = {
   supports: 'filled',
   divided: 'half',
-  offset: 'half',
+  offset: 'offset',
   opposed: 'empty',
   'ruled-out': 'ruled-out',
 };
+
+export function standingGlyph(standing: string): SVGSVGElement {
+  const shape = STANDING_SHAPES[standing] ?? 'unknown';
+  if (shape !== 'offset') return glyph(shape);
+  return s(
+    'svg',
+    { class: 'glyph glyph-offset', viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' },
+    s('circle', { class: 'glyph-ring', cx: 8, cy: 8, r: 6 }),
+    s('circle', { class: 'glyph-fill', cx: 8, cy: 8, r: 2.6 }),
+  );
+}
 
 export interface LedgerRowDisplay {
   actor: ActorDisplay;
   standing: string;
   standingLabel: string;
+  /** The visible text already says the standing ("Opposes: …", a rules-out line), so screen readers skip the label (ux P3 #7). */
+  standingInText: boolean;
   /** "Opposes Medicare premiums", "Gets “x” they want": either may be absent. */
   parts: string[];
   /** "2 more asks needed" / "No more asks needed". */
@@ -31,7 +49,21 @@ export interface LedgerRowDisplay {
   settled: boolean;
   /** "the President has ruled out …, which a trade can't offset". */
   rulesOut?: string;
-  suggestions: { id: string; title: string }[];
+  /** Why a side short of asks gets no chip: its asks can't ride this bill, would replace part of the plan, … */
+  held?: string;
+  /** Chips that reopen no closed gap, then (under their own label) those that would. */
+  suggestions: SuggestionDisplay[];
+  reopening: SuggestionDisplay[];
+}
+
+/** One suggestion chip: the option, its budget effect in each target year, and what it would cost other needed sides. */
+export interface SuggestionDisplay {
+  id: string;
+  title: string;
+  /** "2030: −$339B" (short, shown) and "2030: −$339 billion" (read out); `reopens` marks a year whose closed gap it reopens. */
+  amounts: { text: string; long: string; cost: boolean; reopens: boolean }[];
+  /** "Then Senate Democrats: 1 more ask needed" */
+  effects: string[];
 }
 
 export interface BalanceDisplay {
@@ -47,7 +79,13 @@ export interface BalanceDisplay {
 export interface LedgerDisplay {
   title: string;
   suggestLabel: string;
+  /** "Would reopen your gap:" */
+  reopensLabel: string;
   rows: LedgerRowDisplay[];
+  /** What each glyph in the rows means: the standings present, in a fixed order. */
+  key: { standing: string; label: string }[];
+  /** One muted line per side whose votes this bill doesn't need ("House Republicans: not needed to pass the House on …"). */
+  notNeeded: string[];
   balance: BalanceDisplay;
 }
 
@@ -57,48 +95,74 @@ export function createLedger(onAdd: (optionId: string, button: HTMLButtonElement
   const heading = h('h3', { class: 'ledger-title', id: headingId, tabindex: '-1' });
   const list = h('ul', { class: 'ledger-rows', 'aria-labelledby': headingId });
   const balance = createBalance(`${options.id}-balance`);
-  const el = h('section', { class: `ledger${options.compact ? ' is-compact' : ''}`, 'aria-labelledby': headingId }, heading, balance.el, list);
+  // The glyphs' key. Hidden from screen readers: every row already says its standing in words.
+  const key = h('p', { class: 'ledger-key', 'aria-hidden': 'true' });
+  const el = h('section', { class: `ledger${options.compact ? ' is-compact' : ''}`, 'aria-labelledby': headingId }, heading, balance.el, list, key);
   let lastKey = '';
+
+  const chip = (sug: SuggestionDisplay) => {
+    const b = h(
+      'button',
+      { type: 'button', class: 'chip', 'data-option': sug.id },
+      h('span', { class: 'chip-title' }, '+ ', sug.title),
+      h(
+        'span',
+        { class: 'chip-meta' },
+        h(
+          'span',
+          { 'aria-hidden': 'true' },
+          sug.amounts.map((a, i) => [i > 0 ? ' · ' : '', h('span', { class: `chip-amount${a.cost ? ' is-cost' : ''}${a.reopens ? ' is-reopen' : ''}` }, a.text)]),
+        ),
+        h('span', { class: 'visually-hidden' }, ` ${sug.amounts.map((a) => a.long).join(', ')}.`),
+      ),
+      sug.effects.map((e) => h('span', { class: 'chip-effect' }, ` ${e}.`)),
+    );
+    b.addEventListener('click', () => {
+      onAdd(sug.id, b);
+      // The rows re-render without this chip: keep keyboard focus in the ledger.
+      if (!b.isConnected) heading.focus({ preventScroll: true });
+    });
+    return b;
+  };
+  // A labelled group, so a screen reader names it ("Would reopen your gap") when focus moves onto its chips.
+  const suggestRow = (label: string, chips: SuggestionDisplay[], extraClass: string, labelId: string) =>
+    chips.length > 0 &&
+    h(
+      'div',
+      { class: `ledger-suggest${extraClass}`, role: 'group', 'aria-labelledby': labelId },
+      h('span', { class: 'ledger-suggest-label', id: labelId }, label),
+      chips.map(chip),
+    );
 
   return {
     el,
     update(d: LedgerDisplay) {
       setText(heading, d.title);
       balance.update(d.balance);
-      const key = JSON.stringify(d.rows);
-      if (key === lastKey) return;
-      lastKey = key;
+      const fingerprint = JSON.stringify([d.rows, d.key, d.notNeeded]);
+      if (fingerprint === lastKey) return;
+      lastKey = fingerprint;
+      key.replaceChildren(...d.key.map((k) => h('span', null, standingGlyph(k.standing), ` ${k.label}`)));
       list.replaceChildren(
-        ...d.rows.map((row) =>
+        ...d.rows.map((row, i) =>
           h(
             'li',
             { class: `ledger-row is-${row.standing}${row.settled ? ' is-settled' : ''}` },
             h(
               'p',
               { class: 'ledger-line' },
-              h('span', { class: 'ledger-actor' }, glyph(STANDING_SHAPES[row.standing] ?? 'unknown'), h('strong', null, row.actor.label)),
-              h('span', { class: 'visually-hidden' }, `: ${row.standingLabel}.`),
+              h('span', { class: 'ledger-actor' }, standingGlyph(row.standing), h('strong', null, row.actor.label)),
+              h('span', { class: 'visually-hidden' }, row.standingInText ? ':' : `: ${row.standingLabel}.`),
               ' ',
               h('span', { class: 'ledger-parts' }, [...row.parts, row.rulesOut ? '' : row.shortfall].filter(Boolean).join(' · ')),
             ),
             row.rulesOut && h('p', { class: 'ledger-rulesout' }, row.rulesOut),
-            row.suggestions.length > 0 &&
-              h(
-                'p',
-                { class: 'ledger-suggest' },
-                h('span', { class: 'ledger-suggest-label' }, d.suggestLabel),
-                row.suggestions.map((sug) => {
-                  const b = h('button', { type: 'button', class: 'chip', 'data-option': sug.id }, '+ ', sug.title);
-                  b.addEventListener('click', () => {
-                    onAdd(sug.id, b);
-                    // The rows re-render without this chip: keep keyboard focus in the ledger.
-                    if (!b.isConnected) heading.focus({ preventScroll: true });
-                  });
-                  return b;
-                }),
-              ),
+            row.held && h('p', { class: 'ledger-held' }, row.held),
+            suggestRow(d.suggestLabel, row.suggestions, '', `${options.id}-${i}-add`),
+            suggestRow(d.reopensLabel, row.reopening, ' is-reopening', `${options.id}-${i}-reopen`),
           ),
         ),
+        ...d.notNeeded.map((line) => h('li', { class: 'ledger-row is-not-needed' }, h('p', { class: 'ledger-line' }, line))),
       );
     },
   };
@@ -184,7 +248,7 @@ function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
   let x = 0;
   let seat = 0;
   let step: string | null = null;
-  const groups: { label: string; party?: string; seats: number; shape: GlyphShape | 'vacant'; x0: number }[] = [
+  const groups: { label: string; party?: string; seats: number; shape: StandingShape | 'vacant'; x0: number }[] = [
     ...d.groups.map((g) => ({ label: g.label, party: g.party, seats: g.seats, shape: STANDING_SHAPES[g.standing] ?? 'unknown', x0: 0 })),
     ...(d.vacancies ? [{ label: '', seats: d.vacancies, shape: 'vacant' as const, x0: 0 }] : []),
   ];
@@ -203,6 +267,7 @@ function chamberSvg(d: ChamberSeatsDisplay, rows: number): SVGSVGElement {
         dots.push(s('path', { class: 'seat-fill', d: `M${cx} ${cy - r}A${r} ${r} 0 0 0 ${cx} ${cy + r}Z` }));
       }
       dots.push(s('circle', { class: cls, cx, cy, r }));
+      if (g.shape === 'offset') dots.push(s('circle', { class: 'seat-fill', cx, cy, r: 1.6 }));
       if (g.shape === 'ruled-out') dots.push(s('path', { class: 'seat-slash', d: `M${cx - 2.8} ${cy + 2.8}L${cx + 2.8} ${cy - 2.8}` }));
       seat++;
       if (seat === d.threshold) {
@@ -253,7 +318,7 @@ export function createSeatChart() {
             h(
               'ul',
               { class: 'seat-legend' },
-              c.groups.map((g) => h('li', { 'data-party': g.party }, glyph(STANDING_SHAPES[g.standing] ?? 'unknown'), `${g.label} ${g.seats}: ${g.standingLabel}`)),
+              c.groups.map((g) => h('li', { 'data-party': g.party }, standingGlyph(g.standing), `${g.label} ${g.seats}: ${g.standingLabel}`)),
               c.vacancies > 0 && h('li', null, h('span', { class: 'seat-vacant-key', 'aria-hidden': 'true' }), `Vacant ${c.vacancies}`),
             ),
           );

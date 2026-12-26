@@ -2509,6 +2509,32 @@ html.has-sheet {
   margin: 2px 0 0 18px;
   color: var(--text);
 }
+/* A side whose votes this bill doesn't need: one muted line, after the needed sides. */
+.ledger-row.is-not-needed {
+  color: var(--muted);
+}
+/* What the row glyphs mean (only the standings shown). */
+.ledger-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ledger-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ledger-key:empty {
+  display: none;
+}
+/* Why a side that still needs asks gets no chip (its asks need another bill, would replace part of the plan, …). */
+.ledger-held {
+  margin: 2px 0 0 18px;
+  color: var(--muted);
+}
 .ledger-suggest {
   display: flex;
   flex-wrap: wrap;
@@ -2520,10 +2546,14 @@ html.has-sheet {
   color: var(--muted);
 }
 .chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
   max-width: 100%;
-  padding: 2px 9px;
+  padding: 3px 9px 4px;
   border: 1px solid var(--rule);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--bg, transparent);
   color: var(--link);
   font: inherit;
@@ -2537,6 +2567,30 @@ html.has-sheet {
 .chip:focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 1px;
+}
+/* The chip's budget effect (as on the option's row: a cost is negative and in the cost color) and
+   what it would cost other needed sides. */
+.chip-meta,
+.chip-effect {
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.chip-meta {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chip-amount.is-cost {
+  color: var(--cost);
+}
+.chip-amount.is-reopen {
+  font-weight: 700;
+}
+.chip-effect {
+  color: var(--text);
+}
+/* Chips that would reopen a closed gap: listed last, under their own label, with a dashed edge. */
+.ledger-suggest.is-reopening .chip {
+  border-style: dashed;
 }
 
 .balance {
