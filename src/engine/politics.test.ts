@@ -127,12 +127,12 @@ describe('rules', () => {
     expect(assessPlan(p, ix, pick(['p2'], ix)).vehicle).toBe('funding-bill');
   });
   it('names which state a "Needs a trade" is, per step and for the plan, without changing a rating (ux P1-A)', () => {
-    // A trade in place in the House, no position found in the Senate and for the President.
+    // A trade in place in the House (Has a path, rating-options A), no position found in the Senate and for the President.
     const offset = assessPlan(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill');
-    expect([offset.overall, offset.gates.map((g) => g.rating)]).toEqual(['trade', ['trade', 'trade', 'trade']]);
-    expect(tradeBases(offset)).toEqual(['offset', 'divided']);
-    expect([tradeBases(offset, 'house'), tradeBases(offset, 'senate'), tradeBases(offset, 'president')]).toEqual([['offset'], ['divided'], ['divided']]);
-    expect(offset.byVehicle.find((b) => b.vehicle === 'sixty-vote-bill')!.bases).toEqual(['offset', 'divided']);
+    expect([offset.overall, offset.gates.map((g) => g.rating)]).toEqual(['trade', ['path', 'trade', 'trade']]);
+    expect(tradeBases(offset)).toEqual(['divided']);
+    expect([tradeBases(offset, 'house'), tradeBases(offset, 'senate'), tradeBases(offset, 'president')]).toEqual([[], ['divided'], ['divided']]);
+    expect(offset.byVehicle.find((b) => b.vehicle === 'sixty-vote-bill')!.bases).toEqual(['divided']);
     // An unsettled bill is the bill step's own state, and part of the plan's.
     const contested = assessPlan(p, ix, pick(['p14'], ix), 'reconciliation');
     expect([tradeBases(contested, 'bill'), tradeBases(contested)]).toEqual([['contested'], ['divided', 'contested']]);
@@ -142,7 +142,8 @@ describe('rules', () => {
     // Any other rating has none.
     const longShot = assessPlan(p, ix, pick(['p1'], ix), 'sixty-vote-bill');
     expect([longShot.overall, tradeBases(longShot), tradeBases(longShot, 'house'), tradeBases(longShot, 'bill')]).toEqual(['long-shot', [], [], []]);
-    expect(describeTradeBasis(p, tradeBases(offset))).toBe('trade in place; divided or no position found');
+    expect(describeTradeBasis(p, tradeBases(offset))).toBe('divided or no position found');
+    expect(describeTradeBasis(p, tradeBases(contested))).toBe('divided or no position found; bill rules unsettled');
     expect(describeTradeBasis(p, [])).toBeNull();
   });
   it('reasons are filled from content with no leftover placeholders', () => {
@@ -308,10 +309,10 @@ describe('trade help (Dec 24): ledger, balance, seats, tags', () => {
     }
   });
   it("the settled line agrees with a step that still rates below Has a path (ux P2-2)", () => {
-    // A trade in place: no more asks, in the words of the glyph key (ux P1-A).
+    // A trade in place has a path (rating-options A), so the plain settled line stands.
     const offset = row(tradeLedger(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill'), 'house-majority');
-    expect(offset).toMatchObject({ standing: 'offset', share: 'whole', rating: 'trade' });
-    expect(describeLedgerRow(p, ix, offset, 'sixty-vote-bill').shortfall).toBe('Trade in place: no more asks needed');
+    expect(offset).toMatchObject({ standing: 'offset', share: 'whole', rating: 'path' });
+    expect(describeLedgerRow(p, ix, offset, 'sixty-vote-bill').shortfall).toBe('No more asks needed');
     // No position on part of the plan, at a whole-share step.
     const divided = row(tradeLedger(p, ix, pick(['p2'], ix), 'sixty-vote-bill'), 'house-majority');
     expect(divided).toMatchObject({ standing: 'divided', divided: ['p2'], rating: 'trade' });

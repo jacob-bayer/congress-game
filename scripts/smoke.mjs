@@ -1252,10 +1252,14 @@ async function fixPolitics() {
     strip: [...document.querySelectorAll('.gate-strip .gate .rating.is-trade')].map((r) => r.closest('.rated')?.querySelector('.rating-basis')?.textContent ?? null),
     picker: [...document.querySelectorAll('#vehicle option')].map((o) => o.textContent).filter((t) => /Needs a trade/.test(t)),
     offsetRow: document.querySelector('.trades .ledger-row.is-offset .ledger-parts')?.textContent ?? '',
+    steps: [...document.querySelectorAll('.gate-strip .gate')].map((g) => [g.querySelector('.gate-name')?.textContent.trim(), g.querySelector('.rating')?.textContent]),
   }));
   check(states.strip.length > 0 && states.strip.every((b) => b && b.length > 0), `each "Needs a trade" step in the strip names its state: ${JSON.stringify(states.strip)}`);
   check(states.picker.length > 0 && states.picker.every((t) => /Needs a trade \(.+\)/.test(t)), `the bill picker names the state too: ${JSON.stringify(states.picker)}`);
-  check(/Trade in place: no more asks needed/.test(states.offsetRow), `the ledger's offset row uses the key's words: "${states.offsetRow}"`);
+  // rating-options A: a side with a trade in place has a path, so its row says the plain settled line, and the
+  // House and Senate (Democrats: o1 opposed, x1 wanted) have a path while the President (no position on x1) needs a trade.
+  check(/No more asks needed/.test(states.offsetRow) && !/Trade in place:/.test(states.offsetRow), `a trade in place has a path, so its ledger row needs no more asks: "${states.offsetRow}"`);
+  same(states.steps.map(([, r]) => r), ['Has a path', 'Has a path', 'Needs a trade'], 'o1 + x1 on a bipartisan bill: House and Senate have a path (trade in place), the President needs a trade');
   // P3 #4, #14, #5, #1: the ledger key is labelled; the strip's separators aren't read aloud; a Why row says its
   // date once, with the short evidence label; the entry link uses the view's own name.
   const polish = await fp.evaluate(() => ({ key: document.querySelector('.trades .ledger-key')?.textContent ?? '', entry: document.querySelector('.split-link')?.textContent ?? '' }));
