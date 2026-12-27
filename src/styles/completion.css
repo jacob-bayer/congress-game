@@ -1,0 +1,178 @@
+/* ---------- Bottom actions, completion panel, notes ---------- */
+
+/* Only where the scoreboard (and its buttons) scrolls away: narrow or short screens. */
+.bottom-actions {
+  display: none;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.completion {
+  margin-top: 36px;
+  padding: 20px 24px 24px;
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  background: var(--surface);
+}
+.completion h2 {
+  margin: 0 0 8px;
+  font: 400 26px/1.2 var(--serif);
+  color: var(--ink);
+}
+.completion h2:focus {
+  outline: none;
+}
+.completion h2:focus-visible {
+  outline: 3px solid var(--accent);
+}
+.completion-summary,
+.completion-split {
+  margin: 0 0 8px;
+  font: 400 16px/1.5 var(--serif);
+}
+.plan-table {
+  width: 100%;
+  margin: 16px 0;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.plan-table th,
+.plan-table td {
+  padding: 5px 8px 5px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.plan-table thead th {
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 2px solid var(--ink);
+}
+.plan-table tbody th {
+  font-weight: 400;
+}
+.plan-table .n {
+  width: 8.5em;
+  text-align: right;
+  white-space: nowrap;
+}
+.plan-table .cat-row th {
+  padding-top: 12px;
+  font: 400 12px var(--serif);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--heading);
+}
+.plan-group {
+  color: var(--muted);
+}
+.plan-table tfoot th,
+.plan-table tfoot td {
+  font-weight: 700;
+  border-bottom: none;
+}
+.plan-table tfoot .gap-row th,
+.plan-table tfoot .gap-row td {
+  font-weight: 400;
+  color: var(--muted);
+}
+.plan-year {
+  display: none;
+}
+/* Phones: one block per choice, the name across the full width and the amounts under it
+   ("2030: $205 billion   2036: $459 billion"), as the option rows do. */
+@media (max-width: 719.98px) {
+  .completion .plan-table,
+  .completion .plan-table tbody,
+  .completion .plan-table tfoot {
+    display: block;
+  }
+  .completion .plan-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .completion .plan-table tbody {
+    border-top: 2px solid var(--ink);
+  }
+  .completion .plan-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .completion .plan-table th,
+  .completion .plan-table td {
+    padding: 0;
+    border-bottom: 0;
+  }
+  .completion .plan-table tr > th {
+    flex-basis: 100%;
+  }
+  .completion .plan-table .n {
+    width: auto;
+    text-align: left;
+  }
+  .completion .plan-table .cat-row {
+    padding-top: 14px;
+  }
+  .completion .plan-table tfoot tr {
+    border-bottom: 0;
+  }
+  .plan-year {
+    display: inline;
+    font-weight: 400;
+    color: var(--muted);
+  }
+}
+.share-label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.share-row {
+  display: flex;
+  gap: 8px;
+}
+.share-url {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--control-border);
+  border-radius: 3px;
+}
+/* Touch screens: the link under the share row ("Could this pass?", "Check my plan") reaches 13px
+   above its text (politics/base.css); keep that clear of Copy summary above it (ux-retest P2-E). */
+@media (pointer: coarse) {
+  .completion .link-btn.view-link {
+    margin-top: 16px;
+  }
+}
+
+.page-notes {
+  margin-top: 40px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.notes {
+  margin: 0 0 8px;
+  font-style: italic;
+  color: var(--muted);
+}
+.credits {
+  margin: 12px 0 4px;
+  color: var(--heading);
+}
+.sources {
+  margin: 0;
+  color: var(--muted);
+}

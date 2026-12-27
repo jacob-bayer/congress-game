@@ -8,7 +8,7 @@ export interface VehicleOption {
 }
 
 export interface VehicleLineLabels {
-  /** "Vehicle" */
+  /** "Bill": the picker's label. */
   vehicle: string;
   /** "Where they stand" */
   table: string;
@@ -16,6 +16,8 @@ export interface VehicleLineLabels {
   method: string;
   /** "Check my plan" */
   check: string;
+  /** "Can carry", the label before what the bill can carry. */
+  canCarry: string;
 }
 
 export interface VehicleLineDisplay {
@@ -23,11 +25,10 @@ export interface VehicleLineDisplay {
   /** With "Best available": which vehicle the engine picked, e.g. "(a 60-vote bill)". */
   picked?: string;
   description?: string;
+  /** What the bill can carry, e.g. "Anything." (shown after the `canCarry` label). */
+  canCarry?: string;
   /** e.g. the funding-bill note: "sets fiscal 2027 only; counts in 2030/2036 only with caps". */
   note?: string;
-  /** Positions date, if shown here. */
-  asOf?: string;
-  stale?: boolean;
   /** Each vehicle's overall rating for the current plan, appended to its name in the picker. */
   ratings?: Record<string, string>;
 }
@@ -41,7 +42,8 @@ export interface VehicleLineActions {
 
 /**
  * Above the first section (synthesis §1 step 2): the vehicle picker, defaulting to "Best available",
- * what that vehicle can carry, the positions date, and links to the table, the rules and the debrief.
+ * what that vehicle can carry, and links to the table, the rules and the debrief (the positions date
+ * is in the gate strip).
  * Changing the vehicle never changes the plan.
  */
 export function createVehicleLine(choices: VehicleOption[], labels: VehicleLineLabels, actions: VehicleLineActions) {
@@ -54,8 +56,9 @@ export function createVehicleLine(choices: VehicleOption[], labels: VehicleLineL
   select.addEventListener('change', () => actions.onVehicle(select.value));
   const picked = h('span', { class: 'vehicle-pick' });
   const description = h('p', { class: 'vehicle-desc' });
+  const carryText = h('span');
+  const carry = h('p', { class: 'vehicle-carry' }, h('strong', null, `${labels.canCarry}: `), carryText);
   const note = h('p', { class: 'vehicle-note' });
-  const asOf = h('span', { class: 'asof' });
   const check = h('button', { type: 'button', class: 'btn btn-primary' }, labels.check);
   check.addEventListener('click', () => actions.onCheck(check));
 
@@ -67,12 +70,12 @@ export function createVehicleLine(choices: VehicleOption[], labels: VehicleLineL
       null,
       h('div', { class: 'vehicle-field' }, h('label', { for: 'vehicle' }, labels.vehicle), select, picked),
       description,
+      carry,
       note,
     ),
     h(
       'div',
       { class: 'vehicle-meta' },
-      asOf,
       h('span', null, linkButton(labels.table, actions.onTable), ' · ', linkButton(labels.method, actions.onMethod)),
       check,
     ),
@@ -85,11 +88,10 @@ export function createVehicleLine(choices: VehicleOption[], labels: VehicleLineL
       setText(picked, d.picked ?? '');
       setText(description, d.description ?? '');
       description.hidden = !d.description;
+      setText(carryText, d.canCarry ?? '');
+      carry.hidden = !d.canCarry;
       setText(note, d.note ?? '');
       note.hidden = !d.note;
-      setText(asOf, d.asOf ?? '');
-      asOf.hidden = !d.asOf;
-      asOf.classList.toggle('is-stale', !!d.stale);
       choices.forEach((c, i) => {
         const rating = d.ratings?.[c.key];
         setText(optionEls[i]!, rating ? `${c.label}: ${rating}` : c.label);

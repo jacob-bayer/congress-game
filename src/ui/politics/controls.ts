@@ -1,6 +1,5 @@
+import type { View } from '../../engine';
 import { h } from '../dom';
-
-export type View = 'budget' | 'law';
 
 /**
  * The two-view switch, "Your budget | Could it pass?" (synthesis §1). Two toggle buttons in a group;
@@ -21,7 +20,7 @@ export function createViewToggle(labels: Record<View, string>, onChange: (view: 
   };
 }
 
-/** A button styled as a quiet text link, e.g. "Could this pass? ▸". */
+/** A button styled as a quiet text link, e.g. "Could it pass? ▸". */
 export function linkButton(label: string, onClick: (button: HTMLButtonElement) => void, extraClass = ''): HTMLButtonElement {
   const button = h('button', { type: 'button', class: `link-btn${extraClass ? ` ${extraClass}` : ''}` }, label, h('span', { class: 'caret', 'aria-hidden': 'true' }, ' ▸'));
   button.addEventListener('click', () => onClick(button));
@@ -47,6 +46,5 @@ export function disclosure(button: HTMLButtonElement, panel: HTMLElement, onOpen
     get open() {
       return button.getAttribute('aria-expanded') === 'true';
     },
-    set,
   };
 }

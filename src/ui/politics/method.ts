@@ -1,7 +1,8 @@
-import { coverageAudit, EVIDENCE, STANDINGS, type Politics } from '../../engine';
+import { coverageAudit, EVIDENCE, standingTradeBasis, STANDINGS, type Politics, type Rating, type Standing } from '../../engine';
 import { h } from '../dom';
 import { ratingDisplay } from './adapter';
-import { ratingEl } from './stance-line';
+import { standingGlyph } from './glyphs';
+import { ratingEl } from './parts';
 import { fill } from './text';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
@@ -52,6 +53,12 @@ export function renderMethod(p: Politics): DocumentFragment {
 
   if (copy.methodRatings && copy.shareWhole && copy.sharePart) {
     const rules = c.rules.gate;
+    // Each cell as the strip shows it: a "Needs a trade" says which state it is (ux P1-A), and each row names its
+    // standing with the glyph and the words the ledger's key uses.
+    const cell = (standing: Standing, rating: Rating) => {
+      const basis = rating === 'trade' ? standingTradeBasis(standing) : null;
+      return h('td', null, ratingEl(ratingDisplay(p, rating, basis ? [basis] : [])));
+    };
     frag.append(
       h(
         'section',
@@ -68,14 +75,15 @@ export function renderMethod(p: Politics): DocumentFragment {
               h(
                 'tr',
                 null,
-                h('th', { scope: 'row' }, c.standings[standing]),
-                h('td', null, ratingEl(ratingDisplay(p, rules.whole[standing]))),
-                h('td', null, ratingEl(ratingDisplay(p, rules.part[standing]))),
+                h('th', { scope: 'row' }, h('span', { class: 'method-standing' }, standingGlyph(standing), c.standings[standing])),
+                cell(standing, rules.whole[standing]),
+                cell(standing, rules.part[standing]),
               ),
             ),
           ),
         ),
         copy.methodTrade && h('p', null, copy.methodTrade),
+        h('p', null, copy.methodTradeBases),
       ),
     );
   }

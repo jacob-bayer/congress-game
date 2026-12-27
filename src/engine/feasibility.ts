@@ -7,7 +7,7 @@
  * independent clusters. Each cluster's valid sub-selections are enumerated, then clusters are
  * combined keeping only Pareto-optimal (near, long) totals. The result is exact.
  */
-import type { DatasetIndex } from './dataset';
+import { byPageOrder, type DatasetIndex } from './dataset';
 import type { Option } from './types';
 
 export interface PlanPoint {
@@ -100,5 +100,5 @@ export function closingPlan(index: DatasetIndex, include?: (option: Option) => b
   const plan = paretoPlans(index, include).find(
     (p) => p.near >= targets[index.nearYear]! - 1e-9 && p.long >= targets[index.longYear]! - 1e-9,
   );
-  return plan ? [...plan.ids].sort((a, b) => index.order.get(a)! - index.order.get(b)!) : null;
+  return plan ? [...plan.ids].sort(byPageOrder(index)) : null;
 }

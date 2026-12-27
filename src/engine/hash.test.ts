@@ -49,6 +49,15 @@ describe('decodeSelection', () => {
     expect(ids(decodeSelection(ix, '#s=t1.t2.t3.t6.t7').selection)).toEqual(['t3', 't6', 't7']);
   });
 
+  it('reports the alternatives a later one replaced, in link order', () => {
+    expect(decodeSelection(ix, '#s=m6.m7').dropped).toEqual(['m6']);
+    expect(decodeSelection(ix, '#s=t1.t2.t3.t6.t7').dropped).toEqual(['t1', 't2']);
+    // Picked again later: kept, so not dropped. Unknown and repeated ids aren't dropped either.
+    expect(decodeSelection(ix, '#s=m6.m7.m6').dropped).toEqual(['m7']);
+    expect(decodeSelection(ix, '#s=d1.d1.zz.m7').dropped).toEqual([]);
+    expect(decodeSelection(ix, '').dropped).toEqual([]);
+  });
+
   it('is forgiving about case, spaces, commas and percent-encoding', () => {
     expect(ids(decodeSelection(ix, '#s=D1, M7').selection)).toEqual(['d1', 'm7']);
     expect(ids(decodeSelection(ix, '#s=d1%2Em7%2Cn7').selection)).toEqual(['d1', 'm7', 'n7']);
@@ -67,6 +76,7 @@ describe('decodeSelection', () => {
         const decoded = decodeSelection(index, `#${encodeSelection(index, sel)}`);
         expect([...decoded.selection].sort()).toEqual([...sel].sort());
         expect(decoded.unknown).toEqual([]);
+        expect(decoded.dropped).toEqual([]);
       }
     }
   });

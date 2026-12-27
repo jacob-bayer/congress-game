@@ -23,6 +23,8 @@ export interface BoxScaleRule {
 export interface ContentSection {
   id: string;
   title: string;
+  /** A one- or two-word label for the phone section jump bar, e.g. "Health". Defaults to `title`. */
+  shortTitle?: string;
   intro?: string;
 }
 
@@ -56,6 +58,8 @@ export interface Content {
   id: string;
   placeholder?: boolean;
   title: string;
+  /** The player's task in one sentence, shown first under the title (before `intro`). */
+  task?: string;
   intro: string;
   notes: string[];
   credits?: string;
@@ -112,6 +116,7 @@ export function validateContent(raw: unknown): string[] {
     if (!isNonEmptyString(raw[key])) problems.add(`content: "${key}" must be a non-empty string`);
   }
   if (raw.placeholder !== undefined && typeof raw.placeholder !== 'boolean') problems.add('content: "placeholder" must be true or false');
+  if (raw.task !== undefined && !isNonEmptyString(raw.task)) problems.add('content: "task" must be a non-empty string');
   if (raw.credits !== undefined && typeof raw.credits !== 'string') problems.add('content: "credits" must be a string');
   if (!Array.isArray(raw.notes) || !raw.notes.every((n) => typeof n === 'string')) problems.add('content: "notes" must be an array of strings');
   if (!Array.isArray(raw.sources)) problems.add('content: "sources" must be an array');
@@ -160,6 +165,7 @@ export function validateContent(raw: unknown): string[] {
       if (!isObject(s)) return problems.add(`${where}: must be an object`);
       if (claim(ids, s.id, where, 'section', problems)) sectionIds.add(s.id as string);
       if (!isNonEmptyString(s.title)) problems.add(`${where}: "title" must be a non-empty string`);
+      if (s.shortTitle !== undefined && !isNonEmptyString(s.shortTitle)) problems.add(`${where}: "shortTitle" must be a non-empty string`);
       if (s.intro !== undefined && typeof s.intro !== 'string') problems.add(`${where}: "intro" must be a string`);
     });
   }

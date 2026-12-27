@@ -1,0 +1,141 @@
+/* ---------- Compact bar (narrow or short screens) ---------- */
+
+.compact {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 2px 4px var(--shadow-soft);
+  font-size: 12px;
+  /* Hidden until the full scoreboard scrolls out of view (script adds .is-revealed). */
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition: transform 0.2s ease, visibility 0s linear 0.2s;
+}
+.compact.is-revealed {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.2s ease;
+}
+/* One grid: the years and the split, then "See your plan ↓" once both gaps are closed; the "Could it
+   pass?" row (law view); on phones, the section chips, with "See your plan ↓" at the start of their
+   row. Columns carry no gap (a hidden button's empty column would leave one): items take margins. */
+.compact-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'years split plan'
+    'law law law';
+  row-gap: 4px;
+  align-items: center;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 6px var(--pad);
+}
+.compact-years {
+  grid-area: years;
+  display: grid;
+  gap: 3px;
+}
+.compact-inner > .compact-law {
+  grid-area: law;
+}
+.compact-year {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) 10em; /* room for "+$1,234B past target" */
+  gap: 8px;
+  align-items: center;
+}
+.compact-label {
+  font-weight: 700;
+  color: var(--ink);
+}
+.bar {
+  display: flex;
+  height: 8px;
+  background: var(--empty);
+  overflow: hidden;
+}
+.bar-tax {
+  background: var(--tax);
+}
+.bar-spending {
+  background: var(--spending);
+}
+.compact-status {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.compact-year.is-closed .compact-status {
+  color: var(--accent);
+  font-weight: 700;
+}
+.compact-split {
+  grid-area: split;
+  display: grid;
+  gap: 1px;
+  margin-left: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+.compact-split .kind-tax,
+.compact-split .kind-spending {
+  font-weight: 700;
+}
+.kind-tax {
+  color: var(--tax);
+}
+.kind-spending {
+  color: var(--spending);
+}
+/* "See your plan ↓", once both gaps are closed (ux-retest P2-A). As tall as a section chip, so it
+   never grows the bar; on touch screens an invisible area makes the target 44px tall, stopping
+   short of the "Could it pass?" row below it. */
+.compact .compact-plan {
+  grid-area: plan;
+  min-height: 32px;
+  margin-left: 14px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .compact .compact-plan {
+    position: relative;
+  }
+  .compact .compact-plan::after {
+    content: '';
+    position: absolute;
+    inset: -9px 0 -5px; /* from the padding box: 30px inside the 1px border, plus 14px */
+  }
+}
+/* Phones: the chips' row is last, and its own bottom padding is the bar's (sections.css), so the
+   chips' tap areas reach the bar's bottom edge. */
+@media (max-width: 719.98px) {
+  .compact-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'years years split'
+      'law law law'
+      'plan jump jump';
+    padding-bottom: 0;
+  }
+  .compact .compact-plan {
+    align-self: start; /* level with the chips */
+    margin: 0 8px 0 0;
+  }
+  .compact .compact-plan::after {
+    inset: -4px 0 -10px; /* as the chips: within the row gap above, to the bar's bottom edge below */
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .compact,
+  .compact.is-revealed {
+    transition: none;
+  }
+}

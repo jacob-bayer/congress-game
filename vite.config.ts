@@ -28,7 +28,8 @@ function forbidDevFixtures(): Plugin {
  * Cloudflare Web Analytics (cookieless, no personal data). The site is registered in Cloudflare for
  * the live host; the token is public by design (it ships in every page). Added to production builds
  * only, and the loader runs only on the live host, so dev servers, `pnpm preview` and the smoke test
- * never send beacons.
+ * never send beacons. `spa: false` counts only real page loads: the game rewrites its URL on every
+ * tick and view switch, and the beacon would otherwise count each rewrite as a page view.
  */
 export const ANALYTICS_HOST = 'jacobbayer.dev';
 export const ANALYTICS_TOKEN = '1938cc6b7a9345d9934e977026881bc4';
@@ -42,7 +43,7 @@ function webAnalytics(): Plugin {
         `if (location.hostname === ${JSON.stringify(ANALYTICS_HOST)}) {` +
         `var s = document.createElement('script');` +
         `s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';` +
-        `s.setAttribute('data-cf-beacon', ${JSON.stringify(JSON.stringify({ token: ANALYTICS_TOKEN }))});` +
+        `s.setAttribute('data-cf-beacon', ${JSON.stringify(JSON.stringify({ token: ANALYTICS_TOKEN, spa: false }))});` +
         `document.head.appendChild(s); }`;
       return [{ tag: 'script', children: loader, injectTo: 'body' }];
     },

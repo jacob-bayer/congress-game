@@ -4,9 +4,9 @@ import { ID_PATTERN, isFiniteNumber, isNonEmptyString, isObject } from './valida
 export { ID_PATTERN };
 
 /** Allowed waffle scales, in billions per box (docs/03 #4). */
-export const BOX_SCALES = [1, 5, 10, 25] as const;
+const BOX_SCALES = [1, 5, 10, 25] as const;
 /** Upper bound on the long-term grid's box count when choosing a scale. */
-export const MAX_LONG_TERM_BOXES = 1500;
+const MAX_LONG_TERM_BOXES = 1500;
 
 /**
  * docs/03 #4: the smallest of $1B / $5B / $10B / $25B per box that keeps the long-term grid at
@@ -43,6 +43,12 @@ export interface DatasetIndex {
   nearYear: string;
   longYear: string;
 }
+
+/** Compares two option ids by page order, for sort(). Engine-internal (index.ts doesn't export it). */
+export const byPageOrder =
+  (index: DatasetIndex) =>
+  (a: string, b: string): number =>
+    index.order.get(a)! - index.order.get(b)!;
 
 export function indexDataset(dataset: Dataset): DatasetIndex {
   const options: Option[] = [];
@@ -120,6 +126,7 @@ export function parseDataset(raw: unknown): Dataset {
     if (!isNonEmptyString(raw[key])) fail(`"${key}" must be a non-empty string`);
   }
   if (raw.placeholder !== undefined && typeof raw.placeholder !== 'boolean') fail('"placeholder" must be a boolean');
+  if (raw.task !== undefined && !isNonEmptyString(raw.task)) fail('"task" must be a non-empty string');
   if (raw.credits !== undefined && typeof raw.credits !== 'string') fail('"credits" must be a string');
 
   const years = raw.years;
@@ -201,6 +208,7 @@ export function parseDataset(raw: unknown): Dataset {
       if (!isObject(category)) return fail(`${where} must be an object`);
       claimId(category.id, where);
       if (!isNonEmptyString(category.title)) fail(`${where}: "title" must be a non-empty string`);
+      if (category.shortTitle !== undefined && !isNonEmptyString(category.shortTitle)) fail(`${where}: "shortTitle" must be a non-empty string`);
       if (category.intro !== undefined && typeof category.intro !== 'string') fail(`${where}: "intro" must be a string`);
       if (!Array.isArray(category.items) || category.items.length === 0) {
         return fail(`${where}: "items" must be a non-empty array`);

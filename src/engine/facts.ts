@@ -115,6 +115,9 @@ export interface Facts {
   context: Context;
 }
 
+/** The facts bundle as read from JSON, before validateFacts has checked it. */
+export type RawFacts = { [K in keyof Facts]: unknown };
+
 // ---- Validation ----------------------------------------------------------------------------------
 
 /** How far a cbo-year fact's 10-year total may drift from the sum of its rounded year values. */
@@ -278,7 +281,7 @@ function checkContext(raw: unknown, sourceIds: Set<string>, problems: Problems) 
 }
 
 /** Checks the whole facts bundle (manifest included) and returns every problem found. */
-export function validateFacts(raw: { sources: unknown; baseline: unknown; options: unknown; context: unknown }): string[] {
+export function validateFacts(raw: RawFacts): string[] {
   const problems = new Problems();
   const sourceIds = checkManifest(raw.sources, problems);
   checkBaseline(raw.baseline, sourceIds, problems);

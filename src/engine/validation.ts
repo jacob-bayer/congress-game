@@ -10,6 +10,8 @@ export const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 export const YEAR_PATTERN = /^\d{4}$/;
 /** "2026", "2026-12" or "2026-12-10". */
 export const DATE_PATTERN = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+/** A full date only: "2026-12-10". */
+export const FULL_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Collects every problem instead of stopping at the first, so editors get one complete report. */
 export class Problems {

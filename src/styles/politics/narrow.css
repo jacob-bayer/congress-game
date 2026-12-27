@@ -1,0 +1,70 @@
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 719.98px) {
+  .gate-strip {
+    font-size: 12.5px;
+  }
+  .gate-strip .view-toggle {
+    margin-left: 0;
+  }
+  .view-toggle-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  .vehicle-line {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+  .vehicle-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .select {
+    min-height: 44px;
+    font-size: 16px; /* 16px stops iOS zooming in on focus */
+  }
+
+  .stance {
+    padding: 0 4px 12px 44px;
+  }
+  .option.is-selected + .stance {
+    background-image: none;
+  }
+  .stance-why {
+    padding: 10px 6px;
+    margin-top: -10px;
+    margin-bottom: -10px;
+  }
+  .why-panel {
+    padding-left: 10px;
+  }
+  .why-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .why-reason,
+  .why-meta,
+  .why-note {
+    grid-column: 1;
+  }
+
+  .stand-wrap {
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+  .stand-table tbody th {
+    min-width: 7.5em;
+  }
+  .stand-th-short {
+    display: block;
+  }
+  /* Glyphs only on phones; the words (and full headers) stay for screen readers. */
+  .stand-th-full,
+  .stand-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

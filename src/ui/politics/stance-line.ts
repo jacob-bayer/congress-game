@@ -1,7 +1,8 @@
-import { h, setText } from '../dom';
+import { h } from '../dom';
 import { disclosure, linkButton } from './controls';
-import type { CellDisplay, LinkDisplay, OptionDisplay, RatingDisplay, ReasonDisplay } from './display';
+import type { CellDisplay, OptionDisplay } from './display';
 import { stanceGlyph } from './glyphs';
+import { ratingEl, reasonEl, sourceLink, sourceList } from './parts';
 import { fillNodes } from './text';
 
 export interface StanceLabels {
@@ -11,36 +12,29 @@ export interface StanceLabels {
   why: string;
   /** "How we rate" */
   method: string;
+  /** "No public position found for any side": replaces the glyph line when every cell is unknown. */
+  none: string;
 }
 
-export function ratingEl(rating: RatingDisplay, short = false): HTMLElement {
-  return h('span', { class: `rating is-${rating.key}` }, short && rating.short ? rating.short : rating.label);
+/** "House Democrats: Opposes", plus the evidence for "our read" cells: what a glyph means, in words. */
+export function cellText(cell: CellDisplay): string {
+  return `${cell.actor.label}: ${cell.stanceLabel}${cell.inferred && cell.evidence ? ` (${cell.evidence})` : ''}`;
 }
 
-export function sourceLink(source: LinkDisplay): Node {
-  return source.url ? h('a', { class: 'source-link', href: source.url, target: '_blank', rel: 'noopener noreferrer' }, source.text) : document.createTextNode(source.text);
+/** True when no actor has a known position, so five "?" glyphs would say nothing (one line says it instead). */
+export function noKnownPositions(cells: readonly Pick<CellDisplay, 'stance'>[]): boolean {
+  return cells.length > 0 && cells.every((c) => c.stance === 'none');
 }
 
-/** "Source A; Source B", or nothing. */
-export function sourceList(sources: LinkDisplay[]): Node[] {
-  return sources.flatMap((source, i) => (i ? [document.createTextNode('; '), sourceLink(source)] : [sourceLink(source)]));
-}
-
-/** A finished reason sentence with its links underneath. */
-export function reasonEl(tag: 'p' | 'li', reason: ReasonDisplay, extraClass = ''): HTMLElement {
-  return h(
-    tag,
-    extraClass ? { class: extraClass } : null,
-    reason.text,
-    reason.sources.length > 0 && h('span', { class: 'reason-sources' }, sourceList(reason.sources)),
-  );
-}
+/** The name of one option's glyph list, "Where they stand: <option>", so 64 lists don't share one name (code review B6). */
+export const stanceListLabel = (heading: string, optionTitle: string) => `${heading}: ${optionTitle}`;
 
 /**
  * The glyph line, grouped by institution: "President ○ · House D ● R ○ · Senate D ● R ◐". Screen
- * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations.
+ * readers hear one item per actor ("House Democrats: Opposes") instead of the abbreviations; a
+ * pointer hovering over an actor gets the same words as a tooltip.
  */
-export function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListElement {
+function glyphLine(cells: CellDisplay[], label?: string): HTMLUListElement {
   const groups = new Map<string, CellDisplay[]>();
   for (const cell of cells) {
     if (!groups.has(cell.actor.group)) groups.set(cell.actor.group, []);
@@ -48,7 +42,7 @@ export function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListE
   }
   return h(
     'ul',
-    { class: 'stance-actors', ...(labelledBy ? { 'aria-labelledby': labelledBy } : {}) },
+    { class: 'stance-actors', ...(label ? { 'aria-label': label } : {}) },
     [...groups].map(([group, members]) => {
       const solo = members.length === 1 && members[0]!.actor.short === group;
       return h(
@@ -58,15 +52,23 @@ export function glyphLine(cells: CellDisplay[], labelledBy?: string): HTMLUListE
         members.map((cell) =>
           h(
             'span',
-            { class: 'stance-actor' },
+            { class: 'stance-actor', title: cellText(cell) },
             solo ? null : h('span', { 'aria-hidden': 'true' }, cell.actor.short),
             stanceGlyph(cell.stance, { inferred: cell.inferred }),
-            h('span', { class: 'visually-hidden' }, `${cell.actor.label}: ${cell.stanceLabel}${cell.inferred && cell.evidence ? ` (${cell.evidence})` : ''}.`),
+            h('span', { class: 'visually-hidden' }, `${cellText(cell)}.`),
           ),
         ),
       );
     }),
   );
+}
+
+/**
+ * The date a Why row shows on its own, once (ux-retest P3 #5): none when a source link already ends with it
+ * ("Office of Management and Budget, Apr 3, 2026") or when the stale line repeats it ("Last confirmed …").
+ */
+export function whyDate(cell: Pick<CellDisplay, 'date' | 'stale' | 'sources'>): string | undefined {
+  return cell.date && !cell.stale && !cell.sources.some((s) => s.text.endsWith(cell.date!)) ? cell.date : undefined;
 }
 
 function whyItem(cell: CellDisplay): HTMLElement {
@@ -77,7 +79,7 @@ function whyItem(cell: CellDisplay): HTMLElement {
     meta.push(typeof node === 'string' ? document.createTextNode(node) : node);
   };
   push(cell.evidence);
-  push(cell.date);
+  push(whyDate(cell));
   for (const source of cell.sources) push(sourceLink(source));
   return h(
     'li',
@@ -101,12 +103,15 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
   const headingId = `${base}-h`;
   const line = h('div', { class: 'stance-line' }, h('span', { class: 'pol-label', id: headingId }, labels.heading));
   const why = linkButton(labels.why, () => {}, 'stance-why');
-  // "Why" alone is ambiguous in a list of 64 rows; screen readers hear which option it is about.
-  why.insertBefore(h('span', { class: 'visually-hidden' }, `: ${optionTitle}`), why.lastChild);
+  // "Why" alone is ambiguous in a list of 64 rows; screen readers hear which option it is about. A
+  // label, not hidden text: hidden text is absolutely positioned, so Chrome joins it with a stray space.
+  why.setAttribute('aria-label', `${labels.why}: ${optionTitle}`);
+  // "Can't ride a reconciliation bill" (and, in the plan, that it stays there uncounted): first in the block, so
+  // it sits right under the row it marks (ux-retest P2-C).
   const vehicle = h('p', { class: 'stance-vehicle', hidden: true });
   const info = h('p', { class: 'stance-note', hidden: true });
   const panel = h('div', { class: 'why-panel', id: `${base}-why` });
-  const el = h('div', { class: 'stance law-only', 'data-id': optionId }, line, vehicle, info, panel);
+  const el = h('div', { class: 'stance law-only', 'data-id': optionId }, vehicle, line, info, panel);
 
   let current: OptionDisplay | null = null;
   let glyphs: HTMLElement | null = null;
@@ -118,7 +123,7 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
     const method = linkButton(labels.method, (b) => onMethod(b));
     panel.replaceChildren(
       h('p', { class: 'why-own' }, fillNodes(current.ownTemplate, { rating: ratingEl(current.own) })),
-      ...current.notes.map((note) => reasonEl('p', note, 'why-own')),
+      ...current.notes.map((note) => reasonEl(note, 'why-own')),
       h('ul', { class: 'why-list' }, current.cells.map(whyItem)),
       h('p', { class: 'why-foot' }, current.foot ? `${current.foot} ` : '', method),
     );
@@ -130,13 +135,19 @@ export function createStanceBlock(optionId: string, optionTitle: string, labels:
     update(display: OptionDisplay) {
       current = display;
       panelDirty = true;
-      const next = glyphLine(display.cells, headingId);
+      // Five "?" in a row is noise (most rows, in places): one plain line instead, "Why ▸" still lists each actor.
+      // Named by a label, not the visible heading: every row's heading reads "Where they stand", and a label (like
+      // the Why button's) avoids the stray space Chrome adds around hidden text.
+      const next = noKnownPositions(display.cells) ? h('span', { class: 'stance-none' }, labels.none) : glyphLine(display.cells, stanceListLabel(labels.heading, optionTitle));
       if (glyphs) glyphs.replaceWith(next);
       else line.insertBefore(next, null);
       glyphs = next;
       if (!why.isConnected) line.append(why);
-      vehicle.hidden = !display.ineligible;
-      setText(vehicle, display.ineligible ?? '');
+      vehicle.hidden = !display.rideTag;
+      vehicle.replaceChildren(
+        ...(display.rideTag ? [h('span', { class: 'tag ride-tag' }, display.rideTag)] : []),
+        ...(display.ineligible ? [' ', display.ineligible] : []),
+      );
       info.hidden = display.optionNotes.length === 0;
       info.replaceChildren(
         ...display.optionNotes.flatMap((n, i) => [

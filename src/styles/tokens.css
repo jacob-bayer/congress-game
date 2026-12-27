@@ -1,0 +1,164 @@
+/*
+ * Restrained editorial look after docs/01 §2.6–2.7: grayscale, a navy accent, serif display type
+ * with a sans UI. All colors are tokens on :root, with a dark palette below.
+ *
+ * Light: kind colors pass WCAG AA as text on white and on the selected-row tint (spending 7.5:1 /
+ * 6.8:1, tax 5.3:1 / 4.8:1), stay ≥3:1 against empty boxes, and stay distinct under protan,
+ * deutan and tritan simulation.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --surface: #fafbfc; /* completion panel */
+  --ink: #000;
+  --text: #2d2d2d;
+  --heading: #333;
+  --muted: #666; /* 5.7:1 on white; the original's #808080 fails AA at small sizes */
+  --faint: #707070; /* 4.9:1 on white, 4.7:1 on the hover tint */
+  --label: #5f5f5f;
+  --rule: #ccc;
+  --rule-soft: #e3e3e3;
+  --empty: #dcdcdc;
+  --tick: #8a8a8a; /* 3.4:1 */
+  --control-border: #8a8a8a; /* 3.4:1, meets the non-text contrast minimum */
+  --control-border-hover: #555;
+  --accent: #1b365d;
+  --accent-hover: #102540;
+  --on-accent: #fff;
+  --link: #063c68;
+  --spending: #24578a;
+  --tax: #a85600;
+  --cost: #9b1c1c; /* 7.6:1; numbers for options that add to the deficit */
+  /* Party colors, only on the seat chart and the balance ("Could it pass?"): 6.0, 5.7 and 5.3:1 on
+     white. Brighter than --spending and --cost, so they don't read as the waffle's kinds. */
+  --party-d: #1d5fc4;
+  --party-r: #c8202f;
+  --party-i: #6b6b6b; /* independents: a neutral gray */
+  --hint: #ffffc8;
+  --hint-text: #000;
+  --row-hover: #f8f8f8;
+  --row-selected: #f0f4f9;
+  --btn-bg: #fff;
+  --btn-text: #111;
+  --btn-border: #767676;
+  --btn-hover: #f2f2f2;
+  --banner-bg: #fff7e8;
+  --notice-bg: #1f1f1f;
+  --notice-text: #fff;
+  --badge-bg: #222;
+  --badge-text: #fff;
+  --shadow: rgba(0, 0, 0, 0.2);
+  --shadow-soft: rgba(0, 0, 0, 0.06);
+  --backdrop: rgba(0, 0, 0, 0.4); /* behind the drawer / bottom sheet */
+  --dialog-backdrop: rgba(0, 0, 0, 0.4); /* behind the Feedback dialog */
+  --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --serif: Georgia, 'Times New Roman', Times, serif;
+  --sans: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --col: 128px; /* width of each number column; fits "$1,370 billion" */
+  --page: 970px;
+  --pad: 20px;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/*
+ * Dark palette: a warm near-black, not pure black, with off-white text. Applied when the system is
+ * dark (unless the reader chose light), or when the reader chose dark. The two blocks below must
+ * stay identical; src/ui/theme.test.ts checks that, and that every light color has a dark value.
+ * All text tokens pass AA (4.5:1) on the background, the hover and selected tints and the panel
+ * surface; tax 7.4:1 and spending 5.0:1 on the selected tint, cost 6.2:1. Filled boxes are ≥4:1
+ * against empty ones; tax and spending differ in lightness (ΔL* 12) as well as hue.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #1b1a18;
+    --surface: #23211f;
+    --ink: #f4f1ec;
+    --text: #e4e0d9;
+    --heading: #e4e0d9;
+    --muted: #aaa49b;
+    --faint: #a09a91;
+    --label: #aaa49b;
+    --rule: #45413b;
+    --rule-soft: #33302c;
+    --empty: #3a3733;
+    --tick: #7d776f;
+    --control-border: #8f8981;
+    --control-border-hover: #c4beb5;
+    --accent: #8ab4e8;
+    --accent-hover: #a7c6ee;
+    --on-accent: #1b1a18;
+    --link: #93bdf0;
+    --spending: #6699d6;
+    --tax: #f2a65a;
+    --cost: #f28b82;
+    --party-d: #6fa8ff;
+    --party-r: #ff7a70;
+    --party-i: #a09a91;
+    --hint: #4d4620;
+    --hint-text: #f4f1ec;
+    --row-hover: #252320;
+    --row-selected: #1f2832;
+    --btn-bg: #23211f;
+    --btn-text: #f4f1ec;
+    --btn-border: #8f8981;
+    --btn-hover: #2e2c29;
+    --banner-bg: #2e2617;
+    --notice-bg: #38352f;
+    --notice-text: #f4f1ec;
+    --badge-bg: #3a3733;
+    --badge-text: #f4f1ec;
+    --shadow: rgba(0, 0, 0, 0.5);
+    --shadow-soft: rgba(0, 0, 0, 0.3);
+    --backdrop: rgba(0, 0, 0, 0.6);
+    --dialog-backdrop: rgba(0, 0, 0, 0.78); /* a dark page barely dims at 0.6 */
+    --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%231b1a18' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1b1a18;
+  --surface: #23211f;
+  --ink: #f4f1ec;
+  --text: #e4e0d9;
+  --heading: #e4e0d9;
+  --muted: #aaa49b;
+  --faint: #a09a91;
+  --label: #aaa49b;
+  --rule: #45413b;
+  --rule-soft: #33302c;
+  --empty: #3a3733;
+  --tick: #7d776f;
+  --control-border: #8f8981;
+  --control-border-hover: #c4beb5;
+  --accent: #8ab4e8;
+  --accent-hover: #a7c6ee;
+  --on-accent: #1b1a18;
+  --link: #93bdf0;
+  --spending: #6699d6;
+  --tax: #f2a65a;
+  --cost: #f28b82;
+  --party-d: #6fa8ff;
+  --party-r: #ff7a70;
+  --party-i: #a09a91;
+  --hint: #4d4620;
+  --hint-text: #f4f1ec;
+  --row-hover: #252320;
+  --row-selected: #1f2832;
+  --btn-bg: #23211f;
+  --btn-text: #f4f1ec;
+  --btn-border: #8f8981;
+  --btn-hover: #2e2c29;
+  --banner-bg: #2e2617;
+  --notice-bg: #38352f;
+  --notice-text: #f4f1ec;
+  --badge-bg: #3a3733;
+  --badge-text: #f4f1ec;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --shadow-soft: rgba(0, 0, 0, 0.3);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --dialog-backdrop: rgba(0, 0, 0, 0.78); /* a dark page barely dims at 0.6 */
+  --check-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='%231b1a18' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}

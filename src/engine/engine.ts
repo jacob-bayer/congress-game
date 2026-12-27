@@ -1,4 +1,5 @@
-import type { DatasetIndex } from './dataset';
+import { byPageOrder, type DatasetIndex } from './dataset';
+import { joinList } from './template';
 import type { Group, Option } from './types';
 
 /**
@@ -72,7 +73,8 @@ export function selectWithChanges(index: DatasetIndex, selection: Selection, id:
     }
   }
   next.add(id);
-  deselected.sort((a, b) => index.order.get(a.option.id)! - index.order.get(b.option.id)!);
+  const byPage = byPageOrder(index);
+  deselected.sort((a, b) => byPage(a.option.id, b.option.id));
   return { selection: next, selected: [option], deselected };
 }
 
@@ -105,10 +107,7 @@ export function toggle(index: DatasetIndex, selection: Selection, id: string): S
   return toggleWithChanges(index, selection, id).selection;
 }
 
-const quoted = (options: Option[]) => {
-  const names = options.map((o) => `“${o.title}”`);
-  return names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-};
+const quoted = (options: Option[]) => joinList(options.map((o) => `“${o.title}”`));
 
 /**
  * Short notices for side-effect deselections, one per cause, e.g. "Deselected “A” and “B”: already
@@ -145,6 +144,37 @@ export function describeDeselection(deselection: Deselection): string | null {
 /** Selected options in page order. */
 export function selectedOptions(index: DatasetIndex, selection: Selection): Option[] {
   return index.options.filter((option) => selection.has(option.id));
+}
+
+/** The selected options an option overlaps with (`excludes`), sorted by how they relate to it. */
+export interface SelectedOverlaps {
+  /** Selected options that already contain it (they list it, it doesn't list them). */
+  includedIn: Option[];
+  /** Selected options that overlap with it both ways (each lists the other). */
+  overlaps: Option[];
+  /** Selected options it contains (it lists them): picking it replaces them and loses nothing. */
+  includes: Option[];
+}
+
+/**
+ * How an option relates to the current plan through `excludes`, each list in page order. When
+ * `includedIn` or `overlaps` is non-empty, the plan already covers the option: picking it would
+ * deselect those options. All three are empty for a selected option.
+ */
+export function selectedOverlaps(index: DatasetIndex, selection: Selection, id: string): SelectedOverlaps {
+  requireOption(index, id);
+  const result: SelectedOverlaps = { includedIn: [], overlaps: [], includes: [] };
+  if (selection.has(id)) return result;
+  const conflicts = index.conflicts.get(id);
+  if (!conflicts) return result;
+  for (const other of selectedOptions(index, selection)) {
+    if (!conflicts.has(other.id)) continue;
+    const relation = overlapRelation(index, id, other.id);
+    if (relation === 'included-in') result.includedIn.push(other);
+    else if (relation === 'overlaps') result.overlaps.push(other);
+    else result.includes.push(other);
+  }
+  return result;
 }
 
 /** Fraction of an option's savings that counts as a tax increase (docs/03 #2). */
@@ -263,6 +293,11 @@ export interface BoxCounts {
   empty: number;
 }
 
+/** Boxes in a grid: the target divided by the scale, rounded up. */
+export function gridBoxCount(target: number, scale: number): number {
+  return Math.ceil(clean(target / scale));
+}
+
 /**
  * How many waffle boxes to fill, and in which color.
  *
@@ -274,11 +309,6 @@ export interface BoxCounts {
  * - Filled boxes are split between tax and spending in proportion to that year's savings. At $1B per
  *   box on an open year with no costs that is exact: one box per billion of each kind.
  */
-/** Boxes in a grid: the target divided by the scale, rounded up. */
-export function gridBoxCount(target: number, scale: number): number {
-  return Math.ceil(clean(target / scale));
-}
-
 export function boxCounts(totals: YearTotals, scale: number): BoxCounts {
   const total = gridBoxCount(totals.target, scale);
   let filled: number;

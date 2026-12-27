@@ -1,0 +1,101 @@
+/* ---------- Debrief ---------- */
+
+.debrief-verdict {
+  margin: 0 0 4px;
+  font: 400 19px/1.4 var(--serif);
+  color: var(--ink);
+}
+/* The steps under the verdict, as in the gate strip (.gates / .gate). */
+.debrief-steps {
+  margin: 4px 0 6px;
+  font-size: 13.5px;
+}
+.debrief-cap {
+  margin: 0 0 6px;
+  color: var(--text);
+}
+/* The pictures first: the balance of asks and the seat charts; then "What each side needs". */
+.debrief-visuals {
+  display: grid;
+  gap: 4px;
+  margin-top: 18px;
+}
+.debrief-needs {
+  margin-top: 22px;
+}
+.debrief-visuals[hidden],
+.debrief-needs[hidden] {
+  display: none;
+}
+/* Why: one collapsed block per failing step. */
+.why-step {
+  border-top: 1px solid var(--rule-soft);
+}
+.why-step:last-child {
+  border-bottom: 1px solid var(--rule-soft);
+}
+.why-step > summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+.why-step > summary:hover .reason-gate {
+  text-decoration: underline;
+}
+.why-step-body {
+  padding: 0 0 10px 1.1em;
+}
+.why-step-body > p,
+.concession-asks > p {
+  margin: 0 0 6px;
+}
+.reason-items,
+.plan-names {
+  margin: 0 0 8px;
+  padding-left: 1.3em;
+}
+.reason-items li,
+.plan-names li {
+  margin: 2px 0;
+}
+.reason-lead {
+  margin-bottom: 2px;
+}
+.item-mark {
+  font-style: italic;
+  color: var(--muted);
+}
+.plan-more-item {
+  list-style: none;
+  margin-left: -1.3em;
+}
+.concessions {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.concessions .concession-head,
+.concessions .concession-added {
+  margin: 0 0 4px;
+}
+.concession-asks {
+  font-size: 13px;
+  color: var(--muted);
+}
+.concession-asks .reason-items {
+  color: var(--text);
+}
+.reason-gate {
+  font-weight: 700;
+  color: var(--ink);
+}
+.reason-sources {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.debrief-figure {
+  font-size: 15px;
+}
