@@ -138,8 +138,12 @@ function standingReasons(ctx: Ctx, role: Role): Reason[] {
       r.sources = positionSources(calc, [...s.opposed, ...s.wanted]);
       return [r];
     }
-    case 'divided':
-      return [...(s.divided.length ? [reason('standing-divided', s.divided)] : []), ...(s.unknown.length ? [reason('standing-no-position', s.unknown)] : [])];
+    case 'divided': {
+      // A trade in place on part of the plan is said first; the divided or unknown items are what keep it below Has a path.
+      const offset = s.opposedAreas.length ? [reason('standing-offset', s.wanted, { areas: { type: 'areas', ids: s.opposedAreas } })] : [];
+      for (const r of offset) r.sources = positionSources(calc, [...s.opposed, ...s.wanted]);
+      return [...offset, ...(s.divided.length ? [reason('standing-divided', s.divided)] : []), ...(s.unknown.length ? [reason('standing-no-position', s.unknown)] : [])];
+    }
     case 'supports':
       return [];
   }

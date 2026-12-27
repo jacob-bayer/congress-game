@@ -186,10 +186,15 @@ export function standingOf(p: Politics, role: Role, options: readonly Option[], 
   }
   s.opposedAreas = [...areas];
   s.positions = [...positions];
-  // 1. a fired rules-out; 2. the trade rule (each wanted item offsets one opposed area); 3. divided or no position; 4. supports.
+  // 1. a fired rules-out; 2. the trade rule (each wanted item offsets one opposed area): more opposed areas than
+  // wanted items; 3. divided or no position on any item, even with every opposed area offset; 4. a trade in place
+  // (every opposed area offset and a known position on every item); 5. supports. rating-options B: a trade in
+  // place counts only once every item has a known position, so a missing position never helps a plan and adding
+  // an item a side opposes never improves that side's standing.
   if (s.ruledOut.length) s.standing = 'ruled-out';
-  else if (s.opposedAreas.length) s.standing = s.wanted.length >= s.opposedAreas.length ? 'offset' : 'opposed';
+  else if (s.opposedAreas.length > s.wanted.length) s.standing = 'opposed';
   else if (s.divided.length || s.unknown.length) s.standing = 'divided';
+  else if (s.opposedAreas.length) s.standing = 'offset';
   return { standing: s, cells };
 }
 

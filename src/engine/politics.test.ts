@@ -5,7 +5,9 @@ import rawProcedure from './politics-procedure.fixture.json';
 import rawSources from './politics-sources.fixture.json';
 import rawPlaceholder from './placeholder.fixture.json';
 import { indexDataset, parseDataset } from './dataset';
-import { indexPlaceholder as ix, pick } from './fixtures';
+import { indexPlaceholder as ix, pick, seededRandom } from './fixtures';
+import { select } from './engine';
+import { RATINGS } from './politics-types';
 import { compilePolitics, PoliticsError } from './politics-compile';
 import {
   assessPlan,
@@ -121,6 +123,16 @@ describe('rules', () => {
     expect(opposed.gates[0]!.steps[0]!.standing.standing).toBe('opposed');
     expect(opposed.gates[0]!.rating).toBe('long-shot');
   });
+  it('a trade in place has a path only with a known position on every item (rating-options B)', () => {
+    const offset = assessPlan(p, ix, pick(['p1', 'p16'], ix), 'sixty-vote-bill');
+    expect([offset.gates[0]!.steps[0]!.standing.standing, offset.gates[0]!.rating]).toEqual(['offset', 'path']);
+    // p2 has no position on record for any side: the same trade, plus an unknown, is divided and still needs a trade.
+    const unknown = assessPlan(p, ix, pick(['p1', 'p16', 'p2'], ix), 'sixty-vote-bill');
+    expect([unknown.gates[0]!.steps[0]!.standing.standing, unknown.gates[0]!.rating, tradeBases(unknown, 'house')]).toEqual(['divided', 'trade', ['divided']]);
+    // Its reasons say the trade in place first, then what keeps it below Has a path.
+    const house = unknown.reasons.filter((r) => r.params.actor?.type === 'actor' && r.params.actor.role === 'house-majority').map((r) => r.template);
+    expect(house).toEqual(['standing-offset', 'standing-no-position']);
+  });
   it('ineligible gives No path; contested caps at Needs a trade; best available picks the best', () => {
     expect(assessPlan(p, ix, pick(['p9'], ix), 'funding-bill').overall).toBe('no-path');
     expect(assessPlan(p, ix, pick(['p14'], ix), 'reconciliation').contested).toEqual(['p14']);
@@ -184,6 +196,34 @@ describe('rules', () => {
     expect(() => build(f)).toThrow(/optionNotes\[0\] \(fx-note\): fact "nope"/);
     f.content.optionNotes![0]!.claims = { nope: ['no-such-claim'] };
     expect(() => build(f)).toThrow(/claim "no-such-claim" is not in/);
+  });
+  it('adding an item a side opposes, or has no position on, never improves that side (rating-options B)', () => {
+    // A missing position must never help a plan, and opposition must never be rewarded: a trade in place counts as
+    // a path only when the side has a known position on every item. Random plans, every option added in turn.
+    const rank = (r: string) => RATINGS.indexOf(r as (typeof RATINGS)[number]);
+    const rnd = seededRandom(20261226);
+    const ids = ix.options.map((o) => o.id);
+    let checked = 0;
+    for (let i = 0; i < 300; i++) {
+      const plan = pick(ids.filter(() => rnd() < 0.3).sort(() => rnd() - 0.5), ix);
+      for (const v of ['funding-bill', 'reconciliation', 'sixty-vote-bill'] as const) {
+        const before = assessPlan(p, ix, plan, v).gates.flatMap((g) => g.steps);
+        for (const id of ids) {
+          const next = select(ix, plan, id);
+          if (plan.has(id) || ![...plan].every((x) => next.has(x))) continue; // only pure additions
+          const after = assessPlan(p, ix, next, v).gates.flatMap((g) => g.steps);
+          const cells = cellsFor(p, ix, id, plan, v);
+          for (const step of before) {
+            const stance = cells.find((c) => c.role === step.role)!.stance;
+            if (stance !== 'opposes' && stance !== 'none') continue;
+            checked++;
+            const now = after.find((s) => s.role === step.role)!;
+            expect(rank(now.rating), `${[...plan]} + ${id} on ${v}, ${step.role} (${stance})`).toBeGreaterThanOrEqual(rank(step.rating));
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
   });
   it('debrief: overlap plan, paired concessions, windows', () => {
     const o = overlapPlan(p, ix);

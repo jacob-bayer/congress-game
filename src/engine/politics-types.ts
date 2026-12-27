@@ -39,8 +39,8 @@ export type EligibilityStatus = (typeof ELIGIBILITY_STATUSES)[number];
 export const RATINGS = ['path', 'trade', 'long-shot', 'no-path'] as const;
 export type Rating = (typeof RATINGS)[number];
 
-/** An actor's standing on a plan (§4.2), best first. */
-export const STANDINGS = ['supports', 'divided', 'offset', 'opposed', 'ruled-out'] as const;
+/** An actor's standing on a plan (§4.2), best first. `offset` = every opposed area offset and a known position on every item (rating-options B). */
+export const STANDINGS = ['supports', 'offset', 'divided', 'opposed', 'ruled-out'] as const;
 export type Standing = (typeof STANDINGS)[number];
 
 /**
